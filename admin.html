@@ -1,0 +1,712 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JIHAD AQUATICS | Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#071522;--panel:#102638;--panel2:#153247;--cyan:#26d9d0;
+ --text:#f2fbff;--muted:#9bb3c2;--line:#244357;
+ --red:#ff6678;--green:#49d6a0;--yellow:#f5c76b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px;background:var(--cyan);color:#06212b;font-weight:700}
+button.secondary{background:#29475b;color:white}
+button.danger{background:#a93649;color:white}
+button.small{padding:7px 10px;font-size:12px}
+input,select,textarea{width:100%;padding:12px;background:#091d2b;color:white;border:1px solid var(--line);border-radius:8px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}
+h1,h2,h3{margin-top:0}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+#loginScreen{max-width:420px;margin:12vh auto;padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+#loginScreen h1{color:var(--cyan)}
+#app{min-height:100vh}
+header{height:65px;background:#0b2030;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1px;color:var(--cyan)}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{width:230px;background:#0a1c2a;border-right:1px solid var(--line);padding:15px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;margin:5px 0;background:transparent;color:#c7d9e4;font-weight:500}
+nav button.active,nav button:hover{background:#17394d;color:var(--cyan)}
+main{padding:24px;flex:1;min-width:0;max-width:1500px}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin:20px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.stat strong{display:block;font-size:25px;color:var(--cyan);margin-top:8px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:15px 0}
+.toolbar input{max-width:280px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:650px;background:var(--panel)}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+th{color:var(--cyan);background:#102b3d}
+td img{width:48px;height:48px;object-fit:cover;border-radius:7px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.form-grid .full{grid-column:1/-1}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.status{padding:5px 8px;border-radius:20px;background:#23465a;font-size:11px}
+.status.pending{color:var(--yellow)}.status.verified,.status.delivered{color:var(--green)}
+.notice{padding:12px;border-radius:9px;background:#17394d;color:#bceef0;margin:12px 0;font-size:13px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 18px;background:#17394d;border:1px solid var(--cyan);border-radius:9px;z-index:20;display:none;max-width:90%;text-align:center}
+.menu-toggle{display:none}
+@media(max-width:760px){
+ .layout{display:block}
+ aside{display:none;position:fixed;z-index:8;top:65px;bottom:0;width:260px;overflow:auto}
+ aside.open{display:block}
+ main{padding:15px}
+ .menu-toggle{display:block}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid .full{grid-column:auto}
+ header{padding:0 12px}
+}
+</style>
+</head>
+<body>
+
+<section id="loginScreen">
+ <h1>JIHAD AQUATICS</h1>
+ <p class="muted">Owner & Admin Login</p>
+ <form id="loginForm">
+  <label>Email Address</label>
+  <input id="loginEmail" type="email" required autocomplete="username">
+  <label>Password</label>
+  <input id="loginPassword" type="password" required autocomplete="current-password">
+  <br><br>
+  <button style="width:100%">Sign In</button>
+ </form>
+ <p class="muted" style="font-size:12px">Secure administration portal</p>
+</section>
+
+<div id="app" class="hidden">
+<header>
+ <div style="display:flex;align-items:center;gap:12px">
+  <button class="menu-toggle secondary" id="menuToggle">☰</button>
+  <div class="brand">JIHAD AQUATICS</div>
+ </div>
+ <div style="display:flex;align-items:center;gap:12px">
+  <span id="adminName" class="muted"></span>
+  <button class="secondary small" id="logoutBtn">Logout</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside id="sidebar">
+ <nav id="navigation">
+  <button class="active" data-page="overview">Dashboard Overview</button>
+  <button data-page="products">Products</button>
+  <button data-page="categories">Categories</button>
+  <button data-page="orders">Orders</button>
+  <button data-page="payments">Payment Verification</button>
+  <button data-page="customers">Customers</button>
+  <button data-page="coupons">Coupons</button>
+  <button data-page="delivery">Delivery Settings</button>
+  <button data-page="paymentSettings">Payment Settings</button>
+  <button data-page="website">Website Settings</button>
+  <button data-page="staff">Admin & Staff</button>
+  <button data-page="logs">Activity Logs</button>
+ </nav>
+ <div class="notice">JIHAD AQUATICS<br>Management System</div>
+</aside>
+
+<main>
+<section class="page active" id="page-overview">
+ <h2>Dashboard Overview</h2>
+ <p class="muted">Your store at a glance</p>
+ <div class="cards">
+  <div class="stat">Total Products<strong id="statProducts">0</strong></div>
+  <div class="stat">Total Orders<strong id="statOrders">0</strong></div>
+  <div class="stat">Pending Orders<strong id="statPending">0</strong></div>
+  <div class="stat">Pending Payments<strong id="statPayments">0</strong></div>
+  <div class="stat">Customers<strong id="statCustomers">0</strong></div>
+  <div class="stat">Low Stock Items<strong id="statStock">0</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Welcome to JIHAD AQUATICS</h3>
+  <p class="muted">Manage products, fish stock, orders, customer payments and store settings from here.</p>
+  <button onclick="showPage('products')">Manage Products</button>
+  <button class="secondary" onclick="showPage('orders')">View Orders</button>
+ </div>
+</section>
+
+<section class="page" id="page-products">
+ <h2>Product Management</h2>
+ <div class="panel">
+  <h3 id="productFormTitle">Add New Product</h3>
+  <form id="productForm">
+   <input type="hidden" id="productId">
+   <div class="form-grid">
+    <div><label>Product Name *</label><input id="pName" required></div>
+    <div><label>Product Code</label><input id="pCode" placeholder="Optional"></div>
+    <div><label>Category</label><select id="pCategory"><option value="">No category</option></select></div>
+    <div><label>Product Type</label>
+     <select id="pType">
+      <option value="fish">Live Fish</option><option value="accessory">Aquarium Accessories</option>
+      <option value="food">Fish Food</option><option value="plant">Aquarium Plants</option>
+      <option value="care">Care Products</option><option value="other">Other</option>
+     </select>
+    </div>
+    <div><label>Regular Price (৳) *</label><input id="pPrice" type="number" min="0" step=".01" required></div>
+    <div><label>Sale Price (৳)</label><input id="pSale" type="number" min="0" step=".01"></div>
+    <div><label>Cost Price (৳)</label><input id="pCost" type="number" min="0" step=".01" value="0"></div>
+    <div><label>Stock Quantity *</label><input id="pStock" type="number" min="0" value="0" required></div>
+    <div><label>Low Stock Alert</label><input id="pLow" type="number" min="0" value="5"></div>
+    <div><label>Fish Species</label><input id="pSpecies"></div>
+    <div><label>Fish Size</label><input id="pSize"></div>
+    <div><label>Fish Gender</label><input id="pGender"></div>
+    <div><label>Water Type</label><input id="pWater"></div>
+    <div><label>Temperature Min (°C)</label><input id="pTempMin" type="number" step=".1"></div>
+    <div><label>Temperature Max (°C)</label><input id="pTempMax" type="number" step=".1"></div>
+    <div class="full"><label>Description</label><textarea id="pDescription" rows="3"></textarea></div>
+    <div class="full"><label>Compatibility Information</label><textarea id="pCompatibility" rows="2"></textarea></div>
+    <div class="full"><label>Care Instructions</label><textarea id="pCare" rows="2"></textarea></div>
+    <div class="full"><label>Product Image</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+    <div><label><input id="pFeatured" type="checkbox" style="width:auto"> Featured Product</label></div>
+    <div><label><input id="pActive" type="checkbox" checked style="width:auto"> Active & Available</label></div>
+   </div>
+   <div class="toolbar">
+    <button type="submit">Save Product</button>
+    <button type="button" class="secondary" id="cancelProduct">Clear Form</button>
+   </div>
+  </form>
+ </div>
+ <div class="toolbar"><input id="productSearch" placeholder="Search products..."><button class="secondary" id="refreshProducts">Refresh</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Image</th><th>Product</th><th>Type</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-categories">
+ <h2>Category Management</h2>
+ <div class="panel">
+  <form id="categoryForm">
+   <input type="hidden" id="categoryId">
+   <div class="form-grid">
+    <div><label>Category Name *</label><input id="cName" required></div>
+    <div><label>Slug *</label><input id="cSlug" required placeholder="live-fish"></div>
+    <div class="full"><label>Description</label><textarea id="cDescription"></textarea></div>
+   </div>
+   <br><button>Save Category</button>
+   <button type="button" class="secondary" id="clearCategory">Clear</button>
+  </form>
+ </div>
+ <br><div class="table-wrap"><table><thead><tr><th>Name</th><th>Slug</th><th>Status</th><th>Actions</th></tr></thead><tbody id="categoriesTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-orders">
+ <h2>Order Management</h2>
+ <div class="toolbar"><input id="orderSearch" placeholder="Search Order ID / Phone"><button class="secondary" id="refreshOrders">Refresh</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Update</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
+ <p class="muted">Customer checkout creation and public tracking will be connected through secure Edge Functions in a later step.</p>
+</section>
+
+<section class="page" id="page-payments">
+ <h2>Payment Verification</h2>
+ <div class="notice">প্রতিটি Transaction ID নিজের bKash/Rocket অ্যাপে যাচাই করে তারপর Verify করবে। Screenshot একা পেমেন্টের প্রমাণ নয়।</div>
+ <button class="secondary" id="refreshPayments">Refresh Payments</button>
+ <br><br><div class="table-wrap"><table><thead><tr><th>Order</th><th>Method</th><th>Transaction ID</th><th>Sender</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-customers">
+ <h2>Customer Management</h2>
+ <button class="secondary" id="refreshCustomers">Refresh Customers</button>
+ <br><br><div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Joined</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-coupons">
+ <h2>Coupon Management</h2>
+ <div class="panel">
+  <form id="couponForm">
+   <input type="hidden" id="couponId">
+   <div class="form-grid">
+    <div><label>Coupon Code *</label><input id="couponCode" required></div>
+    <div><label>Discount Type</label><select id="couponType"><option value="fixed">Fixed Amount</option><option value="percentage">Percentage</option><option value="free_delivery">Free Delivery</option></select></div>
+    <div><label>Discount Value</label><input id="couponValue" type="number" min="0" value="0"></div>
+    <div><label>Minimum Order (৳)</label><input id="couponMinimum" type="number" min="0" value="0"></div>
+    <div><label>Maximum Discount (৳)</label><input id="couponMaximum" type="number" min="0"></div>
+    <div><label>Usage Limit</label><input id="couponLimit" type="number" min="1"></div>
+    <div><label>Expiry Date</label><input id="couponExpiry" type="datetime-local"></div>
+    <div><label><input id="couponActive" type="checkbox" checked style="width:auto"> Active</label></div>
+   </div>
+   <br><button>Save Coupon</button><button type="button" class="secondary" id="clearCoupon">Clear</button>
+  </form>
+ </div>
+ <br><div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-delivery">
+ <h2>Delivery Charge Settings</h2>
+ <div class="panel">
+  <form id="deliveryForm">
+   <div class="form-grid">
+    <div><label>Zone Name</label><input id="dName" required placeholder="Inside Dhaka"></div>
+    <div><label>Zone Type</label><select id="dType"><option value="inside_dhaka">Inside Dhaka</option><option value="outside_dhaka">Outside Dhaka</option><option value="custom">Custom</option></select></div>
+    <div><label>Delivery Charge (৳)</label><input id="dCharge" type="number" min="0" required></div>
+    <div><label><input id="dLive" type="checkbox" style="width:auto"> Live Fish Delivery Available</label></div>
+   </div>
+   <br><button>Save Delivery Zone</button>
+  </form>
+ </div>
+ <br><div class="table-wrap"><table><thead><tr><th>Zone</th><th>Type</th><th>Charge</th><th>Live Fish</th><th>Status</th><th>Action</th></tr></thead><tbody id="deliveryTable"></tbody></table></div>
+ <p class="muted">Live fish delivery availability must be confirmed with the courier and safe packaging arrangements before enabling it.</p>
+</section>
+
+<section class="page" id="page-paymentSettings">
+ <h2>Payment Settings</h2>
+ <div class="panel">
+  <form id="paymentSettingsForm">
+   <div class="form-grid">
+    <div><label>Advance Percentage (%)</label><input id="advancePercent" type="number" min="0" max="100" required></div>
+    <div><label>Due on Delivery (%)</label><input id="duePercent" type="number" min="0" max="100" required></div>
+    <div class="full"><label>Payment Instructions</label><textarea id="paymentInstructions" rows="3"></textarea></div>
+   </div>
+   <br><button>Save Payment Split</button>
+  </form>
+ </div>
+ <br><h3>Payment Methods</h3>
+ <div class="panel">
+  <form id="methodForm">
+   <div class="form-grid">
+    <div><label>Payment Method</label><select id="methodName"><option>bKash</option><option>Rocket</option><option>Nagad</option></select></div>
+    <div><label>Account Number</label><input id="methodNumber"></div>
+    <div><label>Account Type</label><select id="methodAccountType"><option>Personal</option><option>Merchant</option><option>Agent</option></select></div>
+    <div><label><input id="methodEnabled" type="checkbox" style="width:auto"> Enabled</label></div>
+    <div class="full"><label>Instructions</label><textarea id="methodInstructions"></textarea></div>
+   </div>
+   <br><button>Save Method</button>
+  </form>
+ </div>
+ <br><div class="table-wrap"><table><thead><tr><th>Method</th><th>Number</th><th>Type</th><th>Enabled</th><th>Action</th></tr></thead><tbody id="methodsTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-website">
+ <h2>Website Settings</h2>
+ <div class="panel">
+  <form id="websiteForm">
+   <label>Store Name</label><input id="wName">
+   <label>Store Email</label><input id="wEmail" type="email">
+   <label>Store Phone</label><input id="wPhone">
+   <label>Store Address</label><textarea id="wAddress"></textarea>
+   <label>Live Fish Notice</label><textarea id="wNotice"></textarea>
+   <br><button>Save Website Settings</button>
+  </form>
+ </div>
+</section>
+
+<section class="page" id="page-staff">
+ <h2>Admin & Staff Management</h2>
+ <div class="notice">নতুন Auth User তৈরি করতে Supabase Authentication → Users ব্যবহার করো। এখানে Role পরিবর্তন ও Staff Status নিয়ন্ত্রণ করা যাবে। Owner ছাড়া অন্য কেউ Role পরিবর্তন করতে পারবে না।</div>
+ <button class="secondary" id="refreshStaff">Refresh Staff</button>
+ <br><br><div class="table-wrap"><table><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Active</th><th>Action</th></tr></thead><tbody id="staffTable"></tbody></table></div>
+</section>
+
+<section class="page" id="page-logs">
+ <h2>Activity Logs</h2>
+ <button class="secondary" id="refreshLogs">Refresh Logs</button>
+ <br><br><div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead><tbody id="logsTable"></tbody></table></div>
+</section>
+
+</main>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ak0jkqv4D6qsxkWbEnU7zw__zjFnvqA";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+let currentUser=null;
+let currentProfile=null;
+let productsCache=[];
+let categoriesCache=[];
+let paymentMethodsCache=[];
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = value => "৳"+Number(value||0).toLocaleString("en-BD");
+const dateText = value => value ? new Date(value).toLocaleString() : "—";
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",3200);
+}
+function fail(error){
+ console.error(error);toast(error?.message || "Something went wrong");
+}
+async function run(query){
+ const {data,error}=await query;if(error)throw error;return data;
+}
+async function logAction(action,entityType="",entityId="",details={}){
+ try{
+  await db.from("activity_logs").insert({
+   user_id:currentUser.id,action,entity_type:entityType,
+   entity_id:String(entityId||""),details
+  });
+ }catch(e){console.warn("Activity log:",e.message)}
+}
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll("#navigation button").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+ $("page-"+name).classList.add("active");
+ $("sidebar").classList.remove("open");
+ const loaders={
+  overview:loadOverview,products:loadProducts,categories:loadCategories,
+  orders:loadOrders,payments:loadPayments,customers:loadCustomers,
+  coupons:loadCoupons,delivery:loadDelivery,paymentSettings:loadPaymentSettings,
+  website:loadWebsite,staff:loadStaff,logs:loadLogs
+ };
+ if(loaders[name])loaders[name]().catch(fail);
+}
+window.showPage=showPage;
+
+$("navigation").addEventListener("click",e=>{
+ const btn=e.target.closest("button[data-page]");if(btn)showPage(btn.dataset.page);
+});
+$("menuToggle").onclick=()=>$("sidebar").classList.toggle("open");
+
+async function checkSession(){
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ if(data.session)await enterDashboard(data.session.user);
+}
+async function enterDashboard(user){
+ currentUser=user;
+ const profile=await run(db.from("profiles").select("*").eq("id",user.id).single());
+ if(!profile || !["owner","admin","manager","staff"].includes(profile.role) || !profile.is_active){
+  await db.auth.signOut();throw new Error("এই অ্যাকাউন্টের Admin Access নেই।");
+ }
+ currentProfile=profile;
+ $("adminName").textContent=profile.full_name||profile.email||"Admin";
+ $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
+ showPage("overview");
+}
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("loginEmail").value.trim(),password:$("loginPassword").value
+  });
+  if(error)throw error;await enterDashboard(data.user);
+ }catch(err){fail(err)}
+};
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();location.reload();
+};
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){currentUser=null;currentProfile=null}
+});
+checkSession().catch(fail);
+
+async function loadOverview(){
+ const [p,o,pend,pay,c,stock]=await Promise.all([
+  db.from("products").select("id",{count:"exact",head:true}),
+  db.from("orders").select("id",{count:"exact",head:true}),
+  db.from("orders").select("id",{count:"exact",head:true}).eq("order_status","pending"),
+  db.from("payment_submissions").select("id",{count:"exact",head:true}).eq("verification_status","pending"),
+  db.from("customers").select("id",{count:"exact",head:true}),
+  db.from("products").select("id",{count:"exact",head:true}).lte("stock_quantity",5)
+ ]);
+ [p,o,pend,pay,c,stock].forEach(x=>{if(x.error)throw x.error});
+ $("statProducts").textContent=p.count||0;$("statOrders").textContent=o.count||0;
+ $("statPending").textContent=pend.count||0;$("statPayments").textContent=pay.count||0;
+ $("statCustomers").textContent=c.count||0;$("statStock").textContent=stock.count||0;
+}
+
+async function loadCategoryOptions(){
+ categoriesCache=await run(db.from("categories").select("*").order("sort_order"));
+ $("pCategory").innerHTML='<option value="">No category</option>'+categoriesCache.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+async function loadProducts(){
+ await loadCategoryOptions();
+ productsCache=await run(db.from("products").select("*,product_images(image_url,is_primary)").order("created_at",{ascending:false}));
+ renderProducts();
+}
+function renderProducts(){
+ const search=$("productSearch").value.toLowerCase();
+ const rows=productsCache.filter(p=>(p.name+" "+(p.product_code||"")).toLowerCase().includes(search));
+ $("productsTable").innerHTML=rows.map(p=>{
+  const img=p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.[0]?.image_url||"";
+  return `<tr>
+   <td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td>
+   <td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td>
+   <td>${esc(p.product_type)}</td><td>${money(p.sale_price??p.price)}</td>
+   <td>${p.stock_quantity}</td><td>${p.is_active?"Active":"Inactive"}</td>
+   <td><div class="actions"><button class="small" onclick="editProduct('${p.id}')">Edit</button>
+   <button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td>
+  </tr>`;
+ }).join("")||'<tr><td colspan="7">No products found</td></tr>';
+}
+$("productSearch").oninput=renderProducts;
+$("refreshProducts").onclick=()=>loadProducts().catch(fail);
+function clearProduct(){
+ $("productForm").reset();$("productId").value="";$("pLow").value=5;$("pStock").value=0;
+ $("pActive").checked=true;$("productFormTitle").textContent="Add New Product";
+}
+$("cancelProduct").onclick=clearProduct;
+window.editProduct=id=>{
+ const p=productsCache.find(x=>x.id===id);if(!p)return;
+ $("productId").value=p.id;$("pName").value=p.name;$("pCode").value=p.product_code||"";
+ $("pCategory").value=p.category_id||"";$("pType").value=p.product_type;
+ $("pPrice").value=p.price;$("pSale").value=p.sale_price??"";
+ $("pCost").value=p.cost_price;$("pStock").value=p.stock_quantity;$("pLow").value=p.low_stock_limit;
+ $("pSpecies").value=p.fish_species||"";$("pSize").value=p.fish_size||"";
+ $("pGender").value=p.fish_gender||"";$("pWater").value=p.water_type||"";
+ $("pTempMin").value=p.temperature_min??"";$("pTempMax").value=p.temperature_max??"";
+ $("pDescription").value=p.description||"";$("pCompatibility").value=p.compatibility_info||"";
+ $("pCare").value=p.care_instructions||"";$("pFeatured").checked=p.is_featured;
+ $("pActive").checked=p.is_active&&p.is_available;
+ $("productFormTitle").textContent="Edit Product";window.scrollTo(0,0);
+};
+window.deleteProduct=async id=>{
+ if(!confirm("Delete this product?"))return;
+ try{await run(db.from("products").delete().eq("id",id));await logAction("delete_product","product",id);toast("Product deleted");await loadProducts()}
+ catch(e){fail(e)}
+};
+$("productForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const id=$("productId").value;
+  const payload={
+   name:$("pName").value.trim(),product_code:$("pCode").value.trim()||null,
+   category_id:$("pCategory").value||null,product_type:$("pType").value,
+   price:Number($("pPrice").value),sale_price:$("pSale").value===""?null:Number($("pSale").value),
+   cost_price:Number($("pCost").value||0),stock_quantity:Number($("pStock").value),
+   low_stock_limit:Number($("pLow").value||5),fish_species:$("pSpecies").value||null,
+   fish_size:$("pSize").value||null,fish_gender:$("pGender").value||null,
+   water_type:$("pWater").value||null,
+   temperature_min:$("pTempMin").value===""?null:Number($("pTempMin").value),
+   temperature_max:$("pTempMax").value===""?null:Number($("pTempMax").value),
+   description:$("pDescription").value,compatibility_info:$("pCompatibility").value,
+   care_instructions:$("pCare").value,is_live_fish:$("pType").value==="fish",
+   is_featured:$("pFeatured").checked,is_active:$("pActive").checked,
+   is_available:$("pActive").checked
+  };
+  const saved=id
+   ? await run(db.from("products").update(payload).eq("id",id).select().single())
+   : await run(db.from("products").insert(payload).select().single());
+  const file=$("pImage").files[0];
+  if(file){
+   if(file.size>5*1024*1024)throw new Error("Image must be 5MB or smaller.");
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase();
+   const path=`${saved.id}/${crypto.randomUUID()}.${ext}`;
+   const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:urlData}=db.storage.from("product-images").getPublicUrl(path);
+   await run(db.from("product_images").update({is_primary:false}).eq("product_id",saved.id));
+   await run(db.from("product_images").insert({product_id:saved.id,image_url:urlData.publicUrl,is_primary:true,sort_order:0}));
+  }
+  await logAction(id?"update_product":"create_product","product",saved.id,{name:saved.name});
+  clearProduct();await loadProducts();toast("Product saved successfully");
+ }catch(err){fail(err)}
+};
+
+async function loadCategories(){
+ categoriesCache=await run(db.from("categories").select("*").order("sort_order"));
+ $("categoriesTable").innerHTML=categoriesCache.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.slug)}</td><td>${c.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editCategory('${c.id}')">Edit</button><button class="small danger" onclick="deleteCategory('${c.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="4">No categories</td></tr>';
+}
+$("categoryForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const id=$("categoryId").value,p={name:$("cName").value.trim(),slug:$("cSlug").value.trim().toLowerCase(),description:$("cDescription").value};
+  if(id)await run(db.from("categories").update(p).eq("id",id));else await run(db.from("categories").insert(p));
+  await logAction(id?"update_category":"create_category","category",id||p.slug);
+  $("categoryForm").reset();$("categoryId").value="";await loadCategories();toast("Category saved");
+ }catch(err){fail(err)}
+};
+$("clearCategory").onclick=()=>$("categoryForm").reset();
+window.editCategory=id=>{
+ const c=categoriesCache.find(x=>x.id===id);if(!c)return;
+ $("categoryId").value=id;$("cName").value=c.name;$("cSlug").value=c.slug;$("cDescription").value=c.description||"";
+};
+window.deleteCategory=async id=>{
+ if(!confirm("Delete category?"))return;
+ try{await run(db.from("categories").delete().eq("id",id));await loadCategories();toast("Category deleted")}
+ catch(e){fail(e)}
+};
+
+async function loadOrders(){
+ const rows=await run(db.from("orders").select("*").order("created_at",{ascending:false}).limit(300));
+ const q=$("orderSearch").value.toLowerCase();
+ $("ordersTable").innerHTML=rows.filter(o=>(o.order_number+" "+o.customer_phone).toLowerCase().includes(q)).map(o=>`
+ <tr><td><b>${esc(o.order_number)}</b></td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td>
+ <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}</td><td><span class="status">${esc(o.order_status)}</span></td>
+ <td>${dateText(o.created_at)}</td><td>
+ <select id="order-status-${o.id}">
+ ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}">${s}</option>`).join("")}
+ </select><button class="small" onclick="updateOrder('${o.id}','${esc(o.order_status)}')">Save</button>
+ </td></tr>`).join("")||'<tr><td colspan="7">No orders yet</td></tr>';
+}
+$("orderSearch").oninput=()=>loadOrders().catch(fail);
+$("refreshOrders").onclick=()=>loadOrders().catch(fail);
+window.updateOrder=async(id,oldStatus)=>{
+ try{
+  const newStatus=$("order-status-"+id).value;
+  await run(db.from("orders").update({order_status:newStatus}).eq("id",id));
+  await run(db.from("order_status_history").insert({order_id:id,old_status:oldStatus,new_status:newStatus,changed_by:currentUser.id}));
+  await logAction("update_order_status","order",id,{status:newStatus});
+  toast("Order status updated");await loadOrders();
+ }catch(e){fail(e)}
+};
+
+async function loadPayments(){
+ const rows=await run(db.from("payment_submissions").select("*,orders(order_number,customer_name,customer_phone)").order("created_at",{ascending:false}).limit(300));
+ $("paymentsTable").innerHTML=rows.map(p=>`<tr>
+ <td>${esc(p.orders?.order_number||p.order_id)}<br>${esc(p.orders?.customer_name||"")}</td>
+ <td>${esc(p.payment_method)}</td><td><b>${esc(p.transaction_id)}</b></td>
+ <td>${esc(p.sender_number||"—")}</td><td>${money(p.submitted_amount)}</td>
+ <td>${esc(p.verification_status)}</td><td>
+ ${p.verification_status==="pending"?`<div class="actions"><button class="small" onclick="verifyPayment('${p.id}','${p.order_id}',${Number(p.submitted_amount)})">Verify</button><button class="small danger" onclick="rejectPayment('${p.id}')">Reject</button></div>`:"—"}
+ </td></tr>`).join("")||'<tr><td colspan="7">No payment submissions</td></tr>';
+}
+$("refreshPayments").onclick=()=>loadPayments().catch(fail);
+window.verifyPayment=async(id,orderId,amount)=>{
+ if(!confirm("Have you checked the actual received payment and verified the amount and Transaction ID?"))return;
+ try{
+  await run(db.from("payment_submissions").update({verification_status:"verified",verified_by:currentUser.id,verified_at:new Date().toISOString()}).eq("id",id));
+  await run(db.from("orders").update({payment_status:"verified"}).eq("id",orderId));
+  await logAction("verify_payment","payment",id,{orderId,amount});
+  toast("Payment marked verified");await loadPayments();await loadOrders();
+ }catch(e){fail(e)}
+};
+window.rejectPayment=async id=>{
+ const note=prompt("Rejection reason (optional):")||"";
+ try{
+  await run(db.from("payment_submissions").update({verification_status:"rejected",verified_by:currentUser.id,verified_at:new Date().toISOString(),admin_note:note}).eq("id",id));
+  await logAction("reject_payment","payment",id,{note});await loadPayments();toast("Payment rejected");
+ }catch(e){fail(e)}
+};
+
+async function loadCustomers(){
+ const rows=await run(db.from("customers").select("*").order("created_at",{ascending:false}).limit(500));
+ $("customersTable").innerHTML=rows.map(c=>`<tr><td>${esc(c.full_name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email||"—")}</td><td>${esc(c.address||"—")}</td><td>${dateText(c.created_at)}</td></tr>`).join("")||'<tr><td colspan="5">No customers</td></tr>';
+}
+$("refreshCustomers").onclick=()=>loadCustomers().catch(fail);
+
+async function loadCoupons(){
+ const rows=await run(db.from("coupons").select("*").order("created_at",{ascending:false}));
+ $("couponsTable").innerHTML=rows.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.discount_type)}</td><td>${c.discount_type==="free_delivery"?"—":esc(c.discount_value)}</td><td>${c.used_count}${c.usage_limit?"/"+c.usage_limit:""}</td><td>${dateText(c.expires_at)}</td><td>${c.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editCoupon('${c.id}')">Edit</button><button class="small danger" onclick="deleteCoupon('${c.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="7">No coupons</td></tr>';
+}
+$("couponForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const id=$("couponId").value;
+  const p={code:$("couponCode").value.trim().toUpperCase(),discount_type:$("couponType").value,discount_value:Number($("couponValue").value||0),minimum_order:Number($("couponMinimum").value||0),maximum_discount:$("couponMaximum").value===""?null:Number($("couponMaximum").value),usage_limit:$("couponLimit").value===""?null:Number($("couponLimit").value),expires_at:$("couponExpiry").value?new Date($("couponExpiry").value).toISOString():null,is_active:$("couponActive").checked};
+  if(id)await run(db.from("coupons").update(p).eq("id",id));else await run(db.from("coupons").insert(p));
+  await logAction(id?"update_coupon":"create_coupon","coupon",p.code);
+  $("couponForm").reset();$("couponId").value="";$("couponActive").checked=true;await loadCoupons();toast("Coupon saved");
+ }catch(err){fail(err)}
+};
+$("clearCoupon").onclick=()=>$("couponForm").reset();
+window.editCoupon=async id=>{
+ const c=await run(db.from("coupons").select("*").eq("id",id).single());
+ $("couponId").value=id;$("couponCode").value=c.code;$("couponType").value=c.discount_type;
+ $("couponValue").value=c.discount_value;$("couponMinimum").value=c.minimum_order;
+ $("couponMaximum").value=c.maximum_discount??"";$("couponLimit").value=c.usage_limit??"";
+ $("couponExpiry").value=c.expires_at?new Date(c.expires_at).toISOString().slice(0,16):"";
+ $("couponActive").checked=c.is_active;
+};
+window.deleteCoupon=async id=>{
+ if(!confirm("Delete coupon?"))return;
+ try{await run(db.from("coupons").delete().eq("id",id));await loadCoupons();toast("Coupon deleted")}
+ catch(e){fail(e)}
+};
+
+async function loadDelivery(){
+ const rows=await run(db.from("delivery_zones").select("*").order("created_at"));
+ $("deliveryTable").innerHTML=rows.map(d=>`<tr><td>${esc(d.zone_name)}</td><td>${esc(d.zone_type)}</td><td>${money(d.charge)}</td><td>${d.live_fish_available?"Yes":"No"}</td><td>${d.is_active?"Active":"Inactive"}</td><td><button class="small danger" onclick="deleteDelivery('${d.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No delivery zones</td></tr>';
+}
+$("deliveryForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const p={zone_name:$("dName").value.trim(),zone_type:$("dType").value,charge:Number($("dCharge").value),live_fish_available:$("dLive").checked};
+  await run(db.from("delivery_zones").insert(p));await logAction("create_delivery_zone","delivery",p.zone_name);
+  $("deliveryForm").reset();await loadDelivery();toast("Delivery zone saved");
+ }catch(e){fail(e)}
+};
+window.deleteDelivery=async id=>{
+ if(!confirm("Delete this delivery zone?"))return;
+ try{await run(db.from("delivery_zones").delete().eq("id",id));await loadDelivery();toast("Deleted")}
+ catch(e){fail(e)}
+};
+
+async function loadPaymentSettings(){
+ const [s,m]=await Promise.all([
+  run(db.from("payment_settings").select("*").eq("id",1).single()),
+  run(db.from("payment_methods").select("*").order("sort_order"))
+ ]);
+ $("advancePercent").value=s.advance_percentage;$("duePercent").value=s.due_percentage;
+ $("paymentInstructions").value=s.payment_instructions||"";
+ paymentMethodsCache=m;
+ $("methodName").value="bKash";renderMethods();
+}
+$("paymentSettingsForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const a=Number($("advancePercent").value),d=Number($("duePercent").value);
+  if(a+d!==100)throw new Error("Advance and due percentages must total 100%.");
+  await run(db.from("payment_settings").update({advance_percentage:a,due_percentage:d,payment_instructions:$("paymentInstructions").value}).eq("id",1));
+  await logAction("update_payment_settings","settings","payment");toast("Payment settings saved");
+ }catch(e){fail(e)}
+};
+function renderMethods(){
+ $("methodsTable").innerHTML=paymentMethodsCache.map(m=>`<tr><td>${esc(m.method_name)}</td><td>${esc(m.account_number||"—")}</td><td>${esc(m.account_type||"—")}</td><td>${m.is_enabled?"Enabled":"Disabled"}</td><td><button class="small" onclick="editMethod('${m.method_name}')">Edit</button></td></tr>`).join("");
+}
+window.editMethod=name=>{
+ const m=paymentMethodsCache.find(x=>x.method_name===name);if(!m)return;
+ $("methodName").value=m.method_name;$("methodNumber").value=m.account_number||"";
+ $("methodAccountType").value=m.account_type||"Personal";$("methodEnabled").checked=m.is_enabled;
+ $("methodInstructions").value=m.instructions||"";
+};
+$("methodForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const name=$("methodName").value;
+  const p={account_number:$("methodNumber").value.trim()||null,account_type:$("methodAccountType").value,is_enabled:$("methodEnabled").checked,instructions:$("methodInstructions").value};
+  await run(db.from("payment_methods").update(p).eq("method_name",name));
+  await logAction("update_payment_method","payment_method",name);await loadPaymentSettings();toast("Payment method saved");
+ }catch(e){fail(e)}
+};
+
+async function loadWebsite(){
+ const rows=await run(db.from("website_settings").select("*"));
+ const v={};rows.forEach(x=>v[x.setting_key]=x.setting_value);
+ $("wName").value=v.store_name||"JIHAD AQUATICS";
+ $("wEmail").value=v.store_email||"";$("wPhone").value=v.store_phone||"";
+ $("wAddress").value=v.store_address||"";
+ $("wNotice").value=v.live_fish_notice||"";
+}
+$("websiteForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const values={store_name:$("wName").value,store_email:$("wEmail").value,store_phone:$("wPhone").value,store_address:$("wAddress").value,live_fish_notice:$("wNotice").value};
+  for(const [key,value] of Object.entries(values)){
+   await run(db.from("website_settings").upsert({setting_key:key,setting_value:value,is_public:true},{onConflict:"setting_key"}));
+  }
+  await logAction("update_website_settings","settings","website");toast("Website settings saved");
+ }catch(e){fail(e)}
+};
+
+async function loadStaff(){
+ const rows=await run(db.from("profiles").select("id,email,full_name,role,is_active").order("created_at"));
+ $("staffTable").innerHTML=rows.map(p=>`<tr><td>${esc(p.email||"")}</td><td>${esc(p.full_name||"")}</td><td>${esc(p.role)}</td><td>${p.is_active?"Active":"Inactive"}</td><td>${currentProfile.role==="owner"&&p.id!==currentUser.id?`<select id="role-${p.id}">${["owner","admin","manager","staff","customer"].map(r=>`<option ${r===p.role?"selected":""}>${r}</option>`).join("")}</select><button class="small" onclick="saveStaff('${p.id}')">Save</button>`:"—"}</td></tr>`).join("");
+}
+$("refreshStaff").onclick=()=>loadStaff().catch(fail);
+window.saveStaff=async id=>{
+ try{
+  const role=$("role-"+id).value;
+  if(!confirm("Change this user's role to "+role+"?"))return;
+  await run(db.from("profiles").update({role}).eq("id",id));
+  await logAction("change_staff_role","profile",id,{role});await loadStaff();toast("Role updated");
+ }catch(e){fail(e)}
+};
+
+async function loadLogs(){
+ const rows=await run(db.from("activity_logs").select("*").order("created_at",{ascending:false}).limit(300));
+ $("logsTable").innerHTML=rows.map(l=>`<tr><td>${dateText(l.created_at)}</td><td>${esc(l.action)}</td><td>${esc(l.entity_type||"")} ${esc(l.entity_id||"")}</td><td>${esc(JSON.stringify(l.details||{}))}</td></tr>`).join("")||'<tr><td colspan="4">No activity logs</td></tr>';
+}
+$("refreshLogs").onclick=()=>loadLogs().catch(fail);
+</script>
+</body>
+</html>
