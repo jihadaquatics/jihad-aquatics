@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#061725">
+<title>JIHAD AQUATICS | Premium Aquarium Store</title>
+<meta name="description" content="Discover ornamental fish, aquarium accessories, aquatic plants and fish care products at Jihad Aquatics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#061725;
+  --bg2:#0a2233;
+  --panel:#102d40;
+  --panel2:#14394c;
+  --cyan:#45d9dc;
+  --cyan2:#9af4ed;
+  --green:#75c69b;
+  --white:#f3fbff;
+  --muted:#a9c0cc;
+  --line:rgba(170,220,230,.14);
+  --radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{
+  font-family:'Manrope','Hind Siliguri',sans-serif;
+  background:var(--bg);color:var(--white);line-height:1.65;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.container{width:min(1160px,92%);margin:auto}
+.section{padding:76px 0}
+.section-head{margin-bottom:28px}
+.eyebrow{color:var(--cyan);font:700 12px Manrope,sans-serif;letter-spacing:2px;text-transform:uppercase}
+.section-title{font-size:clamp(27px,4vw,39px);line-height:1.2;margin:8px 0}
+.section-sub{color:var(--muted);max-width:620px;font-size:14px}
+.btn{
+  border:0;border-radius:10px;padding:12px 20px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:.2s;
+}
+.btn-primary{background:var(--cyan);color:#04202b}
+.btn-primary:hover{background:var(--cyan2);transform:translateY(-2px)}
+.btn-outline{border:1px solid rgba(69,217,220,.55);background:transparent;color:var(--cyan)}
+.btn-outline:hover{background:rgba(69,217,220,.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Header */
+.header{
+  height:76px;position:sticky;top:0;z-index:1000;
+  background:rgba(4,19,30,.94);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:44px;height:44px;border:1px solid rgba(69,217,220,.7);
+  border-radius:50%;display:grid;place-items:center;color:var(--cyan);
+  font:800 14px Manrope,sans-serif;letter-spacing:-1px;
+  box-shadow:inset 0 0 15px rgba(69,217,220,.12);
+}
+.brand-name{font:800 16px Manrope,sans-serif;letter-spacing:1px}
+.brand-tag{font-size:10px;color:var(--muted);letter-spacing:2px}
+.header-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:44px;height:44px;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);color:var(--white);display:grid;place-items:center;
+  font-size:21px;position:relative;
+}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.cart-count{
+  position:absolute;top:-6px;right:-6px;background:var(--cyan);color:#05202b;
+  border-radius:50%;min-width:19px;height:19px;font:700 11px Manrope;
+  display:grid;place-items:center;padding:0 4px;
+}
+.menu-lines{width:20px;display:grid;gap:5px}
+.menu-lines span{height:2px;width:20px;background:currentColor;border-radius:5px}
+
+/* Menu drawer */
+.drawer-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:1100;
+  opacity:0;visibility:hidden;transition:.25s;
+}
+.drawer-backdrop.open{opacity:1;visibility:visible}
+.drawer{
+  position:fixed;z-index:1101;top:0;right:0;height:100dvh;width:min(350px,88vw);
+  background:#081d2c;border-left:1px solid var(--line);padding:24px;
+  transform:translateX(105%);transition:.3s;overflow-y:auto;
+}
+.drawer.open{transform:translateX(0)}
+.drawer-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+.drawer-links{display:grid;gap:7px}
+.drawer-links a{
+  padding:12px 14px;border-radius:10px;color:#d7e9ef;
+  border:1px solid transparent;font-size:14px;
+}
+.drawer-links a:hover{background:var(--panel);border-color:var(--line);color:var(--cyan)}
+.drawer-note{margin-top:25px;padding:15px;background:var(--panel);border-radius:12px;color:var(--muted);font-size:13px}
+
+/* Hero */
+.hero{
+  min-height:590px;display:flex;align-items:center;position:relative;overflow:hidden;
+  background:
+  linear-gradient(90deg,rgba(3,18,29,.96) 0%,rgba(3,18,29,.78) 48%,rgba(3,18,29,.25) 100%),
+  linear-gradient(0deg,rgba(3,18,29,.65),transparent 45%),
+  url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=2000&q=85') center/cover;
+}
+.hero-content{padding:80px 0;max-width:650px;position:relative}
+.hero-label{
+  display:inline-flex;align-items:center;gap:9px;padding:7px 13px;
+  border:1px solid rgba(69,217,220,.45);border-radius:30px;
+  color:var(--cyan2);font-size:12px;background:rgba(5,27,40,.5);
+}
+.hero h1{font:800 clamp(38px,7vw,68px)/1.1 Manrope,sans-serif;margin:22px 0 18px;letter-spacing:-2px}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:#d1e1e8;font-size:16px;max-width:520px}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero-stats{display:flex;gap:30px;flex-wrap:wrap;margin-top:45px}
+.stat strong{display:block;font:800 20px Manrope;color:var(--cyan)}
+.stat span{font-size:12px;color:#c1d2da}
+
+/* Categories */
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.category-card{
+  border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:var(--panel);transition:.25s;cursor:pointer;
+}
+.category-card:hover{transform:translateY(-5px);border-color:var(--cyan)}
+.category-card img{width:100%;height:155px;object-fit:cover}
+.category-card div{padding:15px}
+.category-card h3{font-size:16px}
+.category-card p{font-size:12px;color:var(--muted)}
+
+/* Products */
+.shop-tools{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.search-box{flex:1;min-width:220px}
+.search-box input,.field input,.field select,.field textarea{
+  width:100%;padding:12px 14px;background:#071d2b;border:1px solid var(--line);
+  color:var(--white);border-radius:10px;outline:none;
+}
+.search-box input:focus,.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--cyan)}
+.filter-select{min-width:170px}
+.filter-select select{width:100%;padding:12px;background:#071d2b;color:var(--white);border:1px solid var(--line);border-radius:10px}
+.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.product-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.product-image{height:205px;position:relative;background:#0a2638}
+.product-image img{width:100%;height:100%;object-fit:cover}
+.product-info{padding:15px}
+.product-category{font-size:11px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px}
+.product-info h3{font-size:16px;margin:4px 0}
+.product-info p{font-size:12px;color:var(--muted)}
+.product-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px}
+.product-price{font:800 16px Manrope;color:var(--cyan2)}
+.add-btn{border:1px solid var(--cyan);background:transparent;color:var(--cyan);border-radius:9px;padding:7px 11px;font-size:12px}
+.add-btn:hover{background:var(--cyan);color:#06202a}
+.empty-products{
+  grid-column:1/-1;text-align:center;padding:42px 20px;
+  border:1px dashed rgba(69,217,220,.35);border-radius:16px;color:var(--muted);
+}
+.empty-products strong{display:block;color:var(--white);font-size:19px;margin-bottom:5px}
+
+/* Content sections */
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.feature-icon{font-size:24px;color:var(--cyan);margin-bottom:12px;font-family:Manrope}
+.feature-card h3{font-size:17px;margin-bottom:5px}
+.feature-card p{font-size:13px;color:var(--muted)}
+.photo-banner{
+  border-radius:22px;overflow:hidden;min-height:300px;display:flex;align-items:center;
+  background:linear-gradient(90deg,rgba(4,22,34,.94),rgba(4,22,34,.25)),
+  url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1800&q=85') center/cover;
+  padding:40px;
+}
+.photo-banner-content{max-width:500px}
+.photo-banner h2{font-size:32px;line-height:1.2;margin:10px 0}
+.photo-banner p{color:#d0e2e9;margin-bottom:20px;font-size:14px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.about-image{height:350px;width:100%;object-fit:cover;border-radius:18px}
+.about-copy p{color:var(--muted);margin:12px 0;font-size:14px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.contact-panel{padding:25px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.contact-panel p{color:var(--muted);margin:8px 0;font-size:14px}
+.contact-form{display:grid;gap:12px}
+.field{display:grid;gap:5px}
+.field label{font-size:13px;color:#d4e4e9}
+.field textarea{min-height:95px;resize:vertical}
+.footer{padding:45px 0 20px;background:#04111c;border-top:1px solid var(--line)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+.footer p,.footer a{font-size:13px;color:var(--muted)}
+.footer h4{margin-bottom:12px}
+.footer-links{display:grid;gap:7px}
+.copyright{border-top:1px solid var(--line);margin-top:30px;padding-top:18px;text-align:center;color:#829ba8;font-size:12px}
+
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1200;
+  display:none;align-items:center;justify-content:center;padding:15px;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(650px,100%);max-height:90dvh;overflow:auto;background:#0a2233;
+  border:1px solid var(--line);border-radius:18px;padding:23px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.close-btn{border:0;background:var(--panel2);color:white;width:36px;height:36px;border-radius:9px;font-size:20px}
+.cart-items{display:grid;gap:12px}
+.cart-item{display:flex;justify-content:space-between;gap:12px;padding:12px;background:var(--panel);border-radius:11px}
+.cart-item small{color:var(--muted)}
+.qty-controls{display:flex;align-items:center;gap:9px}
+.qty-controls button{width:27px;height:27px;border:1px solid var(--line);background:#071d2b;color:white;border-radius:6px}
+.cart-total{border-top:1px solid var(--line);margin-top:17px;padding-top:15px}
+.total-line{display:flex;justify-content:space-between;margin:5px 0;font-size:14px}
+.total-line strong{color:var(--cyan2)}
+.checkout-form{display:grid;gap:13px;margin-top:18px}
+.payment-box{background:#071b29;border:1px solid rgba(69,217,220,.25);border-radius:13px;padding:16px}
+.payment-box h3{font-size:17px;color:var(--cyan2);margin-bottom:8px}
+.payment-box p{font-size:13px;color:#d0e0e7;margin:6px 0}
+.payment-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.payment-method{
+  border:1px solid var(--line);background:var(--panel);padding:11px 7px;
+  color:white;border-radius:9px;text-align:center;font-size:13px;
+}
+.payment-method.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(69,217,220,.08)}
+.payment-method:disabled{opacity:.35;cursor:not-allowed}
+.notice{padding:11px;border-radius:9px;background:rgba(69,217,220,.08);color:#c5e8e9;font-size:12px;margin-top:10px}
+.warning{color:#ffd59a!important}
+.status-message{padding:12px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:13px;margin-top:12px}
+@media(max-width:900px){
+  .category-grid,.product-grid{grid-template-columns:repeat(2,1fr)}
+  .about-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  .header{height:68px}.brand-name{font-size:13px}.brand-mark{width:39px;height:39px}
+  .hero{min-height:570px;background-position:58% center}
+  .hero-content{padding:65px 0}.hero h1{letter-spacing:-1px}
+  .hero p{font-size:14px}.hero-stats{gap:18px}
+  .section{padding:55px 0}
+  .category-grid{gap:11px}.category-card img{height:120px}
+  .category-card div{padding:11px}.category-card h3{font-size:14px}
+  .product-grid{gap:11px}.product-image{height:145px}
+  .product-info{padding:11px}.product-info h3{font-size:14px}
+  .product-bottom{align-items:flex-start;flex-direction:column}
+  .feature-grid,.contact-grid,.footer-grid{grid-template-columns:1fr}
+  .photo-banner{padding:25px;min-height:270px}
+  .photo-banner h2{font-size:26px}
+  .modal{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a class="brand" href="#home" aria-label="Jihad Aquatics Home">
+      <div class="brand-mark">JA</div>
+      <div>
+        <div class="brand-name">JIHAD AQUATICS</div>
+        <div class="brand-tag">A WORLD UNDER WATER</div>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button class="icon-btn" id="cartOpen" aria-label="Open cart">
+        🛒<span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn" id="menuOpen" aria-label="Open menu">
+        <span class="menu-lines"><span></span><span></span><span></span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-top">
+    <div class="brand">
+      <div class="brand-mark">JA</div>
+      <div><div class="brand-name">JIHAD AQUATICS</div><div class="brand-tag">NAVIGATION</div></div>
+    </div>
+    <button class="close-btn" id="menuClose" aria-label="Close menu">×</button>
+  </div>
+  <nav class="drawer-links">
+    <a href="#home">Home</a>
+    <a href="#products">All Products</a>
+    <a href="#live-fish">Live Fish</a>
+    <a href="#accessories">Aquarium Accessories</a>
+    <a href="#food-care">Fish Food & Care</a>
+    <a href="#plants">Aquarium Plants</a>
+    <a href="#about">About Us</a>
+    <a href="#tracking">Order Tracking</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="drawer-note">আপনার অ্যাকুরিয়ামের জন্য প্রয়োজনীয় সবকিছু এক জায়গায়।</div>
+</aside>
+
+<main>
+
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-label">✦ PREMIUM AQUATIC EXPERIENCE</div>
+      <h1>Bring Your<br><span>Underwater</span><br>World to Life.</h1>
+      <p>Discover beautiful ornamental fish, premium aquarium accessories and everything you need to build your dream aquarium.</p>
+      <div class="hero-buttons">
+        <a class="btn btn-primary" href="#products">Explore Products</a>
+        <a class="btn btn-outline" href="#about">Discover Our Story</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>FRESH</strong><span>Freshwater Fish</span></div>
+        <div class="stat"><strong>CARE</strong><span>Aquarium Care</span></div>
+        <div class="stat"><strong>QUALITY</strong><span>Quality Products</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="categories">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">EXPLORE COLLECTION</div>
+      <h2 class="section-title">Shop by Category</h2>
+      <p class="section-sub">আপনার প্রয়োজন অনুযায়ী পছন্দের ক্যাটাগরি বেছে নিন।</p>
+    </div>
+    <div class="category-grid">
+      <article class="category-card" data-category="fish">
+        <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=700&q=80" alt="Tropical aquarium fish">
+        <div><h3>Live Fish</h3><p>Ornamental freshwater fish</p></div>
+      </article>
+      <article class="category-card" data-category="accessories">
+        <img src="https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=700&q=80" alt="Aquarium">
+        <div><h3>Aquarium Accessories</h3><p>Filters, pumps and equipment</p></div>
+      </article>
+      <article class="category-card" data-category="food">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=700&q=80" alt="Aquatic environment">
+        <div><h3>Fish Food & Care</h3><p>Food and care essentials</p></div>
+      </article>
+      <article class="category-card" data-category="plants">
+        <img src="https://images.unsplash.com/photo-1530053969600-caed2596d242?auto=format&fit=crop&w=700&q=80" alt="Aquatic plants">
+        <div><h3>Aquarium Plants</h3><p>Plants and decorations</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="products">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">OUR COLLECTION</div>
+      <h2 class="section-title">Featured Products</h2>
+      <p class="section-sub">আমাদের কালেকশনের পণ্যগুলো এখানে দেখতে পাবেন।</p>
+    </div>
+    <div class="shop-tools">
+      <div class="search-box">
+        <input type="search" id="productSearch" placeholder="Search products...">
+      </div>
+      <div class="filter-select">
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="fish">Live Fish</option>
+          <option value="accessories">Accessories</option>
+          <option value="food">Fish Food & Care</option>
+          <option value="plants">Aquarium Plants</option>
+        </select>
+      </div>
+    </div>
+    <div class="product-grid" id="productGrid">
+      <div class="empty-products">
+        <strong>Products Coming Soon</strong>
+        পণ্যগুলো অ্যাডমিন ড্যাশবোর্ড থেকে যুক্ত হলে এখানে দেখা যাবে।
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="live-fish">
+  <div class="container">
+    <div class="photo-banner">
+      <div class="photo-banner-content">
+        <div class="eyebrow">ORNAMENTAL FISH COLLECTION</div>
+        <h2>Make Your Aquarium Come Alive</h2>
+        <p>Guppy, Betta, Goldfish, Molly, Tetra and many more ornamental fish are coming soon.</p>
+        <a href="#products" class="btn btn-primary" data-filter="fish">Explore Live Fish</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="accessories">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">AQUARIUM EQUIPMENT</div>
+      <h2 class="section-title">Aquarium Accessories</h2>
+      <p class="section-sub">আপনার অ্যাকুরিয়ামের জন্য প্রয়োজনীয় সরঞ্জাম এক জায়গায়।</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">01</div><h3>Filtration Systems</h3><p>Keep your aquarium water clean with suitable filters and equipment.</p></div>
+      <div class="feature-card"><div class="feature-icon">02</div><h3>Air Pumps & Lighting</h3><p>Essential equipment for a healthy and beautiful aquarium environment.</p></div>
+      <div class="feature-card"><div class="feature-icon">03</div><h3>Tank Decorations</h3><p>Stones, ornaments and decorative items to style your aquarium.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="food-care">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">FISH HEALTH & NUTRITION</div>
+      <h2 class="section-title">Fish Food & Care</h2>
+      <p class="section-sub">মাছের খাবার ও অ্যাকুরিয়ামের যত্নের জন্য প্রয়োজনীয় পণ্য।</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card"><div class="feature-icon">01</div><h3>Fish Food</h3><p>Food options for different ornamental fish species.</p></div>
+      <div class="feature-card"><div class="feature-icon">02</div><h3>Water Care</h3><p>Water conditioners and products for aquarium maintenance.</p></div>
+      <div class="feature-card"><div class="feature-icon">03</div><h3>Fish Care</h3><p>Essential care products to support a healthy aquatic environment.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="plants">
+  <div class="container">
+    <div class="about-grid">
+      <img class="about-image" src="https://images.unsplash.com/photo-1530053969600-caed2596d242?auto=format&fit=crop&w=1000&q=85" alt="Aquatic planted aquarium">
+      <div class="about-copy">
+        <div class="eyebrow">A NATURAL AQUATIC WORLD</div>
+        <h2 class="section-title">Aquatic Plants & Decorations</h2>
+        <p>প্রাকৃতিক পরিবেশের মতো সুন্দর অ্যাকুরিয়াম তৈরি করতে aquatic plants, stones এবং decorations ব্যবহার করতে পারেন।</p>
+        <a href="#products" class="btn btn-outline" data-filter="plants">Explore Plants</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-copy">
+        <div class="eyebrow">ABOUT JIHAD AQUATICS</div>
+        <h2 class="section-title">Your Aquarium Journey Starts Here</h2>
+        <p>JIHAD AQUATICS is an aquarium and aquatic products store built for aquarium lovers. Our goal is to make ornamental fish, aquarium equipment and fish care products easier to discover.</p>
+        <p>আমাদের লক্ষ্য হলো ভালো পণ্য, প্রয়োজনীয় তথ্য এবং মাছের যত্ন সম্পর্কে সহায়ক পরামর্শ দিয়ে আপনার aquarium journey-কে আরও সহজ করা।</p>
+      </div>
+      <img class="about-image" src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=1000&q=85" alt="Beautiful aquarium fish">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tracking">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">ORDER INFORMATION</div>
+      <h2 class="section-title">Track Your Order</h2>
+      <p class="section-sub">আপনার অর্ডারের অবস্থা জানতে নিচের তথ্য দিন।</p>
+    </div>
+    <div class="contact-panel" style="max-width:650px">
+      <form id="trackingForm" class="contact-form">
+        <div class="field"><label for="trackOrderId">Order ID</label><input id="trackOrderId" required placeholder="Enter your Order ID"></div>
+        <div class="field"><label for="trackPhone">Phone Number</label><input id="trackPhone" required inputmode="tel" placeholder="Enter your order phone number"></div>
+        <button class="btn btn-primary" type="submit">Track Order</button>
+      </form>
+      <div class="status-message" id="trackingMessage">Supabase সংযোগ সম্পন্ন হলে অর্ডার ট্র্যাকিং চালু হবে।</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">GET IN TOUCH</div>
+      <h2 class="section-title">Contact Us</h2>
+      <p class="section-sub">কোনো প্রশ্ন বা সহায়তার প্রয়োজন হলে আমাদের সঙ্গে যোগাযোগ করুন।</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-panel">
+        <h3>JIHAD AQUATICS</h3>
+        <p>আপনার aquarium, fish care অথবা order সম্পর্কিত প্রশ্নের জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p>
+        <p>Location: Bangladesh</p>
+        <p>Phone & WhatsApp: Coming Soon</p>
+        <p>Email: Coming Soon</p>
+      </div>
+      <div class="contact-panel">
+        <form class="contact-form" id="contactForm">
+          <div class="field"><label for="contactName">Your Name</label><input id="contactName" required placeholder="Enter your name"></div>
+          <div class="field"><label for="contactPhone">Phone Number</label><input id="contactPhone" required placeholder="Enter your phone number"></div>
+          <div class="field"><label for="contactText">Your Message</label><textarea id="contactText" required placeholder="Write your message..."></textarea></div>
+          <button class="btn btn-primary" type="submit">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand"><div class="brand-mark">JA</div><div><div class="brand-name">JIHAD AQUATICS</div><div class="brand-tag">A WORLD UNDER WATER</div></div></div>
+        <p style="margin-top:15px;max-width:350px">Your destination for ornamental fish, aquarium equipment and aquatic care products.</p>
+      </div>
+      <div><h4>Quick Links</h4><div class="footer-links"><a href="#home">Home</a><a href="#products">All Products</a><a href="#about">About Us</a><a href="#tracking">Order Tracking</a></div></div>
+      <div><h4>Customer Support</h4><div class="footer-links"><a href="#contact">Contact Us</a><a href="#food-care">Fish Care</a><a href="#accessories">Accessories</a></div></div>
+    </div>
+    <div class="copyright">© <span id="year"></span> JIHAD AQUATICS. All Rights Reserved.</div>
+  </div>
+</footer>
+
+<!-- CART MODAL -->
+<div class="modal-backdrop" id="cartModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Your Cart</h2><button class="close-btn" data-close="cartModal">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-total" id="cartTotal"></div>
+    <button class="btn btn-primary" id="checkoutOpen" style="width:100%;margin-top:15px" disabled>Proceed to Checkout</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-backdrop" id="checkoutModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Checkout</h2><button class="close-btn" data-close="checkoutModal">×</button></div>
+    <form id="checkoutForm" class="checkout-form">
+
+      <div class="field"><label for="customerName">Full Name</label><input id="customerName" required placeholder="Enter your full name"></div>
+      <div class="field"><label for="customerPhone">Phone Number</label><input id="customerPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+      <div class="field"><label for="customerAddress">Delivery Address</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, থানা ও জেলা লিখুন"></textarea></div>
+      <div class="field">
+        <label for="deliveryArea">Delivery Area</label>
+        <select id="deliveryArea" required>
+          <option value="">Select your delivery area</option>
+          <option value="inside">Inside Dhaka</option>
+          <option value="outside">Outside Dhaka</option>
+        </select>
+      </div>
+      <div class="field"><label for="couponCode">Coupon Code (Optional)</label><input id="couponCode" placeholder="Enter coupon code"></div>
+
+      <div class="payment-box">
+        <h3>Payment Instructions</h3>
+        <p>১। অর্ডার নিশ্চিত করতে মোট বিলের <strong>৬০% অগ্রিম</strong> পরিশোধ করতে হবে।</p>
+        <p>২। বাকি <strong>৪০% পণ্য হাতে পাওয়ার পর</strong> পরিশোধ করবেন।</p>
+        <p>৩। বিকাশ অথবা রকেটের মাধ্যমে Send Money করুন।</p>
+        <p>৪। পেমেন্ট সম্পন্ন হলে Transaction ID নিচের ঘরে লিখুন।</p>
+        <p>৫। পেমেন্ট যাচাই করার পর অ্যাডমিন আপনার অর্ডার Confirm করবেন। যাচাইয়ের আগে অর্ডার Pending থাকবে।</p>
+
+        <div class="notice">
+          পেমেন্ট করার আগে অ্যাডমিন ড্যাশবোর্ডে দেওয়া সঠিক নম্বর দেখে নিন। ভুল নম্বরে টাকা পাঠাবেন না।
+        </div>
+
+        <div class="payment-methods">
+          <button type="button" class="payment-method selected" data-method="bkash">bKash</button>
+          <button type="button" class="payment-method" data-method="rocket">Rocket</button>
+          <button type="button" class="payment-method" disabled>Nagad (Unavailable)</button>
+        </div>
+
+        <div class="field"><label for="transactionId">Transaction ID</label><input id="transactionId" placeholder="পেমেন্টের Transaction ID লিখুন"></div>
+        <div class="field"><label for="paymentNumber">Payment Sender Number</label><input id="paymentNumber" inputmode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন"></div>
+
+        <p class="warning">বিঃদ্রঃ শুধু Transaction ID দিলেই পেমেন্ট নিশ্চিত হবে না। অ্যাডমিন আপনার পেমেন্ট যাচাই করবেন।</p>
+      </div>
+
+      <div id="checkoutSummary" class="status-message"></div>
+      <button class="btn btn-primary" type="submit">Place Order</button>
+      <p class="status-message">Order submission চালু করতে Supabase ও secure order API সংযোগ প্রয়োজন।</p>
+    </form>
+  </div>
+</div>
+
+<script>
+/*
+ JIHAD AQUATICS CUSTOMER WEBSITE
+
+ এই ফাইলের customer interface তৈরি।
+ Supabase project URL, anon key এবং database schema যুক্ত না হওয়া পর্যন্ত
+ order submission, payment verification, coupon, tracking ও contact submission
+ সক্রিয় হবে না। কোনো fake success response দেখানো হবে না।
+*/
+
+const products = [];
+const cart = [];
+let selectedPaymentMethod = 'bkash';
+
+const $ = id => document.getElementById(id);
+
+$('year').textContent = new Date().getFullYear();
+
+/* MENU */
+const drawer = $('drawer');
+const backdrop = $('drawerBackdrop');
+
+function openDrawer(){
+  drawer.classList.add('open');
+  backdrop.classList.add('open');
+}
+function closeDrawer(){
+  drawer.classList.remove('open');
+  backdrop.classList.remove('open');
+}
+$('menuOpen').addEventListener('click',openDrawer);
+$('menuClose').addEventListener('click',closeDrawer);
+backdrop.addEventListener('click',closeDrawer);
+
+document.querySelectorAll('.drawer-links a').forEach(link=>{
+  link.addEventListener('click',closeDrawer);
+});
+
+/* SAME PAGE NAVIGATION */
+document.querySelectorAll('a[href^="#"]').forEach(link=>{
+  link.addEventListener('click',function(e){
+    const target=document.querySelector(this.getAttribute('href'));
+    if(target){
+      e.preventDefault();
+      target.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+});
+
+/* MODALS */
+function showModal(id){$(id).classList.add('show')}
+function hideModal(id){$(id).classList.remove('show')}
+
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>hideModal(btn.dataset.close));
+});
+document.querySelectorAll('.modal-backdrop').forEach(modal=>{
+  modal.addEventListener('click',e=>{
+    if(e.target===modal)hideModal(modal.id);
+  });
+});
+
+$('cartOpen').addEventListener('click',()=>{
+  renderCart();
+  showModal('cartModal');
+});
+
+/* SAFE HTML TEXT */
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g,char=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'
+  }[char]));
+}
+
+/* PRODUCTS */
+function renderProducts(list){
+  const grid=$('productGrid');
+
+  if(!list.length){
+    grid.innerHTML=`
+      <div class="empty-products">
+        <strong>Products Coming Soon</strong>
+        পণ্যগুলো অ্যাডমিন ড্যাশবোর্ড থেকে যুক্ত হলে এখানে দেখা যাবে।
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML=list.map(product=>`
+    <article class="product-card">
+      <div class="product-image">
+        <img src="${escapeHTML(product.image || '')}" alt="${escapeHTML(product.name)}" loading="lazy">
+      </div>
+      <div class="product-info">
+        <div class="product-category">${escapeHTML(product.categoryName || '')}</div>
+        <h3>${escapeHTML(product.name)}</h3>
+        <p>${escapeHTML(product.description || '')}</p>
+        <div class="product-bottom">
+          <span class="product-price">৳${Number(product.price || 0).toLocaleString('en-BD')}</span>
+          <button class="add-btn" data-add="${escapeHTML(product.id)}">Add to Cart</button>
+        </div>
+      </div>
+    </article>`).join('');
+}
+
+function filterProducts(){
+  const search=$('productSearch').value.trim().toLowerCase();
+  const category=$('categoryFilter').value;
+
+  const filtered=products.filter(p=>{
+    const matchesName=(p.name || '').toLowerCase().includes(search);
+    const matchesCategory=category==='all'||p.category===category;
+    return matchesName&&matchesCategory;
+  });
+
+  renderProducts(filtered);
+}
+
+$('productSearch').addEventListener('input',filterProducts);
+$('categoryFilter').addEventListener('change',filterProducts);
+
+document.querySelectorAll('.category-card').forEach(card=>{
+  card.addEventListener('click',()=>{
+    $('categoryFilter').value=card.dataset.category;
+    filterProducts();
+    $('products').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+document.querySelectorAll('[data-filter]').forEach(link=>{
+  link.addEventListener('click',()=>{
+    $('categoryFilter').value=link.dataset.filter;
+    filterProducts();
+  });
+});
+
+/* CART */
+function addToCart(productId){
+  const product=products.find(p=>String(p.id)===String(productId));
+  if(!product)return;
+
+  const existing=cart.find(item=>String(item.id)===String(productId));
+
+  if(existing)existing.quantity++;
+  else cart.push({...product,quantity:1});
+
+  updateCartCount();
+}
+
+function updateCartCount(){
+  $('cartCount').textContent=cart.reduce((sum,item)=>sum+item.quantity,0);
+}
+
+function changeQuantity(id,change){
+  const item=cart.find(p=>String(p.id)===String(id));
+  if(!item)return;
+
+  item.quantity+=change;
+
+  if(item.quantity<=0)cart.splice(cart.indexOf(item),1);
+
+  renderCart();
+  updateCartCount();
+}
+
+function cartSubtotal(){
+  return cart.reduce((sum,item)=>sum+(Number(item.price)||0)*item.quantity,0);
+}
+
+function renderCart(){
+  const items=$('cartItems');
+
+  if(!cart.length){
+    items.innerHTML=`
+      <div class="empty-products">
+        <strong>Your Cart is Empty</strong>
+        পছন্দের পণ্য কার্টে যোগ করুন।
+      </div>`;
+  }else{
+    items.innerHTML=cart.map(item=>`
+      <div class="cart-item">
+        <div>
+          <strong>${escapeHTML(item.name)}</strong><br>
+          <small>৳${Number(item.price).toLocaleString('en-BD')} × ${item.quantity}</small>
+        </div>
+        <div class="qty-controls">
+          <button data-minus="${escapeHTML(item.id)}">−</button>
+          <span>${item.quantity}</span>
+          <button data-plus="${escapeHTML(item.id)}">+</button>
+        </div>
+      </div>`).join('');
+  }
+
+  $('cartTotal').innerHTML=`
+    <div class="total-line"><span>Subtotal</span><strong>৳${cartSubtotal().toLocaleString('en-BD')}</strong></div>
+    <div class="total-line"><span>Delivery Charge</span><span>চেকআউটে হিসাব হবে</span></div>
+  `;
+
+  $('checkoutOpen').disabled=!cart.length;
+}
+
+$('productGrid').addEventListener('click',e=>{
+  const button=e.target.closest('[data-add]');
+  if(button){
+    addToCart(button.dataset.add);
+    button.textContent='Added';
+    setTimeout(()=>button.textContent='Add to Cart',1000);
+  }
+});
+
+$('cartItems').addEventListener('click',e=>{
+  const plus=e.target.closest('[data-plus]');
+  const minus=e.target.closest('[data-minus]');
+  if(plus)changeQuantity(plus.dataset.plus,1);
+  if(minus)changeQuantity(minus.dataset.minus,-1);
+});
+
+$('checkoutOpen').addEventListener('click',()=>{
+  if(!cart.length)return;
+
+  const subtotal=cartSubtotal();
+  const advance=Math.ceil(subtotal*.6);
+
+  $('checkoutSummary').textContent=
+    `Subtotal: ৳${subtotal.toLocaleString('en-BD')} | অগ্রিম ৬০%: ৳${advance.toLocaleString('en-BD')} (ডেলিভারি চার্জ ও কুপন হিসাবের আগে)।`;
+
+  hideModal('cartModal');
+  showModal('checkoutModal');
+});
+
+/* PAYMENT METHOD */
+document.querySelectorAll('[data-method]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    selectedPaymentMethod=button.dataset.method;
+
+    document.querySelectorAll('[data-method]').forEach(b=>{
+      b.classList.toggle('selected',b===button);
+    });
+  });
+});
+
+/* CHECKOUT - BACKEND REQUIRED */
+$('checkoutForm').addEventListener('submit',e=>{
+  e.preventDefault();
+
+  alert(
+    'অর্ডার জমা দেওয়ার সুবিধা এখনো চালু হয়নি। Supabase ও নিরাপদ Order API সংযোগ সম্পন্ন হলে অর্ডার করা যাবে। এখনো কোনো অর্ডার তৈরি বা পেমেন্ট যাচাই করা হয়নি।'
+  );
+});
+
+/* TRACKING - BACKEND REQUIRED */
+$('trackingForm').addEventListener('submit',e=>{
+  e.preventDefault();
+
+  $('trackingMessage').textContent=
+    'অর্ডার ট্র্যাকিং চালু করতে Supabase সংযোগ প্রয়োজন। আপনার অর্ডারের তথ্য এখনো যাচাই করা হয়নি।';
+});
+
+/* CONTACT - BACKEND REQUIRED */
+$('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+
+  alert(
+    'মেসেজ পাঠানোর সুবিধা এখনো চালু হয়নি। Contact backend সংযোগের পর এই সুবিধা ব্যবহার করা যাবে।'
+  );
+});
+
+renderProducts(products);
+updateCartCount();
+</script>
+
+</body>
+</html>
