@@ -832,50 +832,54 @@ async function loadStoreProducts(){
   const grid=$('productGrid');
   grid.innerHTML='<div class="empty-products"><strong>Loading Products...</strong>পণ্যগুলো লোড হচ্ছে, একটু অপেক্ষা করুন।</div>';
   try{
-    // Fetch the base product rows first. Separate related-table requests prevent
-    // a missing/stale PostgREST relationship from hiding the entire catalogue.
+    // Only the public products query decides whether the catalogue is available.
+    // Images, variants and categories are optional enhancements and must not
+    // prevent the product cards from appearing if a related query fails.
     const {data:rows,error}=await db.from('products')
       .select('*')
       .eq('is_active',true)
       .order('created_at',{ascending:false});
     if(error) throw error;
 
-    const activeRows=rows||[];
+    const activeRows=(rows||[]).filter(p=>p.is_available!==false);
     if(!activeRows.length){
       products=[];
-      grid.innerHTML='<div class="empty-products"><strong>No Published Products Yet</strong>Admin Dashboard থেকে পণ্যগুলো Active এবং Available করে Save করুন। তারপর পণ্য এখানে দেখা যাবে।</div>';
+      renderProducts([]);
+      grid.innerHTML='<div class="empty-products"><strong>No Published Products Yet</strong>এখনো কোনো Active ও Available পণ্য পাওয়া যায়নি।</div>';
       return;
     }
 
     const ids=activeRows.map(p=>p.id);
     const categoryIds=[...new Set(activeRows.map(p=>p.category_id).filter(Boolean))];
-    const [imageResult,variantResult,categoryResult]=await Promise.all([
-      db.from('product_images').select('product_id,image_url,is_primary,sort_order').in('product_id',ids).order('sort_order',{ascending:true}),
-      db.from('product_variants').select('id,product_id,option_name,option_value,unit_label,price,sale_price,stock_quantity,fish_gender,fish_size,is_active,sort_order').in('product_id',ids).eq('is_active',true).order('sort_order',{ascending:true}),
-      categoryIds.length?db.from('categories').select('id,name').in('id',categoryIds):Promise.resolve({data:[],error:null})
+    const safeRead=async query=>{
+      try{
+        const result=await query;
+        if(result.error){console.warn('Optional catalogue data unavailable:',result.error.message);return [];}
+        return result.data||[];
+      }catch(err){console.warn('Optional catalogue data unavailable:',err);return [];}
+    };
+    const [imageRows,variantRows,categoryRows]=await Promise.all([
+      safeRead(db.from('product_images').select('product_id,image_url,is_primary,sort_order').in('product_id',ids).order('sort_order',{ascending:true})),
+      safeRead(db.from('product_variants').select('id,product_id,option_name,option_value,unit_label,price,sale_price,stock_quantity,fish_gender,fish_size,is_active,sort_order').in('product_id',ids).eq('is_active',true).order('sort_order',{ascending:true})),
+      categoryIds.length?safeRead(db.from('categories').select('id,name').in('id',categoryIds)):Promise.resolve([])
     ]);
-    if(imageResult.error) console.warn('Product images could not load:',imageResult.error.message);
-    if(variantResult.error) console.warn('Product variants could not load:',variantResult.error.message);
-    if(categoryResult.error) console.warn('Categories could not load:',categoryResult.error.message);
 
-    const imageRows=imageResult.data||[];
-    const variantRows=variantResult.data||[];
-    const categoryRows=categoryResult.data||[];
-    products=activeRows.filter(p=>p.is_available!==false).map(p=>{
+    products=activeRows.map(p=>{
       const images=imageRows.filter(i=>i.product_id===p.id).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
       const main=images.find(i=>i.is_primary)||images[0];
       const variants=variantRows.filter(v=>v.product_id===p.id).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
       const category=categoryRows.find(c=>c.id===p.category_id);
       const type=p.product_type==='fish'?'fish':p.product_type==='accessory'?'accessories':p.product_type==='food'||p.product_type==='care'?'food':p.product_type==='plant'?'plants':'other';
-      return {...p,image:main?.image_url||'',images:images.map(i=>i.image_url).filter(Boolean),categoryName:category?.name||p.product_type,category:type,price:Number(p.sale_price??p.price??0),variants};
+      return {...p,image:main?.image_url||'',images:images.map(i=>i.image_url).filter(Boolean),categoryName:category?.name||p.product_type||'Aquarium Product',category:type,price:Number(p.sale_price??p.price??0),variants};
     });
     filterProducts();
     if(!products.length){
-      grid.innerHTML='<div class="empty-products"><strong>No Available Products</strong>Admin Dashboard-এ পণ্যের Active এবং Available status পরীক্ষা করুন।</div>';
+      grid.innerHTML='<div class="empty-products"><strong>No Available Products</strong>পণ্যগুলো এখন প্রদর্শনের উপযোগী অবস্থায় নেই।</div>';
     }
   }catch(err){
     console.error('Product loading failed:',err);
-    grid.innerHTML='<div class="empty-products"><strong>Products Could Not Load</strong>Supabase connection বা Products table-এর public read permission পরীক্ষা করুন।</div>';
+    products=[];
+    grid.innerHTML='<div class="empty-products"><strong>Products Could Not Load</strong>'+escapeHTML(err?.message||'Supabase থেকে Product লোড করা যায়নি।')+'</div>';
   }
 }
 updateCartCount();
