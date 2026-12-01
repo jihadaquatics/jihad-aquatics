@@ -252,7 +252,19 @@ img{display:block;max-width:100%}
   .photo-banner h2{font-size:26px}
   .modal{padding:17px}
 }
+
+/* JIHAD AQUATICS - premium light theme */
+:root{--bg:#f4f9f8;--bg2:#edf5f4;--panel:#ffffff;--panel2:#e8f3f2;--cyan:#087f83;--cyan2:#126f73;--green:#3c8b68;--white:#17323a;--muted:#61777c;--line:rgba(24,82,82,.15)}
+body{background:var(--bg);color:var(--white)}
+.header{background:rgba(255,255,255,.96);box-shadow:0 4px 18px #123b3b0b}
+.drawer{background:#fff;color:#17323a}.drawer-links a{color:#35535a}.drawer-note{background:#edf6f5;color:#60777d}
+.icon-btn{background:#fff;color:#087f83}.hero{background-image:linear-gradient(90deg,rgba(7,34,39,.78),rgba(7,34,39,.48) 48%,rgba(7,34,39,.12)),linear-gradient(0deg,rgba(7,34,39,.28),transparent 45%),url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=2000&q=85')}
+.hero h1,.hero p,.hero-stats span{color:#fff}.hero-label{color:#d7ffff}.category-card,.product-card,.feature-card,.contact-panel{background:#fff;border-color:var(--line);box-shadow:0 7px 22px #153f3f08}
+.product-image{background:#eaf3f2}.product-info p,.section-sub,.about-copy p{color:#60777d}.search-box input,.field input,.field select,.field textarea,.filter-select select{background:#fff;color:#17323a;border-color:#cbdede}
+.modal{background:#fff;color:#17323a}.cart-item{border-color:var(--line)}.cart-item small{color:#60777d}.qty-controls button{background:#edf5f4;color:#17323a}.payment-box{background:#f0f7f6;color:#17323a}.payment-box p{color:#486267}.payment-method{background:#fff;color:#35535a}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -581,7 +593,10 @@ img{display:block;max-width:100%}
  সক্রিয় হবে না। কোনো fake success response দেখানো হবে না।
 */
 
-const products = [];
+const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ak0jkqv4D6qsxkWbEnU7zw__zjFnvqA";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let products = [];
 const cart = [];
 let selectedPaymentMethod = 'bkash';
 
@@ -669,6 +684,7 @@ function renderProducts(list){
         <p>${escapeHTML(product.description || '')}</p>
         <div class="product-bottom">
           <span class="product-price">৳${Number(product.price || 0).toLocaleString('en-BD')}</span>
+          ${product.variants?.length?`<select class="variant-select" data-variant-for="${escapeHTML(product.id)}" aria-label="Choose option">${product.variants.map(v=>`<option value="${escapeHTML(v.id)}">${escapeHTML(v.option_name)}: ${escapeHTML(v.option_value)} · ৳${Number(v.sale_price??v.price).toLocaleString('en-BD')}</option>`).join('')}</select>`:''}
           <button class="add-btn" data-add="${escapeHTML(product.id)}">Add to Cart</button>
         </div>
       </div>
@@ -707,15 +723,16 @@ document.querySelectorAll('[data-filter]').forEach(link=>{
 });
 
 /* CART */
-function addToCart(productId){
-  const product=products.find(p=>String(p.id)===String(productId));
-  if(!product)return;
-
-  const existing=cart.find(item=>String(item.id)===String(productId));
-
-  if(existing)existing.quantity++;
-  else cart.push({...product,quantity:1});
-
+function addToCart(productId,variantId=null){
+  const product=products.find(p=>String(p.id)===String(productId));if(!product)return;
+  const variant=variantId?product.variants?.find(v=>String(v.id)===String(variantId)):null;
+  const key=variant?`${productId}:${variant.id}`:String(productId);
+  const unitPrice=Number(variant?.sale_price??variant?.price??product.sale_price??product.price??0);
+  const existing=cart.find(item=>item.cartKey===key);
+  const stock=variant?Number(variant.stock_quantity):Number(product.stock_quantity||0);
+  if(stock<=0){alert('এই পণ্যটি বর্তমানে Stock Out।');return;}
+  if(existing){if(existing.quantity>=stock){alert('Available stock-এর বেশি যোগ করা যাবে না।');return;}existing.quantity++;}
+  else cart.push({...product,cartKey:key,variantId:variant?.id||null,variantLabel:variant?`${variant.option_name}: ${variant.option_value}`:'',price:unitPrice,stock,quantity:1});
   updateCartCount();
 }
 
@@ -724,10 +741,11 @@ function updateCartCount(){
 }
 
 function changeQuantity(id,change){
-  const item=cart.find(p=>String(p.id)===String(id));
+  const item=cart.find(p=>p.cartKey===String(id)||String(p.id)===String(id));
   if(!item)return;
 
   item.quantity+=change;
+  if(change>0 && item.quantity>item.stock){item.quantity=item.stock;alert('Available stock-এর বেশি নেওয়া যাবে না।');}
 
   if(item.quantity<=0)cart.splice(cart.indexOf(item),1);
 
@@ -753,12 +771,12 @@ function renderCart(){
       <div class="cart-item">
         <div>
           <strong>${escapeHTML(item.name)}</strong><br>
-          <small>৳${Number(item.price).toLocaleString('en-BD')} × ${item.quantity}</small>
+          <small>${escapeHTML(item.variantLabel||'')} · ৳${Number(item.price).toLocaleString('en-BD')} × ${item.quantity}</small>
         </div>
         <div class="qty-controls">
-          <button data-minus="${escapeHTML(item.id)}">−</button>
+          <button data-minus="${escapeHTML(item.cartKey)}">−</button>
           <span>${item.quantity}</span>
-          <button data-plus="${escapeHTML(item.id)}">+</button>
+          <button data-plus="${escapeHTML(item.cartKey)}">+</button>
         </div>
       </div>`).join('');
   }
@@ -774,7 +792,8 @@ function renderCart(){
 $('productGrid').addEventListener('click',e=>{
   const button=e.target.closest('[data-add]');
   if(button){
-    addToCart(button.dataset.add);
+    const selector=document.querySelector(`[data-variant-for="${CSS.escape(button.dataset.add)}"]`);
+    addToCart(button.dataset.add,selector?.value||null);
     button.textContent='Added';
     setTimeout(()=>button.textContent='Add to Cart',1000);
   }
@@ -837,8 +856,27 @@ $('contactForm').addEventListener('submit',e=>{
   );
 });
 
-renderProducts(products);
+async function loadStoreProducts(){
+  const grid=$('productGrid');
+  grid.innerHTML='<div class="empty-products"><strong>Loading Products...</strong>পণ্য লোড হচ্ছে, একটু অপেক্ষা করুন।</div>';
+  try{
+    const {data,error}=await db.from('products').select('*,categories(name),product_images(image_url,is_primary,sort_order),product_variants(id,option_name,option_value,unit_label,price,sale_price,stock_quantity,is_active,sort_order)').eq('is_active',true).eq('is_available',true).order('created_at',{ascending:false});
+    if(error)throw error;
+    products=(data||[]).map(p=>{
+      const images=(p.product_images||[]).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+      const main=images.find(i=>i.is_primary)||images[0];
+      const variants=(p.product_variants||[]).filter(v=>v.is_active&&Number(v.stock_quantity)>0).sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0));
+      const type=p.product_type==='fish'?'fish':p.product_type==='accessory'?'accessories':p.product_type==='food'||p.product_type==='care'?'food':p.product_type==='plant'?'plants':'other';
+      return {...p,image:main?.image_url||'',categoryName:p.categories?.name||p.product_type,category:type,price:Number(p.sale_price??p.price??0),variants};
+    });
+    filterProducts();
+  }catch(err){
+    console.error('Product loading failed:',err);
+    grid.innerHTML='<div class="empty-products"><strong>Products Could Not Load</strong>Supabase connection বা Database permission পরীক্ষা করুন।</div>';
+  }
+}
 updateCartCount();
+loadStoreProducts();
 </script>
 
 </body>
