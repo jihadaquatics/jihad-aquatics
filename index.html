@@ -471,7 +471,7 @@ let selectedPaymentMethod = 'bkash';
 
 const $ = id => document.getElementById(id);
 
-$('year').textContent = new Date().getFullYear();
+if($('year')) $('year').textContent = new Date().getFullYear();
 if($('heroShopBtn'))$('heroShopBtn').addEventListener('click',()=>showPage('shop'));
 if($('heroMenuBtn'))$('heroMenuBtn').addEventListener('click',openDrawer);
 
