@@ -575,17 +575,16 @@ $("refreshPayments").onclick=()=>loadPayments().catch(fail);
 window.verifyPayment=async(id,orderId,amount)=>{
  if(!confirm("Have you checked the actual received payment and verified the amount and Transaction ID?"))return;
  try{
-  await run(db.from("payment_submissions").update({verification_status:"verified",verified_by:currentUser.id,verified_at:new Date().toISOString()}).eq("id",id));
-  await run(db.from("orders").update({payment_status:"verified"}).eq("id",orderId));
+  await run(db.rpc("verify_customer_order_payment",{p_payment_id:id}));
   await logAction("verify_payment","payment",id,{orderId,amount});
-  toast("Payment marked verified");await loadPayments();await loadOrders();
+  toast("Payment verified and order confirmed");await loadPayments();await loadOrders();
  }catch(e){fail(e)}
 };
 window.rejectPayment=async id=>{
  const note=prompt("Rejection reason (optional):")||"";
  try{
-  await run(db.from("payment_submissions").update({verification_status:"rejected",verified_by:currentUser.id,verified_at:new Date().toISOString(),admin_note:note}).eq("id",id));
-  await logAction("reject_payment","payment",id,{note});await loadPayments();toast("Payment rejected");
+  await run(db.rpc("reject_customer_order_payment",{p_payment_id:id,p_note:note}));
+  await logAction("reject_payment","payment",id,{note});await loadPayments();await loadOrders();toast("Payment rejected; order cancelled and stock restored");
  }catch(e){fail(e)}
 };
 
