@@ -253,7 +253,7 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
    <div class="form-grid">
     <div><label>Zone Name</label><input id="dName" required placeholder="Inside Dhaka"></div>
     <div><label>Zone Type</label><select id="dType"><option value="inside_dhaka">Inside Dhaka</option><option value="outside_dhaka">Outside Dhaka</option><option value="custom">Custom</option></select></div>
-    <div><label>Delivery Charge (৳)</label><input id="dCharge" type="number" min="0" required></div>
+    <div><label>Delivery Charge (৳)</label><input id="dCharge" type="number" min="0" required placeholder="Inside Dhaka 100 / Outside Dhaka 180"></div>
     <div><label><input id="dLive" type="checkbox" style="width:auto"> Live Fish Delivery Available</label></div>
    </div>
    <br><button>Save Delivery Zone</button>
@@ -628,6 +628,11 @@ async function loadDelivery(){
  const rows=await run(db.from("delivery_zones").select("*").order("created_at"));
  $("deliveryTable").innerHTML=rows.map(d=>`<tr><td>${esc(d.zone_name)}</td><td>${esc(d.zone_type)}</td><td>${money(d.charge)}</td><td>${d.live_fish_available?"Yes":"No"}</td><td>${d.is_active?"Active":"Inactive"}</td><td><button class="small danger" onclick="deleteDelivery('${d.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No delivery zones</td></tr>';
 }
+$("dType").addEventListener("change",()=>{
+ const type=$("dType").value;
+ if(type==="inside_dhaka"){ $("dName").value="Inside Dhaka"; $("dCharge").value=100; }
+ else if(type==="outside_dhaka"){ $("dName").value="Outside Dhaka"; $("dCharge").value=180; }
+});
 $("deliveryForm").onsubmit=async e=>{
  e.preventDefault();
  try{
