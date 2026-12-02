@@ -221,7 +221,7 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
  <h2>Order Management</h2>
  <div class="toolbar"><input id="orderSearch" placeholder="Search Order ID / Phone"><button class="secondary" id="refreshOrders">Refresh</button></div>
  <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Update</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
- <p class="muted">Customer checkout creation and public tracking will be connected through secure Edge Functions in a later step.</p>
+ <p class="muted">View each order for customer address, ordered products, payment submissions and status history. Verify advance payment manually before confirming.</p>
 </section>
 
 <section class="page" id="page-payments">
@@ -561,7 +561,7 @@ async function loadOrders(){
  const q=$("orderSearch").value.toLowerCase();
  $("ordersTable").innerHTML=rows.filter(o=>(o.order_number+" "+o.customer_phone).toLowerCase().includes(q)).map(o=>`
  <tr><td><b>${esc(o.order_number)}</b></td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td>
- <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}</td><td><span class="status">${esc(o.order_status)}</span></td>
+ <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}${o.cancellation_requested?"<br><b style=\"color:#b45309\">Cancellation Requested</b>":""}</td><td><span class="status">${esc(o.order_status)}</span></td>
  <td>${dateText(o.created_at)}</td><td>
  <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View Details</button>
  <select id="order-status-${o.id}">
@@ -575,7 +575,7 @@ window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
 window.viewOrderDetails=async id=>{
  const modal=$("orderDetailModal"),body=$("orderDetailBody");
- modal.classList.add("open");body.innerHTML='<p class="muted">Loading order details...</p>';
+ modal.classList.add("open");$("orderDetailSubtitle").textContent="Order ID: "+id;body.innerHTML='<p class="muted">Loading order details...</p>';
  try{
   const order=await run(db.from("orders").select("*").eq("id",id).single());
   const [items,payments,history]=await Promise.all([
@@ -589,8 +589,8 @@ window.viewOrderDetails=async id=>{
   const fullAddress=[order.shipping_address,order.delivery_address,order.address].find(Boolean)||"—";
   body.innerHTML=`
    <div class="order-detail-grid">
-    <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
-    <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p></div>
+    <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>Division:</b> ${esc(order.division||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
+    <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p><p><b>Cancellation Requested:</b> ${order.cancellation_requested?"Yes":"No"}</p><p><b>Cancellation Note:</b> ${esc(order.cancellation_note||"—")}</p></div>
    </div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Ordered Products</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Product</th><th>Code</th><th>Option</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table></div></div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Payment Submissions</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Method</th><th>Transaction ID</th><th>Sender</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${paymentRows}</tbody></table></div></div>
