@@ -284,6 +284,7 @@ body{background:var(--bg);color:var(--white)}
 .modal{background:#fff;color:#17323a}.cart-item{border-color:var(--line)}.cart-item small{color:#60777d}.qty-controls button{background:#edf5f4;color:#17323a}.payment-box{background:#f0f7f6;color:#17323a}.payment-box p{color:#486267}.payment-method{background:#fff;color:#35535a}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
 
 [hidden]{display:none!important}
+.receipt-modal{max-width:760px}.receipt-paper{border:1px solid #d8e6e4;padding:20px;border-radius:12px;color:#17323a}.receipt-paper h3{text-align:center;margin:0}.receipt-paper .receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper th,.receipt-paper td{padding:8px;border-bottom:1px solid #dce8e6;text-align:left}.receipt-policy{font-size:12px;background:#edf6f5;padding:10px;border-radius:8px;margin-top:14px}@media print{body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:static!important;background:white!important}#receiptModal .modal{box-shadow:none!important;max-width:none!important;width:100%!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important}}
 .detail-buy-btn{width:100%;margin-top:9px;background:#087f83;color:#fff;border:1px solid #087f83}
 .detail-buy-btn:hover{background:#06696d}
 .detail-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
@@ -418,8 +419,12 @@ body{background:var(--bg);color:var(--white)}
     <form id="checkoutForm" class="checkout-form">
 
       <div class="checkout-step" data-checkout-step="1"><h3>Step 1 — Customer Information</h3><div class="field"><label for="customerName">Full Name</label><input id="customerName" required placeholder="Enter your full name"></div><div class="field"><label for="customerPhone">Phone Number</label><input id="customerPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div><button type="button" class="btn btn-primary" id="checkoutNext1">Continue</button></div>
-      <div class="checkout-step" data-checkout-step="2" hidden><h3>Step 2 — Delivery Location</h3><div class="field"><label for="customerDistrict">District</label><select id="customerDistrict" required><option value="">Select District</option><option>Dhaka</option><option>Gazipur</option><option>Narayanganj</option><option>Munshiganj</option><option>Manikganj</option><option>Tangail</option><option>Faridpur</option><option>Gopalganj</option><option>Madaripur</option><option>Shariatpur</option><option>Rajbari</option><option>Chattogram</option><option>Cox’s Bazar</option><option>Rangamati</option><option>Bandarban</option><option>Khagrachhari</option><option>Feni</option><option>Noakhali</option><option>Lakshmipur</option><option>Comilla</option><option>Chandpur</option><option>Brahmanbaria</option><option>Khulna</option><option>Jessore</option><option>Satkhira</option><option>Bagerhat</option><option>Narail</option><option>Magura</option><option>Jhenaidah</option><option>Kushtia</option><option>Chuadanga</option><option>Meherpur</option><option>Rajshahi</option><option>Natore</option><option>Naogaon</option><option>Chapainawabganj</option><option>Pabna</option><option>Sirajganj</option><option>Bogura</option><option>Joypurhat</option><option>Rangpur</option><option>Dinajpur</option><option>Kurigram</option><option>Gaibandha</option><option>Lalmonirhat</option><option>Nilphamari</option><option>Thakurgaon</option><option>Panchagarh</option><option>Sylhet</option><option>Sunamganj</option><option>Moulvibazar</option><option>Habiganj</option><option>Barishal</option><option>Bhola</option><option>Patuakhali</option><option>Barguna</option><option>Jhalokati</option><option>Pirojpur</option><option>Mymensingh</option><option>Jamalpur</option><option>Sherpur</option><option>Netrokona</option></select></div><div class="field"><label for="customerThana">Thana / Upazila</label><select id="customerThana" required><option value="">Select Thana</option><option>Adabor</option><option>Badda</option><option>Bangshal</option><option>Basabo</option><option>Cantonment</option><option>Chawkbazar</option><option>Darus Salam</option><option>Demra</option><option>Dhanmondi</option><option>Gulshan</option><option>Hazaribagh</option><option>Jatrabari</option><option>Kafrul</option><option>Kalabagan</option><option>Kamrangirchar</option><option>Khilgaon</option><option>Khilkhet</option><option>Lalbagh</option><option>Mirpur</option><option>Mohammadpur</option><option>Motijheel</option><option>New Market</option><option>Pallabi</option><option>Ramna</option><option>Rampura</option><option>Sabujbagh</option><option>Shah Ali</option><option>Shahbagh</option><option>Shyampur</option><option>Sutrapur</option><option>Tejgaon</option><option>Turag</option><option>Uttara</option></select><input id="customerThanaOther" placeholder="Enter Thana / Upazila" hidden></div><button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div>
-      <div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><div class="field"><label for="deliveryChargeDisplay">Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select district first"></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
+      <div class="checkout-step" data-checkout-step="2" hidden><h3>Step 2 — Delivery Location</h3>
+        <div class="field"><label for="customerDivision">Division / বিভাগ</label><select id="customerDivision" required><option value="">Select Division</option></select></div>
+        <div class="field"><label for="customerDistrict">District / জেলা</label><select id="customerDistrict" required disabled><option value="">Select District</option></select></div>
+        <div class="field"><label for="customerThana">Thana / Upazila</label><select id="customerThana" required disabled><option value="">Select Thana / Upazila</option></select></div>
+        <div class="field"><label for="deliveryChargeDisplay">Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select location first"></div>
+        <button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div><div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
       <div class="checkout-step" data-checkout-step="4" hidden><h3>Step 4 — Payment & Order Summary</h3>
       <div class="field"><label for="couponCode">Coupon Code (Optional)</label><input id="couponCode" placeholder="Enter coupon code"></div>
 
@@ -456,14 +461,13 @@ body{background:var(--bg);color:var(--white)}
   </div>
 </div>
 
+<div class="modal-backdrop" id="receiptModal"><div class="modal receipt-modal"><div class="modal-head"><h2>Order Receipt</h2><button class="close-btn" type="button" data-close="receiptModal">×</button></div><div id="receiptContent"></div><div class="detail-actions"><button type="button" class="btn btn-primary" id="printReceipt">Print Receipt</button><button type="button" class="btn btn-outline" data-close="receiptModal">Close</button></div></div></div>
+
 <script>
 /*
  JIHAD AQUATICS CUSTOMER WEBSITE
 
- এই ফাইলের customer interface তৈরি।
- Supabase project URL, anon key এবং database schema যুক্ত না হওয়া পর্যন্ত
- order submission, payment verification, coupon, tracking ও contact submission
- সক্রিয় হবে না। কোনো fake success response দেখানো হবে না।
+ Customer storefront for JIHAD AQUATICS. Order creation is handled by a secure Supabase Edge Function; payment remains pending until manual admin verification.
 */
 
 const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
@@ -538,7 +542,7 @@ const menuContent={
  food:['Fish Food & Care','Fish food, water conditioner এবং aquarium care essentials.'],
  plants:['Aquarium Plants','Aquatic plants, stones ও decorations.'],
  about:['About Us','JIHAD AQUATICS — aquarium lovers-এর জন্য ornamental fish ও aquatic products store.'],
- tracking:['Order Tracking','Order API যুক্ত হওয়ার পর Order ID ও phone দিয়ে tracking চালু হবে।'],
+ tracking:['Order Tracking','Order ID ও অর্ডারের ফোন নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।'],
  contact:['Contact','যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।']
 };
 function showPage(page){
@@ -553,7 +557,7 @@ function showPage(page){
  } else {
    const info=menuContent[page]||menuContent.about;
    $('menuPageTitle').textContent=info[0]; $('menuPageIntro').textContent=info[1];
-   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"contact-form\"><div class=\"field\"><label>Order ID</label><input id=\"trackOrderId\" required placeholder=\"Enter Order ID\"></div><div class=\"field\"><label>Phone Number</label><input id=\"trackPhone\" required placeholder=\"01XXXXXXXXX\"></div><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><p class=\"status-message\">Order Tracking API পরের ধাপে যুক্ত হবে।</p>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
+   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"contact-form\"><div class=\"field\"><label>Order ID</label><input id=\"trackOrderId\" required placeholder=\"JA-YYMMDD-XXXXXX\"></div><div class=\"field\"><label>Phone Number</label><input id=\"trackPhone\" required inputmode=\"tel\" placeholder=\"01XXXXXXXXX\"></div><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><div id=\"trackingMessage\" class=\"status-message\"></div>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
  }
  closeDrawer(); window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -806,15 +810,27 @@ $('checkoutOpen').addEventListener('click',()=>{
   showModal('checkoutModal');
 });
 
-/* CHECKOUT STEPS & DELIVERY CHARGE */
+/* CHECKOUT STEPS & BANGLADESH-WIDE LOCATION CASCADE */
 function checkoutStep(n){document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=Number(x.dataset.checkoutStep)!==n);const modal=$('checkoutModal');modal.scrollTop=0;}
-$('checkoutNext1').onclick=()=>{if(!$('customerName').value.trim()||!$('customerPhone').value.trim()){alert('Name ও Phone Number দিন।');return;}checkoutStep(2);};
+$('checkoutNext1').onclick=()=>{if(!$('customerName').value.trim()||!/^01[3-9]\d{8}$/.test($('customerPhone').value.trim().replace(/[\s-]/g,''))){alert('সঠিক Name ও ১১ সংখ্যার Phone Number দিন।');return;}checkoutStep(2);};
 $('checkoutBack2').onclick=()=>checkoutStep(1);
-$('customerDistrict').addEventListener('change',()=>{const dhaka=$('customerDistrict').value==='Dhaka';$('customerThana').hidden=!dhaka;$('customerThana').required=dhaka;$('customerThanaOther').hidden=dhaka;$('customerThanaOther').required=!dhaka;const fee=dhaka?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${dhaka?'Inside Dhaka':'Outside Dhaka'})`;});
-$('checkoutNext2').onclick=()=>{const thana=$('customerDistrict').value==='Dhaka'?$('customerThana').value:$('customerThanaOther').value.trim();if(!$('customerDistrict').value||!thana){alert('District ও Thana নির্বাচন/লিখুন।');return;}const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${fee===100?'Inside Dhaka':'Outside Dhaka'})`;checkoutStep(3);};
 $('checkoutBack3').onclick=()=>checkoutStep(2);
-$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}const fee=$('customerDistrict').value==='Dhaka'?100:180;const subtotal=checkoutSubtotal();const advance=Math.ceil(subtotal*.6);$('checkoutSummary').textContent=`Subtotal ৳${subtotal} + Delivery ৳${fee} = ৳${subtotal+fee}. ৬০% Advance: ৳${Math.ceil((subtotal+fee)*.6)}; ৪০% Delivery-তে: ৳${Math.floor((subtotal+fee)*.4)}.`;checkoutStep(4);};
 $('checkoutBack4').onclick=()=>checkoutStep(3);
+let bdLocations=[];
+const BD_LOCATION_URL='https://raw.githubusercontent.com/HedaetShahriar/bangladesh-locations-dataset/main/data/bd_locations.json';
+function fillLocationSelect(select,rows,placeholder){select.innerHTML=`<option value="">${placeholder}</option>`+(rows||[]).filter(x=>x.isActive!==false).map(x=>`<option value="${escapeHTML(x.name)}">${escapeHTML(x.name)}${x.bnName?' — '+escapeHTML(x.bnName):''}${x.type==='thana'?' (Thana)':''}</option>`).join('');select.disabled=!(rows||[]).length;}
+async function loadBangladeshLocations(){
+ const division=$('customerDivision');
+ division.innerHTML='<option value="">Loading divisions...</option>';
+ try{const response=await fetch(BD_LOCATION_URL,{cache:'force-cache'});if(!response.ok)throw new Error('Location data could not be loaded');const locationData=await response.json();bdLocations=locationData.divisions||[];if(!Array.isArray(bdLocations)||bdLocations.length!==8)throw new Error('Invalid Bangladesh location dataset');fillLocationSelect(division,bdLocations,'Select Division');}
+ catch(err){console.error(err);division.innerHTML='<option value="">Location list unavailable — refresh page</option>';alert('বাংলাদেশের ঠিকানা তালিকা লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে পেজটি Refresh করুন।');}
+}
+$('customerDivision').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value);fillLocationSelect($('customerDistrict'),d?.districts||[],'Select District');fillLocationSelect($('customerThana'),[],'Select Thana / Upazila');$('deliveryChargeDisplay').value='Select district first';});
+$('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),d?.upazilas||[],'Select Thana / Upazila');const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=$('customerDistrict').value?`৳${fee} (${$('customerDistrict').value==='Dhaka'?'Inside Dhaka':'Outside Dhaka'})`:'Select district first';});
+$('customerThana').addEventListener('change',()=>{if($('customerThana').value){const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${fee===100?'Inside Dhaka':'Outside Dhaka'})`;}});
+$('checkoutNext2').onclick=()=>{if(!$('customerDivision').value||!$('customerDistrict').value||!$('customerThana').value){alert('Division, District ও Thana / Upazila নির্বাচন করুন।');return;}checkoutStep(3);};
+$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}const fee=$('customerDistrict').value==='Dhaka'?100:180;const subtotal=checkoutSubtotal();const total=subtotal+fee;const advance=Math.ceil(total*.6);$('checkoutSummary').textContent=`Subtotal ৳${subtotal} + Delivery ৳${fee} = ৳${total}. ৬০% Advance: ৳${advance}; ৪০% Delivery-তে: ৳${total-advance}.`;checkoutStep(4);};
+loadBangladeshLocations();
 
 /* PAYMENT METHOD */
 document.querySelectorAll('[data-method]').forEach(button=>{
@@ -844,9 +860,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
     alert('সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।');
     return;
   }
-  const thana=$('customerDistrict').value==='Dhaka'
-    ? $('customerThana').value
-    : $('customerThanaOther').value.trim();
+  const thana=$('customerThana').value;
   const submitButton=$('checkoutForm').querySelector('button[type="submit"]');
   const originalText=submitButton.textContent;
   orderSubmitting=true; submitButton.disabled=true; submitButton.textContent='Submitting Order...';
@@ -855,6 +869,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
       customer:{
         full_name:$('customerName').value.trim(),
         phone:$('customerPhone').value.trim().replace(/[\s-]/g,''),
+        division:$('customerDivision').value,
         district:$('customerDistrict').value,
         thana,
         address:$('customerAddress').value.trim()
@@ -870,12 +885,14 @@ $('checkoutForm').addEventListener('submit', async e=>{
     if(error) throw error;
     if(!data || data.success!==true || !data.order) throw new Error(data?.error||'Order could not be created.');
     const order=data.order;
+    let purchasedItems=checkoutItems().map(item=>({...item}));
+    try{const receiptLookup=await db.rpc('get_customer_order',{p_order_number:order.order_number,p_phone:$('customerPhone').value.trim().replace(/[\s-]/g,'')});if(!receiptLookup.error&&receiptLookup.data?.order?.items?.length)purchasedItems=receiptLookup.data.order.items.map(i=>({name:i.product_name,variantLabel:[i.option_name,i.option_value].filter(Boolean).join(': '),quantity:i.quantity,price:i.unit_price}));}catch(receiptLookupError){console.warn('Using local receipt fallback:',receiptLookupError);}
+    showOrderReceipt(order,purchasedItems);
     if(!checkoutItemsOverride){cart.splice(0,cart.length);updateCartCount();renderCart();}
     checkoutItemsOverride=null;
     $('checkoutForm').reset(); selectedPaymentMethod='bkash';
     document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('selected',b.dataset.method==='bkash'));
-    hideModal('checkoutModal');
-    alert(`Order submitted successfully!\nOrder ID: ${order.order_number}\nTotal: ৳${Number(order.total_amount).toLocaleString('en-BD')}\n60% Advance: ৳${Number(order.advance_amount).toLocaleString('en-BD')}\nDue on delivery: ৳${Number(order.due_amount).toLocaleString('en-BD')}\n\nYour order is PENDING until Admin verifies your payment. This message does not mean payment is verified.`);
+    hideModal('checkoutModal');showModal('receiptModal');
   }catch(err){
     console.error('Order submission failed:',err);
     alert(err?.message||'অর্ডার জমা দেওয়া যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।');
@@ -884,13 +901,27 @@ $('checkoutForm').addEventListener('submit', async e=>{
   }
 });
 
-/* TRACKING - BACKEND REQUIRED */
-if($('trackingForm'))$('trackingForm').addEventListener('submit',e=>{
-  e.preventDefault();
-
-  $('trackingMessage').textContent=
-    'অর্ডার ট্র্যাকিং চালু করতে Supabase সংযোগ প্রয়োজন। আপনার অর্ডারের তথ্য এখনো যাচাই করা হয়নি।';
+/* CUSTOMER ORDER TRACKING + CANCELLATION */
+function showTrackingResult(order){
+ const msg=$('trackingMessage');
+ const items=(order.items||[]).map(i=>`<li>${escapeHTML(i.product_name)} ${i.option_value?'— '+escapeHTML(i.option_value):''} × ${Number(i.quantity)}</li>`).join('');
+ msg.innerHTML=`<div class="receipt-paper"><h3>JIHAD AQUATICS — Order Status</h3><p><b>Order ID:</b> ${escapeHTML(order.order_number)}</p><p><b>Order Status:</b> ${escapeHTML(order.order_status)}</p><p><b>Payment:</b> ${escapeHTML(order.payment_status)}</p><p><b>Total:</b> ৳${Number(order.total_amount).toLocaleString('en-BD')} | <b>Advance:</b> ৳${Number(order.advance_amount).toLocaleString('en-BD')} | <b>Due:</b> ৳${Number(order.due_amount).toLocaleString('en-BD')}</p><b>Items</b><ul>${items}</ul><b>Order History</b>${(order.history||[]).map(h=>`<p>${escapeHTML(h.new_status)} · ${escapeHTML(h.note||'')} <small>${new Date(h.created_at).toLocaleString()}</small></p>`).join('')||'<p>—</p>'}${order.cancellation_requested?'<p class="notice">Cancellation request received. Admin will review it.</p>':(order.can_cancel?'<button type="button" class="btn btn-outline" id="requestCancelOrder">Request Cancellation</button>':'')}<p class="receipt-policy">Order cancellation request is available within the first 4 hours after placing the order. Requests are subject to admin review.</p></div>`;
+ if(order.can_cancel&&!order.cancellation_requested){$('requestCancelOrder').onclick=async()=>{const note=prompt('Cancellation reason (optional):')||'';try{const {data,error}=await db.rpc('request_customer_order_cancellation',{p_order_number:order.order_number,p_phone:$('trackPhone').value.trim().replace(/[\s-]/g,''),p_note:note});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Cancellation request could not be submitted');msg.insertAdjacentHTML('afterbegin','<p class="notice">Cancellation request submitted for admin review.</p>');$('requestCancelOrder').remove();}catch(e){alert(e.message||'Request failed');}};}
+}
+$('menuPageContent').addEventListener('submit',async e=>{
+ if(e.target.id!=='trackingForm')return;
+ e.preventDefault();const msg=$('trackingMessage');msg.textContent='Loading order...';
+ try{const {data,error}=await db.rpc('get_customer_order',{p_order_number:$('trackOrderId').value.trim(),p_phone:$('trackPhone').value.trim().replace(/[\s-]/g,'')});if(error)throw error;if(!data?.success||!data.order)throw new Error(data?.error||'Order not found. Check Order ID and phone number.');showTrackingResult(data.order);}
+ catch(err){msg.textContent=err.message||'Order tracking failed. Please try again.';}
 });
+
+function showOrderReceipt(order,items){
+ const money=v=>'৳'+Number(v||0).toLocaleString('en-BD');
+ const rows=items.map(i=>{const name=i.name||i.product_name||'Product';const price=Number(i.price??i.unit_price??0);const option=i.variantLabel||[i.option_name,i.option_value].filter(Boolean).join(': ');return `<tr><td>${escapeHTML(name)}<br><small>${escapeHTML(option)}</small></td><td>${Number(i.quantity||0)}</td><td>${money(price)}</td><td>${money(price*Number(i.quantity||0))}</td></tr>`;}).join('');
+ const division=$('customerDivision').value,district=$('customerDistrict').value,thana=$('customerThana').value;
+ $('receiptContent').innerHTML=`<div class="receipt-paper"><h3>JIHAD AQUATICS</h3><p style="text-align:center">A WORLD UNDER WATER · Order Receipt</p><div class="receipt-meta"><div><b>Order ID:</b> ${escapeHTML(order.order_number)}</div><div><b>Date:</b> ${new Date().toLocaleString()}</div><div><b>Customer:</b> ${escapeHTML($('customerName').value)}</div><div><b>Phone:</b> ${escapeHTML($('customerPhone').value)}</div><div><b>Location:</b> ${escapeHTML([division,district,thana].join(' / '))}</div><div><b>Address:</b> ${escapeHTML($('customerAddress').value)}</div></div><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><p>Subtotal: <b>${money(order.subtotal)}</b></p><p>Delivery: <b>${money(order.delivery_charge)}</b></p><p>Total: <b>${money(order.total_amount)}</b></p><p>60% Advance Submitted: <b>${money(order.advance_amount)}</b></p><p>40% Due on Delivery: <b>${money(order.due_amount)}</b></p><p>Payment Status: <b>Pending manual verification</b></p><p>Order Status: <b>Pending</b></p><div class="receipt-policy">Thank you for shopping with JIHAD AQUATICS. Your order will be confirmed only after an admin manually verifies the advance payment. Please keep this receipt. Cancellation requests can be submitted within 4 hours of placing the order and are subject to admin review.</div></div>`;
+}
+$('printReceipt').addEventListener('click',()=>window.print());
 
 /* CONTACT - BACKEND REQUIRED */
 if($('contactForm'))$('contactForm').addEventListener('submit',e=>{
