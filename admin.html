@@ -82,6 +82,18 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
 .variant-row label{font-size:11px;margin-top:0}.variant-row input,.variant-row select{padding:9px}
 @media(max-width:760px){.variant-row{grid-template-columns:1fr 1fr}.variant-row .variant-remove{grid-column:1/-1}}
 
+
+.order-detail-backdrop{display:none;position:fixed;inset:0;background:#06172599;z-index:50;padding:18px;overflow:auto}
+.order-detail-backdrop.open{display:block}
+.order-detail-card{max-width:920px;margin:3vh auto;background:#fff;color:#17323a;border-radius:16px;padding:22px;box-shadow:0 20px 70px #0003}
+.order-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #d6e5e5;padding-bottom:14px;margin-bottom:16px}
+.order-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.order-detail-box{border:1px solid #d6e5e5;border-radius:11px;padding:13px;min-width:0}
+.order-detail-box h4{margin:0 0 9px;color:#087f83}
+.order-detail-box p{margin:5px 0;font-size:13px;overflow-wrap:anywhere}
+.order-items-table{width:100%;min-width:560px}
+@media(max-width:650px){.order-detail-backdrop{padding:8px}.order-detail-card{padding:14px}.order-detail-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -321,6 +333,13 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
 </main>
 </div>
 </div>
+
+<div class="order-detail-backdrop" id="orderDetailModal" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
+ <div class="order-detail-card">
+  <div class="order-detail-head"><div><h2 id="orderDetailTitle" style="margin:0">Order Details</h2><p class="muted" id="orderDetailSubtitle" style="margin:4px 0 0"></p></div><button class="secondary" type="button" onclick="closeOrderDetails()">Close</button></div>
+  <div id="orderDetailBody"><p class="muted">Loading order details...</p></div>
+ </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -544,6 +563,7 @@ async function loadOrders(){
  <tr><td><b>${esc(o.order_number)}</b></td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td>
  <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}</td><td><span class="status">${esc(o.order_status)}</span></td>
  <td>${dateText(o.created_at)}</td><td>
+ <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View Details</button>
  <select id="order-status-${o.id}">
  ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}">${s}</option>`).join("")}
  </select><button class="small" onclick="updateOrder('${o.id}','${esc(o.order_status)}')">Save</button>
@@ -551,6 +571,34 @@ async function loadOrders(){
 }
 $("orderSearch").oninput=()=>loadOrders().catch(fail);
 $("refreshOrders").onclick=()=>loadOrders().catch(fail);
+window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
+$("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
+window.viewOrderDetails=async id=>{
+ const modal=$("orderDetailModal"),body=$("orderDetailBody");
+ modal.classList.add("open");body.innerHTML='<p class="muted">Loading order details...</p>';
+ try{
+  const order=await run(db.from("orders").select("*").eq("id",id).single());
+  const [items,payments,history]=await Promise.all([
+   run(db.from("order_items").select("*").eq("order_id",id).order("created_at")),
+   run(db.from("payment_submissions").select("*").eq("order_id",id).order("created_at",{ascending:false})),
+   run(db.from("order_status_history").select("*").eq("order_id",id).order("created_at",{ascending:false}))
+  ]);
+  const itemRows=items.map(i=>`<tr><td>${esc(i.product_name||"Product")}</td><td>${esc(i.product_code||"—")}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(": ")||"—")}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join("")||'<tr><td colspan="6">No order items found</td></tr>';
+  const paymentRows=payments.map(p=>`<tr><td>${esc(p.payment_method)}</td><td>${esc(p.transaction_id)}</td><td>${esc(p.sender_number||"—")}</td><td>${money(p.submitted_amount)}</td><td>${esc(p.verification_status)}</td><td>${dateText(p.created_at)}</td></tr>`).join("")||'<tr><td colspan="6">No payment submissions</td></tr>';
+  const historyRows=history.map(h=>`<p><b>${esc(h.new_status)}</b> · ${esc(h.note||"")} <span class="muted">${dateText(h.created_at)}</span></p>`).join("")||'<p class="muted">No status history</p>';
+  const fullAddress=[order.shipping_address,order.delivery_address,order.address].find(Boolean)||"—";
+  body.innerHTML=`
+   <div class="order-detail-grid">
+    <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
+    <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p></div>
+   </div>
+   <div class="order-detail-box" style="margin-top:12px"><h4>Ordered Products</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Product</th><th>Code</th><th>Option</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table></div></div>
+   <div class="order-detail-box" style="margin-top:12px"><h4>Payment Submissions</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Method</th><th>Transaction ID</th><th>Sender</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${paymentRows}</tbody></table></div></div>
+   <div class="order-detail-box" style="margin-top:12px"><h4>Status History</h4>${historyRows}</div>
+   <div class="actions" style="margin-top:14px"><button type="button" onclick="window.print()">Print Details</button>${order.customer_phone?`<button type="button" class="secondary" onclick="window.open('https://wa.me/88${String(order.customer_phone).replace(/\D/g,"")}?text='+encodeURIComponent('Hello ${String(order.customer_name||'Customer').replace(/['\\]/g,'')} — regarding your JIHAD AQUATICS order ${String(order.order_number||'')}'),'_blank')">WhatsApp Customer</button>`:""}</div>`;
+ }catch(err){body.innerHTML=`<div class="notice">Could not load full order details: ${esc(err.message||err)}</div>`;}
+};
+
 window.updateOrder=async(id,oldStatus)=>{
  try{
   const newStatus=$("order-status-"+id).value;
