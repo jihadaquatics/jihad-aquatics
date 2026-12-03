@@ -96,6 +96,20 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
 
 
 @media(max-width:600px){.toolbar select,.toolbar input{max-width:none!important;width:100%}.order-detail-card{max-height:none}.actions button{flex:1 1 auto}}
+
+
+.admin-cash-memo{background:#fff;color:#17323a;border:1px solid #d8e7e5;border-radius:14px;padding:18px;margin:4px 0 16px;box-shadow:0 8px 24px #17323a0b}.admin-cash-memo .memo-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px dashed #c5d9d6;padding-bottom:12px;margin-bottom:12px}.admin-cash-memo .memo-top small{font-size:9px;letter-spacing:1.6px;color:#668084;font-weight:800}.admin-cash-memo .memo-top h3{margin:3px 0;color:#087f83;font-size:21px}.admin-cash-memo .memo-top span{font-size:10px;color:#668084}.admin-cash-memo .memo-top>b{font-size:11px;color:#087f83}.admin-cash-memo .memo-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.admin-cash-memo .memo-grid>div{background:#f0f7f6;padding:8px;border-radius:8px;overflow-wrap:anywhere}.admin-cash-memo .memo-grid small{display:block;font-size:9px;color:#668084;text-transform:uppercase}.admin-cash-memo table{width:100%;border-collapse:collapse;color:#17323a}.admin-cash-memo th,.admin-cash-memo td{padding:7px;border-bottom:1px solid #e0ebea;text-align:left;font-size:11px}.admin-cash-memo th{background:#eaf5f3;color:#17686a}.admin-cash-memo .memo-total{text-align:right;margin-top:10px;font-size:12px}.admin-cash-memo .memo-total strong{font-size:17px;color:#087f83}.admin-cash-memo .memo-foot{margin-top:12px;padding:9px;background:#edf6f5;border-radius:8px;font-size:10px;color:#496a6e}@media(max-width:560px){.admin-cash-memo{padding:12px}.admin-cash-memo .memo-grid{grid-template-columns:1fr}}
+
+@media print{
+  body *{visibility:hidden!important}
+  #orderDetailModal .admin-cash-memo,#orderDetailModal .admin-cash-memo *{visibility:visible!important}
+  #orderDetailModal{display:block!important;position:static!important;inset:auto!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  #orderDetailModal .order-detail-card{max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important}
+  #orderDetailModal .admin-cash-memo{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;border-radius:0}
+  #orderDetailModal .table-wrap{overflow:visible!important}
+  #orderDetailModal table{min-width:0!important}
+}
+
 </style>
 </head>
 <body>
@@ -342,15 +356,16 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
   <div id="orderDetailBody"><p class="muted">Loading order details...</p></div>
  </div>
 </div>
+<div class="order-detail-backdrop" id="rejectPaymentModal" role="dialog" aria-modal="true" aria-labelledby="rejectPaymentTitle"><div class="order-detail-card" style="max-width:680px"><div class="order-detail-head"><h2 id="rejectPaymentTitle" style="margin:0">Reject Payment</h2><button class="secondary" type="button" onclick="closeRejectPayment()">Close</button></div><div id="rejectPaymentMemo" class="admin-cash-memo"></div><form id="rejectPaymentForm"><input type="hidden" id="rejectPaymentId"><label>Rejection Reason</label><textarea id="rejectPaymentReason" rows="3" placeholder="Write why this payment is being rejected..."></textarea><br><br><button class="danger" type="submit">Confirm Payment Rejection</button><button class="secondary" type="button" onclick="closeRejectPayment()">Cancel</button></form></div></div>
 <div id="toast"></div>
 <div class="order-detail-backdrop" id="productDetailModal" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle">
  <div class="order-detail-card"><div class="order-detail-head"><div><h2 id="productDetailTitle" style="margin:0">Product Details</h2><p class="muted" id="productDetailSubtitle"></p></div><button class="secondary" type="button" onclick="closeProductDetails()">Close</button></div><div id="productDetailBody"></div></div>
 </div>
 <div class="order-detail-backdrop" id="orderEditModal" role="dialog" aria-modal="true" aria-labelledby="orderEditTitle">
  <div class="order-detail-card"><div class="order-detail-head"><h2 id="orderEditTitle" style="margin:0">Edit Order</h2><button class="secondary" type="button" onclick="closeOrderEdit()">Close</button></div>
- <form id="orderEditForm"><input type="hidden" id="editOrderId"><div class="form-grid">
+ <form id="orderEditForm"><input type="hidden" id="editOrderId"><div id="orderEditMemoPreview" class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><p class="muted">Order summary will appear here.</p></div><h3 style="margin:18px 0 4px">Edit Customer & Delivery Details</h3><div class="form-grid">
  <div><label>Customer Name</label><input id="editCustomerName" required></div><div><label>Phone</label><input id="editCustomerPhone" required></div>
- <div><label>Division</label><input id="editDivision"></div><div><label>District</label><input id="editDistrict"></div><div><label>Thana / Upazila</label><input id="editThana"></div>
+ <div><label>Division</label><select id="editDivision"><option value="">Select Division</option></select></div><div><label>District</label><select id="editDistrict" disabled><option value="">Select District</option></select></div><div><label>Thana / Upazila</label><select id="editThana" disabled><option value="">Select Thana / Upazila</option></select></div>
  <div class="full"><label>Delivery Address</label><textarea id="editAddress" rows="3"></textarea></div></div><br><button type="submit">Save Order Changes</button><button type="button" class="secondary" onclick="closeOrderEdit()">Cancel</button></form></div>
 </div>
 
@@ -616,12 +631,34 @@ $("paymentStatusFilter").onchange=renderOrders;
 $("refreshOrders").onclick=()=>loadOrders().catch(fail);
 window.closeOrderEdit=()=>$('orderEditModal').classList.remove('open');
 $('orderEditModal').addEventListener('click',e=>{if(e.target.id==='orderEditModal')closeOrderEdit();});
-window.editOrder=id=>{
+let adminBdLocations=[];
+let adminLocationsPromise=null;
+const ADMIN_BD_LOCATION_URL='https://raw.githubusercontent.com/HedaetShahriar/bangladesh-locations-dataset/main/data/bd_locations.json';
+function fillAdminLocation(select,rows,placeholder,selected=''){
+ const list=(rows||[]).filter(x=>x.isActive!==false).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+ select.innerHTML=`<option value="">${placeholder}</option>`+list.map(x=>`<option value="${esc(x.name)}" data-location-id="${esc(x.id??'')}" data-location-code="${esc(x.code??x.bbsCode??x.fullCode??'')}">${esc(x.name)}${x.bnName?' — '+esc(x.bnName):''}${x.type==='thana'?' (Thana)':''}</option>`).join('');
+ select.disabled=!list.length;if(selected&&list.some(x=>x.name===selected))select.value=selected;
+}
+async function loadAdminLocations(){
+ if(adminLocationsPromise)return adminLocationsPromise;
+ adminLocationsPromise=(async()=>{const res=await fetch(ADMIN_BD_LOCATION_URL,{cache:'force-cache'});if(!res.ok)throw new Error('Bangladesh location list unavailable');const data=await res.json();adminBdLocations=data.divisions||[];if(adminBdLocations.length!==8||adminBdLocations.reduce((n,d)=>n+(d.districts||[]).length,0)!==64)throw new Error('Bangladesh location data is incomplete');fillAdminLocation($('editDivision'),adminBdLocations,'Select Division');return adminBdLocations;})();
+ return adminLocationsPromise;
+}
+$('editDivision').addEventListener('change',()=>{const d=adminBdLocations.find(x=>x.name===$('editDivision').value);fillAdminLocation($('editDistrict'),d?.districts||[],'Select District');fillAdminLocation($('editThana'),[],'Select Thana / Upazila');});
+$('editDistrict').addEventListener('change',()=>{const d=adminBdLocations.find(x=>x.name===$('editDivision').value)?.districts?.find(x=>x.name===$('editDistrict').value);const subs=[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i);fillAdminLocation($('editThana'),subs,'Select Thana / Upazila');});
+window.editOrder=async id=>{
  const o=ordersCache.find(x=>x.id===id);if(!o)return;
+ try{await loadAdminLocations();}catch(err){toast('Location list could not load. Please refresh and try again.');return;}
  $('editOrderId').value=id;$('editCustomerName').value=o.customer_name||'';$('editCustomerPhone').value=o.customer_phone||'';
- $('editDivision').value=o.division||'';$('editDistrict').value=o.district||'';$('editThana').value=o.thana||o.area||'';
+ fillAdminLocation($('editDivision'),adminBdLocations,'Select Division',o.division||'');
+ const selectedDivision=adminBdLocations.find(x=>x.name===o.division);
+ fillAdminLocation($('editDistrict'),selectedDivision?.districts||[],'Select District',o.district||'');
+ const selectedDistrict=selectedDivision?.districts?.find(x=>x.name===o.district);
+ const selectedSubs=[...(selectedDistrict?.upazilas||[]),...(selectedDistrict?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i);
+ fillAdminLocation($('editThana'),selectedSubs,'Select Thana / Upazila',o.thana||o.area||'');
  $('editAddress').value=o.shipping_address||o.delivery_address||o.address||'';
  $('orderEditModal').classList.add('open');
+ $('orderEditMemoPreview').innerHTML=`<div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(o.order_number||id)}</b></div><div><small>Date</small><b>${dateText(o.created_at)}</b></div><div><small>Customer</small><b>${esc(o.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(o.customer_phone||'—')}</b></div><div><small>District</small><b>${esc(o.district||'—')}</b></div><div><small>Thana / Upazila</small><b>${esc(o.thana||o.area||'—')}</b></div></div><div class="memo-total">Subtotal: ${money(o.subtotal)} · Delivery: ${money(o.delivery_charge)}<br><strong>Grand Total: ${money(o.total_amount)}</strong><br>Advance: ${money(o.advance_amount)} · Due: ${money(o.due_amount)}</div><div class="memo-foot">Status: ${esc(o.order_status||'pending')} · Payment: ${esc(o.payment_status||'pending')}</div>`;
 };
 $('orderEditForm').onsubmit=async e=>{
  e.preventDefault();const id=$('editOrderId').value;
@@ -664,6 +701,7 @@ window.viewOrderDetails=async id=>{
   const historyRows=history.map(h=>`<p><b>${esc(h.new_status)}</b> · ${esc(h.note||"")} <span class="muted">${dateText(h.created_at)}</span></p>`).join("")||'<p class="muted">No status history</p>';
   const fullAddress=[order.shipping_address,order.delivery_address,order.address].find(Boolean)||"—";
   body.innerHTML=`
+   <div class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||id)}</b></div><div><small>Date</small><b>${dateText(order.created_at)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Address</small><b>${esc([order.division,order.district,order.thana||order.area,fullAddress].filter(Boolean).join(', ')||'—')}</b></div><div><small>Payment / Order Status</small><b>${esc(order.payment_status||'pending')} / ${esc(order.order_status||'pending')}</b></div></div><table><thead><tr><th>Product</th><th>Option</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.product_name||'Product')}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(': ')||'—')}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody></table><div class="memo-total">Subtotal: ${money(order.subtotal)} · Discount: ${money(order.discount_amount)} · Delivery: ${money(order.delivery_charge)}<br><strong>Grand Total: ${money(order.total_amount)}</strong><br>60% Advance: ${money(order.advance_amount)} · 40% Due: ${money(order.due_amount)}</div><div class="memo-foot">Thank you for shopping with JIHAD AQUATICS. Keep this cash memo for your records.</div></div>
    <div class="order-detail-grid">
     <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>Division:</b> ${esc(order.division||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
     <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p><p><b>Cancellation Requested:</b> ${order.cancellation_requested?"Yes":"No"}</p><p><b>Cancellation Note:</b> ${esc(order.cancellation_note||"—")}</p></div>
@@ -671,7 +709,7 @@ window.viewOrderDetails=async id=>{
    <div class="order-detail-box" style="margin-top:12px"><h4>Ordered Products</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Product</th><th>Code</th><th>Option</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table></div></div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Payment Submissions</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Method</th><th>Transaction ID</th><th>Sender</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${paymentRows}</tbody></table></div></div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Status History</h4>${historyRows}</div>
-   <div class="actions" style="margin-top:14px"><button type="button" onclick="window.print()">Print Details</button>${order.customer_phone?`<button type="button" class="secondary" onclick="window.open('https://wa.me/88${String(order.customer_phone).replace(/\D/g,"")}?text='+encodeURIComponent('Hello ${String(order.customer_name||'Customer').replace(/['\\]/g,'')} — regarding your JIHAD AQUATICS order ${String(order.order_number||'')}'),'_blank')">WhatsApp Customer</button>`:""}</div>`;
+   <div class="actions" style="margin-top:14px"><button type="button" onclick="window.print()">Print Cash Memo</button>${order.customer_phone?`<button type="button" class="secondary" onclick="window.open('https://wa.me/88${String(order.customer_phone).replace(/\D/g,"")}?text='+encodeURIComponent('Hello ${String(order.customer_name||'Customer').replace(/['\\]/g,'')} — regarding your JIHAD AQUATICS order ${String(order.order_number||'')}'),'_blank')">WhatsApp Customer</button>`:""}</div>`;
  }catch(err){body.innerHTML=`<div class="notice">Could not load full order details: ${esc(err.message||err)}</div>`;}
 };
 
@@ -704,12 +742,21 @@ window.verifyPayment=async(id,orderId,amount)=>{
   toast("Payment verified and order confirmed");await loadPayments();await loadOrders();
  }catch(e){fail(e)}
 };
+let rejectPaymentOrderId=null;
+window.closeRejectPayment=()=>$('rejectPaymentModal').classList.remove('open');
+$('rejectPaymentModal').addEventListener('click',e=>{if(e.target.id==='rejectPaymentModal')closeRejectPayment();});
 window.rejectPayment=async id=>{
- const note=prompt("Rejection reason (optional):")||"";
  try{
-  await run(db.rpc("reject_customer_order_payment",{p_payment_id:id,p_note:note}));
-  await logAction("reject_payment","payment",id,{note});await loadPayments();await loadOrders();toast("Payment rejected; order cancelled and stock restored");
+  const payment=await run(db.from('payment_submissions').select('*,orders(*)').eq('id',id).single());
+  const order=payment.orders||{};rejectPaymentOrderId=order.id||payment.order_id;$('rejectPaymentId').value=id;$('rejectPaymentReason').value='';
+  $('rejectPaymentMemo').innerHTML=`<div class="memo-top"><div><small>PAYMENT REVIEW · CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>REJECTION REVIEW</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||payment.order_id)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Payment Method</small><b>${esc(payment.payment_method||'—')}</b></div><div><small>Transaction ID</small><b>${esc(payment.transaction_id||'—')}</b></div><div><small>Sender Number</small><b>${esc(payment.sender_number||'—')}</b></div></div><div class="memo-total">Submitted Amount<br><strong>${money(payment.submitted_amount)}</strong></div><div class="memo-foot">Order Total: ${money(order.total_amount)} · Current Payment Status: ${esc(payment.verification_status||'pending')}</div>`;
+  $('rejectPaymentModal').classList.add('open');
  }catch(e){fail(e)}
+};
+$('rejectPaymentForm').onsubmit=async e=>{
+ e.preventDefault();const id=$('rejectPaymentId').value,note=$('rejectPaymentReason').value.trim();
+ if(!confirm('Confirm rejection of this payment? The order cancellation and stock restoration will be handled by the existing database function.'))return;
+ try{await run(db.rpc('reject_customer_order_payment',{p_payment_id:id,p_note:note}));await logAction('reject_payment','payment',id,{note,orderId:rejectPaymentOrderId});closeRejectPayment();await loadPayments();await loadOrders();toast('Payment rejected; order cancelled and stock restored');}catch(err){fail(err)}
 };
 
 async function loadCustomers(){
