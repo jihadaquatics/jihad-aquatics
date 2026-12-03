@@ -284,7 +284,7 @@ body{background:var(--bg);color:var(--white)}
 .modal{background:#fff;color:#17323a}.cart-item{border-color:var(--line)}.cart-item small{color:#60777d}.qty-controls button{background:#edf5f4;color:#17323a}.payment-box{background:#f0f7f6;color:#17323a}.payment-box p{color:#486267}.payment-method{background:#fff;color:#35535a}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
 
 [hidden]{display:none!important}
-.receipt-modal{max-width:760px}.receipt-paper{border:1px solid #d8e6e4;padding:20px;border-radius:12px;color:#17323a}.receipt-paper h3{text-align:center;margin:0}.receipt-paper .receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper th,.receipt-paper td{padding:8px;border-bottom:1px solid #dce8e6;text-align:left}.receipt-policy{font-size:12px;background:#edf6f5;padding:10px;border-radius:8px;margin-top:14px}@media print{body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:static!important;background:white!important}#receiptModal .modal{box-shadow:none!important;max-width:none!important;width:100%!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important}}
+.receipt-modal{max-width:760px}.receipt-paper{border:1px solid #d8e6e4;padding:20px;border-radius:12px;color:#17323a;background:#fff;box-shadow:0 8px 28px #17323a12}.receipt-paper h3{text-align:center;margin:0}.receipt-paper .receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.receipt-paper table{width:100%;border-collapse:collapse}.receipt-paper th,.receipt-paper td{padding:8px;border-bottom:1px solid #dce8e6;text-align:left}.receipt-policy{font-size:12px;background:#edf6f5;padding:10px;border-radius:8px;margin-top:14px}@media print{body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:static!important;background:white!important}#receiptModal .modal{box-shadow:none!important;max-width:none!important;width:100%!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important}}
 .detail-buy-btn{width:100%;margin-top:9px;background:#087f83;color:#fff;border:1px solid #087f83}
 .detail-buy-btn:hover{background:#06696d}
 .detail-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
@@ -432,7 +432,7 @@ body{background:var(--bg);color:var(--white)}
         <h3>Payment Instructions</h3>
         <p>১। অর্ডার নিশ্চিত করতে মোট বিলের <strong>৬০% অগ্রিম</strong> পরিশোধ করতে হবে।</p>
         <p>২। বাকি <strong>৪০% পণ্য হাতে পাওয়ার পর</strong> পরিশোধ করবেন।</p>
-        <p>৩। বিকাশ অথবা রকেটের মাধ্যমে Send Money করুন।</p>
+        <p>৩। বিকাশ অথবা নগদের মাধ্যমে Send Money করুন।</p>
         <p>৪। পেমেন্ট সম্পন্ন হলে Transaction ID নিচের ঘরে লিখুন।</p>
         <p>৫। পেমেন্ট যাচাই করার পর অ্যাডমিন আপনার অর্ডার Confirm করবেন। যাচাইয়ের আগে অর্ডার Pending থাকবে।</p>
 
@@ -442,8 +442,7 @@ body{background:var(--bg);color:var(--white)}
 
         <div class="payment-methods">
           <button type="button" class="payment-method selected" data-method="bkash">bKash</button>
-          <button type="button" class="payment-method" data-method="rocket">Rocket</button>
-          <button type="button" class="payment-method" disabled>Nagad (Unavailable)</button>
+          <button type="button" class="payment-method" data-method="nagad">Nagad</button>
         </div>
 
         <div class="field"><label for="transactionId">Transaction ID</label><input id="transactionId" placeholder="পেমেন্টের Transaction ID লিখুন"></div>
@@ -588,7 +587,7 @@ function renderProducts(list){
   grid.innerHTML=list.map(product=>`
     <article class="product-card" data-product-open="${escapeHTML(product.id)}" tabindex="0" role="button" aria-label="View ${escapeHTML(product.name)} details">
       <div class="product-image">
-        <img src="${escapeHTML(product.image || '')}" alt="${escapeHTML(product.name)}" loading="lazy">
+        <img src="${escapeHTML(product.image || '')}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'">
       </div>
       <div class="product-info">
         <div class="product-category">${escapeHTML(product.categoryName || '')}</div>
@@ -596,7 +595,7 @@ function renderProducts(list){
         <p>${escapeHTML(product.description || '')}</p>
         <div class="product-bottom">
           <span class="product-price">৳${Number(product.price || 0).toLocaleString('en-BD')}</span>
-          <button class="add-btn" data-add="${escapeHTML(product.id)}">View Details</button>
+          <button class="add-btn" data-add="${escapeHTML(product.id)}">Buy Now</button>
         </div>
       </div>
     </article>`).join('');
@@ -826,7 +825,7 @@ async function loadBangladeshLocations(){
  catch(err){console.error(err);division.innerHTML='<option value="">Location list unavailable — refresh page</option>';alert('বাংলাদেশের ঠিকানা তালিকা লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে পেজটি Refresh করুন।');}
 }
 $('customerDivision').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value);fillLocationSelect($('customerDistrict'),d?.districts||[],'Select District');fillLocationSelect($('customerThana'),[],'Select Thana / Upazila');$('deliveryChargeDisplay').value='Select district first';});
-$('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),d?.upazilas||[],'Select Thana / Upazila');const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=$('customerDistrict').value?`৳${fee} (${$('customerDistrict').value==='Dhaka'?'Inside Dhaka':'Outside Dhaka'})`:'Select district first';});
+$('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),d?.upazilas||d?.thanas||[],'Select Thana / Upazila');const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=$('customerDistrict').value?`৳${fee} (${$('customerDistrict').value==='Dhaka'?'Inside Dhaka':'Outside Dhaka'})`:'Select district first';});
 $('customerThana').addEventListener('change',()=>{if($('customerThana').value){const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${fee===100?'Inside Dhaka':'Outside Dhaka'})`;}});
 $('checkoutNext2').onclick=()=>{if(!$('customerDivision').value||!$('customerDistrict').value||!$('customerThana').value){alert('Division, District ও Thana / Upazila নির্বাচন করুন।');return;}checkoutStep(3);};
 $('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}const fee=$('customerDistrict').value==='Dhaka'?100:180;const subtotal=checkoutSubtotal();const total=subtotal+fee;const advance=Math.ceil(total*.6);$('checkoutSummary').textContent=`Subtotal ৳${subtotal} + Delivery ৳${fee} = ৳${total}. ৬০% Advance: ৳${advance}; ৪০% Delivery-তে: ৳${total-advance}.`;checkoutStep(4);};
