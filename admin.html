@@ -94,6 +94,8 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
 .order-items-table{width:100%;min-width:560px}
 @media(max-width:650px){.order-detail-backdrop{padding:8px}.order-detail-card{padding:14px}.order-detail-grid{grid-template-columns:1fr}}
 
+
+@media(max-width:600px){.toolbar select,.toolbar input{max-width:none!important;width:100%}.order-detail-card{max-height:none}.actions button{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -219,7 +221,7 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
 
 <section class="page" id="page-orders">
  <h2>Order Management</h2>
- <div class="toolbar"><input id="orderSearch" placeholder="Search Order ID / Phone"><button class="secondary" id="refreshOrders">Refresh</button></div>
+ <div class="toolbar"><input id="orderSearch" placeholder="Search Order ID / Customer / Phone"><select id="orderStatusFilter" style="max-width:190px"><option value="all">All Order Statuses</option><option>pending</option><option>confirmed</option><option>processing</option><option>shipped</option><option>out_for_delivery</option><option>delivered</option><option>cancelled</option><option>returned</option><option>refunded</option></select><select id="paymentStatusFilter" style="max-width:190px"><option value="all">All Payment Statuses</option><option>pending</option><option>verified</option><option>rejected</option><option>partially_paid</option><option>paid</option></select><button class="secondary" id="refreshOrders">Refresh</button></div>
  <div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th>Update</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
  <p class="muted">View each order for customer address, ordered products, payment submissions and status history. Verify advance payment manually before confirming.</p>
 </section>
@@ -341,6 +343,17 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
  </div>
 </div>
 <div id="toast"></div>
+<div class="order-detail-backdrop" id="productDetailModal" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle">
+ <div class="order-detail-card"><div class="order-detail-head"><div><h2 id="productDetailTitle" style="margin:0">Product Details</h2><p class="muted" id="productDetailSubtitle"></p></div><button class="secondary" type="button" onclick="closeProductDetails()">Close</button></div><div id="productDetailBody"></div></div>
+</div>
+<div class="order-detail-backdrop" id="orderEditModal" role="dialog" aria-modal="true" aria-labelledby="orderEditTitle">
+ <div class="order-detail-card"><div class="order-detail-head"><h2 id="orderEditTitle" style="margin:0">Edit Order</h2><button class="secondary" type="button" onclick="closeOrderEdit()">Close</button></div>
+ <form id="orderEditForm"><input type="hidden" id="editOrderId"><div class="form-grid">
+ <div><label>Customer Name</label><input id="editCustomerName" required></div><div><label>Phone</label><input id="editCustomerPhone" required></div>
+ <div><label>Division</label><input id="editDivision"></div><div><label>District</label><input id="editDistrict"></div><div><label>Thana / Upazila</label><input id="editThana"></div>
+ <div class="full"><label>Delivery Address</label><textarea id="editAddress" rows="3"></textarea></div></div><br><button type="submit">Save Order Changes</button><button type="button" class="secondary" onclick="closeOrderEdit()">Cancel</button></form></div>
+</div>
+
 
 <script>
 const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
@@ -459,7 +472,7 @@ function renderProducts(){
   const img=p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.sort((x,y)=>x.sort_order-y.sort_order)?.[0]?.image_url||"";
   const optionStock=(p.product_variants||[]).filter(v=>v.is_active).reduce((n,v)=>n+Number(v.stock_quantity||0),0);
   const stock=(p.product_variants||[]).length?optionStock:Number(p.stock_quantity||0);
-  return `<tr><td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td><td>${esc(p.product_type)}</td><td>${money(p.sale_price??p.price)}</td><td>${stock}</td><td>${p.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editProduct('${p.id}')">Edit</button><button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`;
+  return `<tr><td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td><td>${esc(p.product_type)}</td><td>${money(p.sale_price??p.price)}</td><td>${stock}</td><td>${p.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small secondary" onclick="viewProductDetails('${p.id}')">View</button><button class="small" onclick="editProduct('${p.id}')">Edit</button><button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`;
  }).join("")||'<tr><td colspan="7">No products found</td></tr>';
 }
 $("productSearch").oninput=renderProducts;
@@ -498,9 +511,32 @@ window.editProduct=async id=>{
  $('variantRows').innerHTML='';(p.product_variants||[]).sort((x,y)=>x.sort_order-y.sort_order).forEach(addVariantRow);updateProductTypeFields();
  $('productFormTitle').textContent='Edit Product';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});
 };
+window.closeProductDetails=()=>$('productDetailModal').classList.remove('open');
+$('productDetailModal').addEventListener('click',e=>{if(e.target.id==='productDetailModal')closeProductDetails();});
+window.viewProductDetails=id=>{
+ const p=productsCache.find(x=>x.id===id);if(!p)return;
+ const images=(p.product_images||[]).slice().sort((x,y)=>Number(x.sort_order||0)-Number(y.sort_order||0));
+ const variants=(p.product_variants||[]).slice().sort((x,y)=>Number(x.sort_order||0)-Number(y.sort_order||0));
+ const stock=variants.length?variants.filter(v=>v.is_active).reduce((n,v)=>n+Number(v.stock_quantity||0),0):Number(p.stock_quantity||0);
+ $('productDetailSubtitle').textContent=(p.product_code||'No product code')+' · '+(p.is_active?'Active':'Inactive');
+ $('productDetailBody').innerHTML=`<div class="order-detail-grid"><div class="order-detail-box"><h4>Product Information</h4><p><b>Name:</b> ${esc(p.name)}</p><p><b>Type:</b> ${esc(p.product_type)}</p><p><b>Price:</b> ${money(p.price)}</p><p><b>Sale Price:</b> ${money(p.sale_price??p.price)}</p><p><b>Cost:</b> ${money(p.cost_price)}</p><p><b>Stock:</b> ${stock}</p><p><b>Featured:</b> ${p.is_featured?'Yes':'No'}</p><p><b>Available:</b> ${p.is_available?'Yes':'No'}</p></div><div class="order-detail-box"><h4>Care & Description</h4><p><b>Species:</b> ${esc(p.fish_species||'—')}</p><p><b>Water:</b> ${esc(p.water_type||'—')}</p><p><b>Temperature:</b> ${esc(p.temperature_min??'—')} – ${esc(p.temperature_max??'—')}</p><p style="white-space:pre-wrap"><b>Description:</b><br>${esc(p.description||'—')}</p><p style="white-space:pre-wrap"><b>Care Notes:</b><br>${esc(p.compatibility_info||p.care_instructions||'—')}</p></div></div><div class="order-detail-box" style="margin-top:12px"><h4>Product Images</h4><div class="actions">${images.map(i=>`<img src="${esc(i.image_url)}" alt="Product image" style="width:100px;height:100px;object-fit:cover;border-radius:9px">`).join('')||'No images'}</div></div><div class="order-detail-box" style="margin-top:12px"><h4>Options / Variants</h4><div class="table-wrap"><table><thead><tr><th>Option</th><th>Value</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead><tbody>${variants.map(v=>`<tr><td>${esc(v.option_name)}</td><td>${esc(v.option_value)}</td><td>${money(v.sale_price??v.price)}</td><td>${Number(v.stock_quantity||0)}</td><td>${v.is_active?'Active':'Inactive'}</td></tr>`).join('')||'<tr><td colspan="5">No options</td></tr>'}</tbody></table></div></div>`;
+ $('productDetailModal').classList.add('open');
+};
+
 window.deleteProduct=async id=>{
- if(!confirm('Delete this product?'))return;
- try{await run(db.from('products').delete().eq('id',id));await logAction('delete_product','product',id);toast('Product deleted');await loadProducts()}catch(e){fail(e)}
+ const p=productsCache.find(x=>x.id===id);
+ if(!confirm(`Delete “${p?.name||'this product'}”? This removes its product images and options. Historical order line items will be retained.`))return;
+ try{
+  // Keep historical order snapshots while detaching their product foreign key.
+  await run(db.from('order_items').update({product_id:null}).eq('product_id',id));
+  const imageRows=await run(db.from('product_images').select('image_url').eq('product_id',id));
+  const paths=(imageRows||[]).map(x=>{try{return decodeURIComponent(new URL(x.image_url).pathname.split('/product-images/')[1]||'')}catch(_){return ''}}).filter(Boolean);
+  if(paths.length){const {error}=await db.storage.from('product-images').remove(paths);if(error)console.warn('Storage cleanup:',error.message);}
+  await run(db.from('product_images').delete().eq('product_id',id));
+  await run(db.from('product_variants').delete().eq('product_id',id));
+  await run(db.from('products').delete().eq('id',id));
+  await logAction('delete_product','product',id,{name:p?.name||''});toast('Product deleted');await loadProducts();
+ }catch(e){fail(e)}
 };
 $('productForm').onsubmit=async e=>{
  e.preventDefault();
@@ -556,21 +592,61 @@ window.deleteCategory=async id=>{
  catch(e){fail(e)}
 };
 
+let ordersCache=[];
 async function loadOrders(){
- const rows=await run(db.from("orders").select("*").order("created_at",{ascending:false}).limit(300));
+ ordersCache=await run(db.from("orders").select("*").order("created_at",{ascending:false}).limit(500));
+ renderOrders();
+}
+function renderOrders(){
  const q=$("orderSearch").value.toLowerCase();
- $("ordersTable").innerHTML=rows.filter(o=>(o.order_number+" "+o.customer_phone).toLowerCase().includes(q)).map(o=>`
+ const sf=$("orderStatusFilter").value, pf=$("paymentStatusFilter").value;
+ $("ordersTable").innerHTML=ordersCache.filter(o=>([o.order_number,o.customer_name,o.customer_phone].join(" ")).toLowerCase().includes(q)&&(sf==="all"||o.order_status===sf)&&(pf==="all"||o.payment_status===pf)).map(o=>`
  <tr><td><b>${esc(o.order_number)}</b></td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td>
  <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}${o.cancellation_requested?"<br><b style=\"color:#b45309\">Cancellation Requested</b>":""}</td><td><span class="status">${esc(o.order_status)}</span></td>
  <td>${dateText(o.created_at)}</td><td>
- <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View Details</button>
+ <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View</button><button class="small" onclick="editOrder('${o.id}')">Edit</button><button class="small danger" onclick="deleteOrder('${o.id}')">Delete</button>
  <select id="order-status-${o.id}">
  ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}">${s}</option>`).join("")}
  </select><button class="small" onclick="updateOrder('${o.id}','${esc(o.order_status)}')">Save</button>
  </td></tr>`).join("")||'<tr><td colspan="7">No orders yet</td></tr>';
 }
-$("orderSearch").oninput=()=>loadOrders().catch(fail);
+$("orderSearch").oninput=renderOrders;
+$("orderStatusFilter").onchange=renderOrders;
+$("paymentStatusFilter").onchange=renderOrders;
 $("refreshOrders").onclick=()=>loadOrders().catch(fail);
+window.closeOrderEdit=()=>$('orderEditModal').classList.remove('open');
+$('orderEditModal').addEventListener('click',e=>{if(e.target.id==='orderEditModal')closeOrderEdit();});
+window.editOrder=id=>{
+ const o=ordersCache.find(x=>x.id===id);if(!o)return;
+ $('editOrderId').value=id;$('editCustomerName').value=o.customer_name||'';$('editCustomerPhone').value=o.customer_phone||'';
+ $('editDivision').value=o.division||'';$('editDistrict').value=o.district||'';$('editThana').value=o.thana||o.area||'';
+ $('editAddress').value=o.shipping_address||o.delivery_address||o.address||'';
+ $('orderEditModal').classList.add('open');
+};
+$('orderEditForm').onsubmit=async e=>{
+ e.preventDefault();const id=$('editOrderId').value;
+ try{
+  const existing=ordersCache.find(x=>x.id===id)||{};
+  const patch={customer_name:$('editCustomerName').value.trim(),customer_phone:$('editCustomerPhone').value.trim(),division:$('editDivision').value.trim()||null,district:$('editDistrict').value.trim()||null,thana:$('editThana').value.trim()||null};
+  if(Object.prototype.hasOwnProperty.call(existing,'shipping_address'))patch.shipping_address=$('editAddress').value.trim();
+  else if(Object.prototype.hasOwnProperty.call(existing,'delivery_address'))patch.delivery_address=$('editAddress').value.trim();
+  else if(Object.prototype.hasOwnProperty.call(existing,'address'))patch.address=$('editAddress').value.trim();
+  await run(db.from('orders').update(patch).eq('id',id));
+  await logAction('edit_order','order',id,{customer_name:patch.customer_name,customer_phone:patch.customer_phone});
+  closeOrderEdit();toast('Order updated');await loadOrders();
+ }catch(err){fail(err)}
+};
+window.deleteOrder=async id=>{
+ const o=ordersCache.find(x=>x.id===id);if(!confirm(`Permanently delete order ${o?.order_number||id} and its payment/status history? This cannot be undone.`))return;
+ try{
+  await run(db.from('order_status_history').delete().eq('order_id',id));
+  await run(db.from('payment_submissions').delete().eq('order_id',id));
+  await run(db.from('order_items').delete().eq('order_id',id));
+  await run(db.from('orders').delete().eq('id',id));
+  await logAction('delete_order','order',id,{order_number:o?.order_number||''});
+  toast('Order deleted');await loadOrders();await loadOverview();
+ }catch(err){fail(err)}
+};
 window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
 window.viewOrderDetails=async id=>{
