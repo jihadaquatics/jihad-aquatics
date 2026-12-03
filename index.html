@@ -252,6 +252,24 @@ img{display:block;max-width:100%}
 .notice{padding:11px;border-radius:9px;background:rgba(69,217,220,.08);color:#c5e8e9;font-size:12px;margin-top:10px}
 .warning{color:#ffd59a!important}
 .status-message{padding:12px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:13px;margin-top:12px}
+.checkout-progress{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 18px}
+.checkout-progress-step{padding:8px 5px;border:1px solid var(--line);border-radius:9px;text-align:center;color:var(--muted);font-size:11px;font-weight:700;background:rgba(255,255,255,.025)}
+.checkout-progress-step.active{border-color:var(--cyan);background:rgba(69,217,220,.12);color:var(--cyan2)}
+.checkout-progress-step.done{border-color:rgba(117,198,155,.45);color:var(--green)}
+.order-details-card{margin-top:13px;padding:15px;border:1px solid rgba(69,217,220,.3);border-radius:14px;background:linear-gradient(145deg,#102d40,#0a2233);color:var(--white)}
+.order-details-card h3{font-size:16px;color:var(--cyan2);margin-bottom:10px}
+.order-details-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.order-details-meta div{padding:9px;background:rgba(255,255,255,.045);border-radius:8px;min-width:0}
+.order-details-meta small{display:block;color:var(--muted);font-size:10px}
+.order-details-meta strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.order-details-items{display:grid;gap:8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.order-details-item{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.order-details-item span:first-child{min-width:0;overflow-wrap:anywhere}
+.order-details-totals{max-width:330px;margin:10px 0 0 auto}
+.order-details-totals .total-line{font-size:12px;color:var(--muted)}
+.order-details-totals .grand-total{padding-top:8px;border-top:1px solid var(--line);font-size:15px;color:var(--white)}
+.order-details-totals .advance-line{color:var(--green)}
+@media(max-width:420px){.checkout-progress-step{font-size:9px;padding:7px 2px}.order-details-meta{grid-template-columns:1fr}}
 @media(max-width:900px){
   .category-grid,.product-grid{grid-template-columns:repeat(2,1fr)}
   .about-grid{grid-template-columns:1fr}
@@ -416,6 +434,12 @@ body{background:var(--bg);color:var(--white)}
 <div class="modal-backdrop" id="checkoutModal">
   <div class="modal">
     <div class="modal-head"><h2>Checkout</h2><button class="close-btn" data-close="checkoutModal">×</button></div>
+    <div class="checkout-progress" aria-label="Checkout progress">
+      <div class="checkout-progress-step active" data-progress-step="1">1. Customer</div>
+      <div class="checkout-progress-step" data-progress-step="2">2. Location</div>
+      <div class="checkout-progress-step" data-progress-step="3">3. Address</div>
+      <div class="checkout-progress-step" data-progress-step="4">4. Payment</div>
+    </div>
     <form id="checkoutForm" class="checkout-form">
 
       <div class="checkout-step" data-checkout-step="1"><h3>Step 1 — Customer Information</h3><div class="field"><label for="customerName">Full Name</label><input id="customerName" required placeholder="Enter your full name"></div><div class="field"><label for="customerPhone">Phone Number</label><input id="customerPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div><button type="button" class="btn btn-primary" id="checkoutNext1">Continue</button></div>
@@ -451,7 +475,7 @@ body{background:var(--bg);color:var(--white)}
         <p class="warning">বিঃদ্রঃ শুধু Transaction ID দিলেই পেমেন্ট নিশ্চিত হবে না। অ্যাডমিন আপনার পেমেন্ট যাচাই করবেন।</p>
       </div>
 
-      <div id="checkoutSummary" class="status-message"></div>
+      <div id="checkoutSummary" aria-live="polite"></div>
       <button class="btn btn-primary" type="submit">Place Order</button>
       <p class="status-message">অর্ডার Pending থাকবে। পেমেন্ট যাচাইয়ের পর Admin অর্ডার Confirm করবেন।</p>
       <button type="button" class="btn btn-outline" id="checkoutBack4">Back</button>
@@ -478,6 +502,19 @@ let checkoutItemsOverride = null;
 const checkoutItems = () => checkoutItemsOverride || cart;
 const checkoutSubtotal = () => checkoutItems().reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
 let selectedPaymentMethod = 'bkash';
+
+function renderCheckoutSummary(showCustomer=false){
+  const items=checkoutItems();
+  const subtotal=items.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
+  const district=$('customerDistrict')?.value||'';
+  const fee=district?(district==='Dhaka'?100:180):0;
+  const total=subtotal+fee;
+  const advance=Math.ceil(total*.6);
+  const due=total-advance;
+  const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
+  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div></div>`:'';
+  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${district?'৳'+fee.toLocaleString('en-BD'):'Select district'}</strong></div><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:subtotal).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:subtotal)*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?due:subtotal-Math.ceil(subtotal*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
+}
 
 const $ = id => document.getElementById(id);
 
@@ -595,7 +632,7 @@ function renderProducts(list){
         <p>${escapeHTML(product.description || '')}</p>
         <div class="product-bottom">
           <span class="product-price">৳${Number(product.price || 0).toLocaleString('en-BD')}</span>
-          <button type="button" class="add-btn" data-add="${escapeHTML(product.id)}">View Details</button>
+          <button type="button" class="add-btn" data-add="${escapeHTML(product.id)}" aria-label="Buy ${escapeHTML(product.name)} — view product details first">Buy Now</button>
         </div>
       </div>
     </article>`).join('');
@@ -639,7 +676,7 @@ function renderProductDetails(){
         <div class="detail-field"><label>Quantity</label><div class="detail-qty"><button type="button" id="detailQtyMinus">−</button><span id="detailQtyValue">${detailQuantity}</span><button type="button" id="detailQtyPlus">+</button></div></div>
         <div class="detail-actions">
           <button type="button" class="btn btn-primary detail-add-btn" id="detailAddToCart" ${stock<=0?'disabled':''}>Add to Cart</button>
-          <button type="button" class="btn detail-buy-btn" id="detailBuyNow" ${stock<=0?'disabled':''}>Buy Now</button>
+          <button type="button" class="btn detail-buy-btn" id="detailBuyNow" ${stock<=0?'disabled':''}>Order Now</button>
         </div>
         <div style="margin-top:18px"><strong>Description</strong><p style="margin-top:7px;color:var(--muted);white-space:pre-line">${escapeHTML(p.description||'No description available.')}</p></div>
         ${p.compatibility_info?`<div style="margin-top:14px"><strong>Compatibility / Care Notes</strong><p style="margin-top:7px;color:var(--muted);white-space:pre-line">${escapeHTML(p.compatibility_info)}</p></div>`:''}
@@ -662,8 +699,7 @@ function renderProductDetails(){
     if(detailQuantity>available){alert('Available stock-এর বেশি নেওয়া যাবে না।');return;}
     const unitPrice=Number(selected?.sale_price??selected?.price??p.sale_price??p.price??0);
     checkoutItemsOverride=[{...p,cartKey:`buy-now:${p.id}:${selected?.id||'base'}`,variantId:selected?.id||null,variantLabel:selected?`${selected.option_name}: ${selected.option_value}`:'',price:unitPrice,stock:available,quantity:detailQuantity}];
-    const subtotal=checkoutSubtotal();
-    $('checkoutSummary').textContent=`Buy Now · Subtotal: ৳${subtotal.toLocaleString('en-BD')} | অগ্রিম ৬০%: ৳${Math.ceil(subtotal*.6).toLocaleString('en-BD')} (ডেলিভারি চার্জসহ চূড়ান্ত হিসাব পরের ধাপে)।`;
+    renderCheckoutSummary(false);
     hideModal('productDetailsModal');
     checkoutStep(1);
     showModal('checkoutModal');
@@ -798,19 +834,15 @@ $('checkoutOpen').addEventListener('click',()=>{
   if(!cart.length)return;
 
   checkoutItemsOverride=null;
-  const subtotal=checkoutSubtotal();
-  const advance=Math.ceil(subtotal*.6);
-
-  $('checkoutSummary').textContent=
-    `Subtotal: ৳${subtotal.toLocaleString('en-BD')} | অগ্রিম ৬০%: ৳${advance.toLocaleString('en-BD')} (ডেলিভারি চার্জ ও কুপন হিসাবের আগে)।`;
+  renderCheckoutSummary(false);
 
   hideModal('cartModal');
-  document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=x.dataset.checkoutStep!=='1');
+  checkoutStep(1);
   showModal('checkoutModal');
 });
 
 /* CHECKOUT STEPS & BANGLADESH-WIDE LOCATION CASCADE */
-function checkoutStep(n){document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=Number(x.dataset.checkoutStep)!==n);const modal=$('checkoutModal');modal.scrollTop=0;}
+function checkoutStep(n){document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=Number(x.dataset.checkoutStep)!==n);document.querySelectorAll('[data-progress-step]').forEach(x=>{const step=Number(x.dataset.progressStep);x.classList.toggle('active',step===n);x.classList.toggle('done',step<n);});const modal=$('checkoutModal');modal.scrollTop=0;}
 $('checkoutNext1').onclick=()=>{if(!$('customerName').value.trim()||!/^01[3-9]\d{8}$/.test($('customerPhone').value.trim().replace(/[\s-]/g,''))){alert('সঠিক Name ও ১১ সংখ্যার Phone Number দিন।');return;}checkoutStep(2);};
 $('checkoutBack2').onclick=()=>checkoutStep(1);
 $('checkoutBack3').onclick=()=>checkoutStep(2);
@@ -828,7 +860,7 @@ $('customerDivision').addEventListener('change',()=>{const d=bdLocations.find(x=
 $('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i),'Select Thana / Upazila');const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=$('customerDistrict').value?`৳${fee} (${$('customerDistrict').value==='Dhaka'?'Inside Dhaka':'Outside Dhaka'})`:'Select district first';});
 $('customerThana').addEventListener('change',()=>{if($('customerThana').value){const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${fee===100?'Inside Dhaka':'Outside Dhaka'})`;}});
 $('checkoutNext2').onclick=()=>{if(!$('customerDivision').value||!$('customerDistrict').value||!$('customerThana').value){alert('Division, District ও Thana / Upazila নির্বাচন করুন।');return;}checkoutStep(3);};
-$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}const fee=$('customerDistrict').value==='Dhaka'?100:180;const subtotal=checkoutSubtotal();const total=subtotal+fee;const advance=Math.ceil(total*.6);$('checkoutSummary').textContent=`Subtotal ৳${subtotal} + Delivery ৳${fee} = ৳${total}. ৬০% Advance: ৳${advance}; ৪০% Delivery-তে: ৳${total-advance}.`;checkoutStep(4);};
+$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}renderCheckoutSummary(true);checkoutStep(4);};
 loadBangladeshLocations();
 
 /* PAYMENT METHOD */
