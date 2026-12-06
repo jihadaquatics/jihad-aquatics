@@ -637,17 +637,33 @@ const checkoutItems = () => checkoutItemsOverride || cart;
 const checkoutSubtotal = () => checkoutItems().reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
 let selectedPaymentMethod = 'bkash';
 
+// JIHAD AQUATICS fish-count delivery rule (authoritative display calculation).
+function countFish(items){return (items||[]).reduce((n,item)=>n+((item.product_type==='fish'||item.is_live_fish)?Number(item.quantity||0):0),0);}
+function calculateFishDelivery(items,district){
+ const fish=countFish(items); if(!district)return {fish,fee:0,base:0,extra:0,zone:''};
+ if(fish<2)return {fish,fee:null,base:0,extra:0,zone:district==='Dhaka'?'inside':'outside'};
+ const inside=district==='Dhaka',base=inside?70:110,perFish=inside?10:12.5,extra=Math.max(0,fish-2)*perFish;
+ return {fish,fee:base+extra,base,extra,perFish,zone:inside?'inside':'outside'};
+}
+function deliveryExplanation(d){
+ if(!d.zone)return 'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।';
+ if(d.fish<2)return 'অর্ডার করতে কমপক্ষে ২টি মাছ (১ Pair) নিতে হবে।';
+ const place=d.zone==='inside'?'ঢাকার ভিতরে':'ঢাকার বাইরে';
+ return `প্রথম ২টি মাছের Delivery Charge ৳${d.base} (${place}) + অতিরিক্ত ${Math.max(0,d.fish-2)}টি মাছ × ৳${d.perFish} = ৳${Number(d.fee).toLocaleString('en-BD')}।`;
+}
+
 function renderCheckoutSummary(showCustomer=false){
   const items=checkoutItems();
   const subtotal=items.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
   const district=$('customerDistrict')?.value||'';
-  const fee=district?(district==='Dhaka'?100:180):0;
+  const delivery=calculateFishDelivery(items,district);
+  const fee=delivery.fee??0;
   const total=subtotal+fee;
-  const advance=Math.ceil(total*.6);
-  const due=total-advance;
+  const advance=Math.ceil(total*.6),due=total-advance;
   const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
   const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div></div>`:'';
-  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${district?'৳'+fee.toLocaleString('en-BD'):'Select district'}</strong></div><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:subtotal).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:subtotal)*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?due:subtotal-Math.ceil(subtotal*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
+  const feeText=!district?'জেলা নির্বাচন করুন':delivery.fee===null?'Minimum 2 fish required':'৳'+fee.toLocaleString('en-BD');
+  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair = ২টি মাছ। এরপর প্রতিটি অতিরিক্ত মাছের জন্য ঢাকার ভিতরে ৳১০ এবং বাইরে ৳১২.৫০ যোগ হয়।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district&&delivery.fee!==null?total:subtotal).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district&&delivery.fee!==null?total:subtotal)*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district&&delivery.fee!==null?due:subtotal-Math.ceil(subtotal*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -778,8 +794,17 @@ let detailImageIndex=0;
 
 function getDetailVariant(){
   if(!activeDetailProduct?.variants?.length)return null;
-  const id=$('detailVariantSelect')?.value;
-  return activeDetailProduct.variants.find(v=>String(v.id)===String(id))||activeDetailProduct.variants[0];
+  const variants=activeDetailProduct.variants;
+  const genderRows=variants.filter(v=>['male','female'].includes(String(v.fish_gender||'').toLowerCase()));
+  const selected=$('detailVariantSelect')?.value;
+  if(genderRows.length>=2 && selected==='__pair__'){
+    const male=genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male');
+    const female=genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female');
+    if(!male||!female)return null;
+    return {isPair:true,male,female,id:'__pair__',option_name:'Gender',option_value:'Pair (1 Male + 1 Female)',price:Number(male.sale_price??male.price??0)+Number(female.sale_price??female.price??0),sale_price:null,stock_quantity:Math.min(Number(male.stock_quantity||0),Number(female.stock_quantity||0))};
+  }
+  if(genderRows.length>=2 && (selected==='__male__'||selected==='__female__'))return genderRows.find(v=>String(v.fish_gender).toLowerCase()===(selected==='__male__'?'male':'female'));
+  return variants.find(v=>String(v.id)===String(selected))||variants[0];
 }
 
 function renderProductDetails(){
@@ -791,7 +816,9 @@ function renderProductDetails(){
   const image=images[detailImageIndex]||p.image||'';
   const price=Number(variant?.sale_price??variant?.price??p.sale_price??p.price??0);
   const stock=Number(variant?.stock_quantity??p.stock_quantity??0);
-  const variantOptions=variants.length?`<div class="detail-field"><label for="detailVariantSelect">Choose Option</label><select id="detailVariantSelect">${variants.map(v=>`<option value="${escapeHTML(v.id)}">${escapeHTML(v.option_name)}: ${escapeHTML(v.option_value)}${v.fish_gender&&v.fish_gender!=='N/A'?' · '+escapeHTML(v.fish_gender):''}${v.unit_label?' · '+escapeHTML(v.unit_label):''} — ৳${Number(v.sale_price??v.price).toLocaleString('en-BD')}</option>`).join('')}</select></div>`:'';
+  const genderRows=variants.filter(v=>['male','female'].includes(String(v.fish_gender||'').toLowerCase()));
+  const hasGenderPair=p.product_type==='fish'&&genderRows.some(v=>String(v.fish_gender).toLowerCase()==='male')&&genderRows.some(v=>String(v.fish_gender).toLowerCase()==='female');
+  const variantOptions=hasGenderPair?`<div class="detail-field"><label for="detailVariantSelect">Choose Fish / মাছ নির্বাচন</label><select id="detailVariantSelect"><option value="__male__">Male — ৳${Number(genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male').sale_price??genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male').price).toLocaleString('en-BD')}</option><option value="__female__">Female — ৳${Number(genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female').sale_price??genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female').price).toLocaleString('en-BD')}</option><option value="__pair__">Pair (1 Male + 1 Female) — ৳${(Number(genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male').sale_price??genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male').price)+Number(genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female').sale_price??genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female').price)).toLocaleString('en-BD')}</option></select></div>`:variants.length?`<div class="detail-field"><label for="detailVariantSelect">Choose Option</label><select id="detailVariantSelect">${variants.map(v=>`<option value="${escapeHTML(v.id)}">${escapeHTML(v.option_name)}: ${escapeHTML(v.option_value)}${v.fish_gender&&v.fish_gender!=='N/A'?' · '+escapeHTML(v.fish_gender):''}${v.unit_label?' · '+escapeHTML(v.unit_label):''} — ৳${Number(v.sale_price??v.price).toLocaleString('en-BD')}</option>`).join('')}</select></div>`:'';
   $('productDetailsContent').innerHTML=`
     <div class="product-detail-layout">
       <div>
@@ -822,17 +849,24 @@ function renderProductDetails(){
   $('detailQtyPlus').addEventListener('click',()=>{const current=getDetailVariant();const max=Number(current?.stock_quantity??p.stock_quantity??0);if(detailQuantity<max){detailQuantity++;$('detailQtyValue').textContent=detailQuantity;}});
   $('detailAddToCart').addEventListener('click',()=>{
     const selected=getDetailVariant();
-    for(let i=0;i<detailQuantity;i++)addToCart(p.id,selected?.id||null);
-    hideModal('productDetailsModal');
-    renderCart();
+    if(selected?.isPair){
+      const m=selected.male,f=selected.female;
+      if(detailQuantity>Number(m.stock_quantity||0)||detailQuantity>Number(f.stock_quantity||0)){alert('Male অথবা Female stock পর্যাপ্ত নেই।');return;}
+      for(let i=0;i<detailQuantity;i++){addToCart(p.id,m.id);addToCart(p.id,f.id);}
+    }else for(let i=0;i<detailQuantity;i++)addToCart(p.id,selected?.id||null);
+    hideModal('productDetailsModal');renderCart();
   });
   $('detailBuyNow').addEventListener('click',()=>{
     const selected=getDetailVariant();
     const available=Number(selected?.stock_quantity??p.stock_quantity??0);
-    if(available<1){alert('এই পণ্যটি বর্তমানে Stock Out।');return;}
-    if(detailQuantity>available){alert('Available stock-এর বেশি নেওয়া যাবে না।');return;}
-    const unitPrice=Number(selected?.sale_price??selected?.price??p.sale_price??p.price??0);
-    checkoutItemsOverride=[{...p,cartKey:`buy-now:${p.id}:${selected?.id||'base'}`,variantId:selected?.id||null,variantLabel:selected?`${selected.option_name}: ${selected.option_value}`:'',price:unitPrice,stock:available,quantity:detailQuantity}];
+    if(available<1||detailQuantity>available){alert('Available stock পর্যাপ্ত নেই।');return;}
+    if(selected?.isPair){
+      if(detailQuantity>Number(selected.male.stock_quantity||0)||detailQuantity>Number(selected.female.stock_quantity||0)){alert('Male অথবা Female stock পর্যাপ্ত নেই।');return;}
+      checkoutItemsOverride=[{...p,cartKey:`buy-now:${p.id}:male`,variantId:selected.male.id,variantLabel:'Male',price:Number(selected.male.sale_price??selected.male.price),stock:Number(selected.male.stock_quantity),quantity:detailQuantity},{...p,cartKey:`buy-now:${p.id}:female`,variantId:selected.female.id,variantLabel:'Female',price:Number(selected.female.sale_price??selected.female.price),stock:Number(selected.female.stock_quantity),quantity:detailQuantity}];
+    }else{
+      const unitPrice=Number(selected?.sale_price??selected?.price??p.sale_price??p.price??0);
+      checkoutItemsOverride=[{...p,cartKey:`buy-now:${p.id}:${selected?.id||'base'}`,variantId:selected?.id||null,variantLabel:selected?`${selected.option_name}: ${selected.option_value}`:'',price:unitPrice,stock:available,quantity:detailQuantity}];
+    }
     renderCheckoutSummary(false);
     hideModal('productDetailsModal');
     checkoutStep(1);
@@ -991,8 +1025,9 @@ async function loadBangladeshLocations(){
  catch(err){console.error(err);division.innerHTML='<option value="">Location list unavailable — refresh page</option>';alert('বাংলাদেশের ঠিকানা তালিকা লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে পেজটি Refresh করুন।');}
 }
 $('customerDivision').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value);fillLocationSelect($('customerDistrict'),d?.districts||[],'Select District');fillLocationSelect($('customerThana'),[],'Select Thana / Upazila');$('deliveryChargeDisplay').value='Select district first';});
-$('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i),'Select Thana / Upazila');const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=$('customerDistrict').value?`৳${fee} (${$('customerDistrict').value==='Dhaka'?'Inside Dhaka':'Outside Dhaka'})`:'Select district first';});
-$('customerThana').addEventListener('change',()=>{if($('customerThana').value){const fee=$('customerDistrict').value==='Dhaka'?100:180;$('deliveryChargeDisplay').value=`৳${fee} (${fee===100?'Inside Dhaka':'Outside Dhaka'})`;}});
+$('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDivision').value)?.districts?.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i),'Select Thana / Upazila');updateDeliveryDisplay();});
+$('customerThana').addEventListener('change',()=>{updateDeliveryDisplay();});
+function updateDeliveryDisplay(){const d=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);$('deliveryChargeDisplay').value=!$('customerDistrict').value?'Select district first':d.fee===null?'Minimum 2 fish required':`৳${d.fee.toLocaleString('en-BD')} — ${deliveryExplanation(d)}`;renderCheckoutSummary(false);}
 $('checkoutNext2').onclick=()=>{if(!$('customerDivision').value||!$('customerDistrict').value||!$('customerThana').value){alert('Division, District ও Thana / Upazila নির্বাচন করুন।');return;}checkoutStep(3);};
 $('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}renderCheckoutSummary(true);checkoutStep(4);};
 loadBangladeshLocations();
@@ -1014,6 +1049,9 @@ $('checkoutForm').addEventListener('submit', async e=>{
   e.preventDefault();
   if(orderSubmitting) return;
   if(!checkoutItems().length){ alert('Your cart is empty.'); return; }
+  const deliveryCheck=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);
+  if(deliveryCheck.fish<2){alert('Live Fish অর্ডারের সর্বনিম্ন পরিমাণ ২টি মাছ (১ Pair)।');return;}
+  if(deliveryCheck.fee===null){alert('সঠিক Delivery Charge হিসাব করা যায়নি। জেলা নির্বাচন করুন।');return;}
 
   const transactionId=$('transactionId').value.trim();
   const senderNumber=$('paymentNumber').value.trim();
@@ -1039,6 +1077,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
         thana,
         address:$('customerAddress').value.trim()
       },
+      coupon_code:$('couponCode')?.value.trim().toUpperCase()||null,
       payment:{
         method:selectedPaymentMethod,
         transaction_id:transactionId,
@@ -1200,6 +1239,8 @@ function showOrderReceipt(order,items){
  const customerName=$('customerName').value.trim();
  const customerPhone=$('customerPhone').value.trim();
  const deliveryType=district==='Dhaka'?'Inside Dhaka':'Outside Dhaka';
+ const receiptDelivery=calculateFishDelivery(checkoutItems(),district);
+ const receiptDeliveryText=deliveryExplanation(receiptDelivery);
  const paymentLabel=({bkash:'bKash',nagad:'Nagad',rocket:'Rocket'})[selectedPaymentMethod]||selectedPaymentMethod||'Manual Payment';
  const orderDate=order.created_at?new Date(order.created_at):new Date();
  const address=[division,district,thana,$('customerAddress').value.trim()].filter(Boolean).join(', ');
@@ -1226,7 +1267,7 @@ function showOrderReceipt(order,items){
      <div class="receipt-lower">
        <section class="receipt-order-info"><h4>Order Information</h4>
          <p><span>Delivery Type</span><b>${escapeHTML(deliveryType)}</b></p>
-         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম ২টি মাছের পর প্রতিটি অতিরিক্ত মাছের চার্জ আলাদাভাবে যোগ হয়েছে।</p>
          <p><span>Payment Method</span><b>${escapeHTML(paymentLabel)}</b></p>
          <p><span>Payment Status</span><b>Pending Verification</b></p>
          <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
@@ -1234,7 +1275,7 @@ function showOrderReceipt(order,items){
        <section class="receipt-totals">
          <p><span>Subtotal</span><b>${money(order.subtotal)}</b></p>
          <p><span>Discount</span><b>− ${money(order.discount_amount)}</b></p>
-         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:10px;line-height:1.5">${escapeHTML(receiptDeliveryText)}</p>
          <p class="grand-total"><span>Total Amount</span><b>${money(order.total_amount)}</b></p>
        </section>
      </div>
