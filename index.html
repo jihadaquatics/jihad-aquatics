@@ -375,6 +375,52 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 
+
+/* Premium navy + aqua cash memo */
+.receipt-modal{max-width:900px!important}
+.receipt-paper{padding:0!important;border:1px solid #c8dce4!important;border-radius:14px!important;overflow:hidden;background:#f8fcff!important;color:#09233b!important;box-shadow:0 14px 40px rgba(4,30,52,.14)!important}
+.receipt-topbar{padding:24px 26px 20px;background:linear-gradient(125deg,#061a30,#07385a 70%,#087f9c);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:18px;position:relative;overflow:hidden}
+.receipt-topbar:after{content:"";position:absolute;left:-4%;right:-4%;bottom:-27px;height:48px;background:#f8fcff;border-radius:50% 50% 0 0/45% 45% 0 0}
+.receipt-brand-lockup{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.receipt-ja-mark{width:66px;height:66px;flex:0 0 66px;border:2px solid #49d9e2;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 23px Manrope,sans-serif;box-shadow:inset 0 0 0 4px rgba(73,217,226,.13)}
+.receipt-brand-lockup h3{font:800 25px Manrope,sans-serif;letter-spacing:.7px;color:#fff;margin:0}
+.receipt-brand-lockup h3 span{color:#50e0e7}
+.receipt-brand-lockup p{font-size:11px;color:#d4f5f7;letter-spacing:1.4px;margin-top:3px}
+.receipt-title{text-align:right;position:relative;z-index:1}.receipt-title strong{display:block;font:italic 700 28px Georgia,serif;color:#fff}.receipt-title span{display:inline-block;border:1px solid #8cecf0;border-radius:30px;padding:3px 13px;font-size:11px;color:#e4ffff;margin-top:5px}
+.receipt-body{padding:20px 26px 22px}
+.receipt-intro{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;align-items:center;margin:4px 0 18px}
+.receipt-details-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.receipt-details-grid>div{border-bottom:1px dashed #cfdee4;padding:7px 2px;min-width:0}
+.receipt-details-grid small{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:#597486;font-weight:800}
+.receipt-details-grid b{display:block;font-size:12px;color:#092b49;overflow-wrap:anywhere}
+.receipt-thanks-side{text-align:center;border-left:1px solid #d4e4ea;padding:10px;color:#07385a;font:italic 700 23px Georgia,serif}
+.receipt-section-label{font-size:12px;font-weight:800;color:#087e91;letter-spacing:.8px;text-transform:uppercase;margin:17px 0 8px}
+.receipt-paper table{margin:0 0 16px!important;border:1px solid #d5e4ea;border-radius:8px;overflow:hidden}
+.receipt-paper th{background:#082844!important;color:#fff!important;font-size:10px!important}
+.receipt-paper th,.receipt-paper td{padding:10px 9px!important}
+.receipt-paper td{color:#17374d;font-size:11px!important}
+.receipt-lower{display:grid;grid-template-columns:1fr 1fr;gap:15px;align-items:stretch}
+.receipt-order-info{background:#eaf5f8;border:1px solid #c9e4e9;border-radius:10px;padding:14px}
+.receipt-order-info h4{font-size:13px;color:#07385a;margin-bottom:9px}
+.receipt-order-info p{font-size:11px;color:#365b6c;margin:6px 0;display:flex;justify-content:space-between;gap:10px}
+.receipt-totals{background:#fff;border:1px solid #d5e4ea;border-radius:10px;padding:12px 14px;max-width:none!important}
+.receipt-totals p{font-size:11px;color:#486475;margin:7px 0}
+.receipt-totals .grand-total{background:#082844;color:#fff;border:0;border-radius:7px;padding:10px 11px;margin:9px -3px;font-size:16px}
+.receipt-totals .grand-total b{color:#67e4e7}
+.receipt-payment-strip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.receipt-payment-strip>div{border-radius:9px;padding:11px 13px;background:#e3f8f7;border:1px solid #9edfdc}
+.receipt-payment-strip>div:last-child{background:#edf8e9;border-color:#b9dfae}
+.receipt-payment-strip small{display:block;font-size:10px;color:#426b70;font-weight:700}.receipt-payment-strip b{font-size:19px;color:#07385a}
+.receipt-policy{background:#edf5fa!important;border:1px solid #d3e4ee;color:#254d66!important;padding:0!important;overflow:hidden}
+.receipt-policy h4{background:#082844;color:white;padding:10px 13px;font-size:12px;letter-spacing:.2px}
+.receipt-policy ul{padding:10px 15px 12px 32px;font-size:10px;line-height:1.7}
+.receipt-footer{display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;border-top:1px solid #d6e5eb;margin-top:17px;padding-top:14px}
+.receipt-footer-copy strong{display:block;color:#07385a;font-size:12px}.receipt-footer-copy span{font-size:10px;color:#617b89}
+.receipt-qr{width:104px;text-align:center;border:1px solid #c9dce5;border-radius:9px;padding:7px;background:#fff}.receipt-qr img{width:82px;height:82px;margin:auto}.receipt-qr small{display:block;font-size:9px;font-weight:800;color:#07385a;margin-top:3px}
+.receipt-thanks{text-align:center;color:#087e91;font-weight:800;margin:13px 0 0;font-size:10px;letter-spacing:1px}
+@media(max-width:560px){.receipt-topbar{padding:19px 14px 22px}.receipt-ja-mark{width:48px;height:48px;flex-basis:48px;font-size:17px}.receipt-brand-lockup h3{font-size:17px}.receipt-brand-lockup p{font-size:8px}.receipt-title strong{font-size:19px}.receipt-title span{font-size:9px;padding:2px 8px}.receipt-body{padding:16px 12px}.receipt-intro{grid-template-columns:1fr}.receipt-thanks-side{display:none}.receipt-details-grid{gap:6px 9px}.receipt-details-grid b{font-size:11px}.receipt-paper th,.receipt-paper td{padding:7px 4px!important;font-size:9px!important}.receipt-lower{grid-template-columns:1fr}.receipt-payment-strip{gap:7px}.receipt-payment-strip b{font-size:16px}.receipt-footer{grid-template-columns:1fr auto}.receipt-qr{width:88px}.receipt-qr img{width:68px;height:68px}}
+@media print{@page{size:A4;margin:10mm}body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:absolute!important;inset:0!important;background:white!important;padding:0!important}#receiptModal .modal{box-shadow:none!important;border:0!important;max-width:none!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important;box-shadow:none!important;break-inside:avoid}.receipt-topbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-paper th,.receipt-totals .grand-total,.receipt-policy h4{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
 /* Customer order tracking */
 .tracking-form{display:grid;gap:12px;max-width:560px}
 .tracking-help{font-size:12px;color:#a9c2cd}
@@ -1143,9 +1189,71 @@ $('menuPageContent').addEventListener('click',async e=>{
 
 function showOrderReceipt(order,items){
  const money=v=>'৳'+Number(v||0).toLocaleString('en-BD');
- const rows=items.map(i=>{const name=i.name||i.product_name||'Product';const price=Number(i.price??i.unit_price??0);const option=i.variantLabel||[i.option_name,i.option_value].filter(Boolean).join(': ');return `<tr><td>${escapeHTML(name)}<br><small>${escapeHTML(option)}</small></td><td>${Number(i.quantity||0)}</td><td>${money(price)}</td><td>${money(price*Number(i.quantity||0))}</td></tr>`;}).join('');
+ const rows=items.map((i,index)=>{
+   const name=i.name||i.product_name||'Product';
+   const price=Number(i.price??i.unit_price??0);
+   const quantity=Number(i.quantity||0);
+   const option=i.variantLabel||[i.option_name,i.option_value].filter(Boolean).join(': ');
+   return `<tr><td>${index+1}</td><td><strong>${escapeHTML(name)}</strong>${option?`<br><small>${escapeHTML(option)}</small>`:''}</td><td>${quantity}</td><td>${money(price)}</td><td>${money(price*quantity)}</td></tr>`;
+ }).join('');
  const division=$('customerDivision').value,district=$('customerDistrict').value,thana=$('customerThana').value;
- $('receiptContent').innerHTML=`<div class="receipt-paper"><div class="receipt-brand"><div><div class="receipt-kicker">OFFICIAL CASH MEMO</div><h3>JIHAD AQUATICS</h3><div style="font-size:11px;color:#668084">A WORLD UNDER WATER</div></div><div style="text-align:right;font-size:11px;color:#547276"><b>ORDER RECEIPT</b><br>Keep for your records</div></div><div class="receipt-meta"><div><small>Order ID</small><b>${escapeHTML(order.order_number)}</b></div><div><small>Order Date</small><b>${new Date().toLocaleString()}</b></div><div><small>Customer</small><b>${escapeHTML($('customerName').value)}</b></div><div><small>Phone</small><b>${escapeHTML($('customerPhone').value)}</b></div><div><small>Division / District / Thana</small><b>${escapeHTML([division,district,thana].filter(Boolean).join(' / '))}</b></div><div><small>Delivery Address</small><b>${escapeHTML($('customerAddress').value)}</b></div></div><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table><div class="receipt-totals"><p><span>Subtotal</span><b>${money(order.subtotal)}</b></p><p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p class="grand-total"><span>Grand Total</span><b>${money(order.total_amount)}</b></p><p><span>60% Advance Submitted</span><b>${money(order.advance_amount)}</b></p><p><span>40% Due on Delivery</span><b>${money(order.due_amount)}</b></p></div><div class="receipt-meta"><div><small>Payment Status</small><b>Pending Manual Verification</b></div><div><small>Order Status</small><b>Pending</b></div></div><div class="receipt-policy">Your order will be confirmed only after an admin manually verifies the advance payment. Cancellation requests can be submitted within 4 hours of placing the order and are subject to admin review.</div><div class="receipt-thanks">THANK YOU FOR SHOPPING WITH JIHAD AQUATICS</div></div>`;
+ const customerName=$('customerName').value.trim();
+ const customerPhone=$('customerPhone').value.trim();
+ const deliveryType=district==='Dhaka'?'Inside Dhaka':'Outside Dhaka';
+ const paymentLabel=({bkash:'bKash',nagad:'Nagad',rocket:'Rocket'})[selectedPaymentMethod]||selectedPaymentMethod||'Manual Payment';
+ const orderDate=order.created_at?new Date(order.created_at):new Date();
+ const address=[division,district,thana,$('customerAddress').value.trim()].filter(Boolean).join(', ');
+ $('receiptContent').innerHTML=`
+ <div class="receipt-paper">
+   <header class="receipt-topbar">
+     <div class="receipt-brand-lockup"><div class="receipt-ja-mark">JA</div><div><h3>JIHAD <span>AQUATICS</span></h3><p>FISH · PLANTS · ACCESSORIES</p></div></div>
+     <div class="receipt-title"><strong>Cash Memo</strong><span>Order Receipt</span></div>
+   </header>
+   <div class="receipt-body">
+     <div class="receipt-intro">
+       <div class="receipt-details-grid">
+         <div><small>Order ID</small><b>${escapeHTML(order.order_number||'—')}</b></div>
+         <div><small>Date & Time</small><b>${escapeHTML(orderDate.toLocaleString('en-BD'))}</b></div>
+         <div><small>Customer</small><b>${escapeHTML(customerName||'—')}</b></div>
+         <div><small>Phone</small><b>${escapeHTML(customerPhone||'—')}</b></div>
+         <div><small>Delivery Area</small><b>${escapeHTML(deliveryType)}</b></div>
+         <div><small>Address</small><b>${escapeHTML(address||'—')}</b></div>
+       </div>
+       <div class="receipt-thanks-side">Thanks for<br>shopping with us!</div>
+     </div>
+     <div class="receipt-section-label">Order Items</div>
+     <table><thead><tr><th>#</th><th>Product Name</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No item details available</td></tr>'}</tbody></table>
+     <div class="receipt-lower">
+       <section class="receipt-order-info"><h4>Order Information</h4>
+         <p><span>Delivery Type</span><b>${escapeHTML(deliveryType)}</b></p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p>
+         <p><span>Payment Method</span><b>${escapeHTML(paymentLabel)}</b></p>
+         <p><span>Payment Status</span><b>Pending Verification</b></p>
+         <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
+       </section>
+       <section class="receipt-totals">
+         <p><span>Subtotal</span><b>${money(order.subtotal)}</b></p>
+         <p><span>Discount</span><b>− ${money(order.discount_amount)}</b></p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p>
+         <p class="grand-total"><span>Total Amount</span><b>${money(order.total_amount)}</b></p>
+       </section>
+     </div>
+     <div class="receipt-payment-strip">
+       <div><small>Advance Paid / Submitted</small><b>${money(order.advance_amount)}</b></div>
+       <div><small>Due Amount</small><b>${money(order.due_amount)}</b></div>
+     </div>
+     <section class="receipt-policy"><h4>Order Tracking and Canceling Policy</h4><ul>
+       <li>Track your order using your Order ID or phone number.</li>
+       <li>Cancellation requests can be submitted within 4 hours of placing the order.</li>
+       <li>All cancellation requests are subject to admin review.</li>
+     </ul></section>
+     <footer class="receipt-footer">
+       <div class="receipt-footer-copy"><strong>Quality Products · Healthy Aquarium · Happy Customers</strong><span>Keep your aquarium beautiful.</span></div>
+       <div class="receipt-qr"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALkAAAC5CAIAAAD7zwkLAAAEdklEQVR4nO3dy40cORAFQElYQE7IBvlvh2xYJ3SavfPAeYlMsmoWEdfuKtZMPxDZbH6+f3x8fIPAj6cfgC9DVkjJCilZISUrpGSFlKyQkhVSskLqn/3LP3/9vvMcf//9M3Wr0jPv293farl2sN3SYwzaP5V+hZSskJIVUrJC6pPadnGtAl1eHaxASzrVa+kxSn/vU98D9CukZIWUrJCSFVK12nZxbqRy39C5W+1fLb15ebV055Jrn4J+hZSskJIVUrJCqlXbPmXwN/rSrUrF7GJw3PYp+hVSskJKVkjJCqmX1raD45idQvjcePHincXsQr9CSlZIyQopWSHVqm2vVWSlwrCzTKs0FPuSwdZr7epXSMkKKVkhJSukarXttQX750rOr/jq4tqnsNCvkJIVUrJCSlZIfVLbvuS38k6pW7rztWtLXvIp6FdIyQopWSElK6Rq+9ue232qtOtVZwHY/s77a6/V1IPPvFf6QPUrpGSFlKyQkhVS3/dn7p4rst55eEHH4DzfEnuA8TqyQkpWSMkKqVZtu7h2TtdisPIdnAb71EK7wZ3JFvoVUrJCSlZIyQqpyXPJnjphYdFZxFV6qn27+2sH/6J9Q6VbOXOXGbJCSlZIyQqp2lqya/NAB68ddG2+7bmx1873D/0KKVkhJSukZIXUJ3MSFoNTFK5tkfXU+rfOrc5N5+iUyfoVUrJCSlZIyQqpVm37km1Yry1LO7d2brCYtU8Cz5MVUrJCSlZItc4lOzfvtVS+nSsMOyOzpWvP/a86DS30K6RkhZSskJIVUq39ba9NoR2cC3FuqdVLtso9tz+DfoWUrJCSFVKyQurgnIRzztWJi3N33je0GJwKYtyWG2SFlKyQkhVSk+O25zbfWgyuvHrJmq7OKPa1bxj6FVKyQkpWSMkKqdYeYOemoz6118FL2l0MLh7rfKXQr5CSFVKyQkpWSB08u2GvU0UOjhc/9XN/p9S9dljcQr9CSlZIyQopWSHVmpPQce7EgcGh2HM7EnScW/C2p18hJSukZIWUrJD6ZC3Z/+AchMF2X3KYWOlWg4+hXyElK6RkhZSskGrtb7u3ryLPjZ8Ozj/dP3NpekNpmsFgpV96s30SmCErpGSFlKyQqo3bdpwb1ly8c7XY/s3nDP6B+hVSskJKVkjJCqna/rbXXDtq7Nq6rGszJc4dcaZfISUrpGSFlKyQqq0lO6f06//etQVgg3NmS9c+taJPv0JKVkjJCilZITW5B1jJ4NkNpYY6RfRTsw4Gi+hOmaxfISUrpGSFlKyQaq0lO3ds1/7azn4F53bMGpzecG2aszkJHCErpGSFlKyQOrhPwlM6Ewk6s2KfKoRLb+5M9tCvkJIVUrJCSlZIfY3a9qm9Ys+dLVZqd5BzybhBVkjJCilZIdWqbQen35Ya6kwpHVxadu14tJJzm6vpV0jJCilZISUrpGq17bVtEwZPALu2RdZXXGlmLRlHyAopWSElK6Reur8tL6RfISUrpGSFlKyQkhVSskJKVkjJCilZIfUfGmrgxQ4ckngAAAAASUVORK5CYII=" alt="Scan to visit Jihad Aquatics website"><small>VISIT OUR WEBSITE</small></div>
+     </footer>
+     <div class="receipt-thanks">THANK YOU FOR SHOPPING WITH JIHAD AQUATICS</div>
+   </div>
+ </div>`;
 }
 $('printReceipt').addEventListener('click',()=>window.print());
 
