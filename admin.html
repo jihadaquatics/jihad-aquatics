@@ -252,7 +252,7 @@ td img{border:1px solid #e1ebef}
     <div id="fishExtra"><label>Water Type</label><select id="pWater"><option value="">Select</option><option>Freshwater</option><option>Brackish</option><option>Saltwater</option></select></div>
     <div id="tempMinWrap"><label>Temperature Min (°C)</label><input id="pTempMin" type="number" step=".1"></div>
     <div id="tempMaxWrap"><label>Temperature Max (°C)</label><input id="pTempMax" type="number" step=".1"></div>
-    <div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Fish: Single / Pair / Custom এবং Male / Female। Accessories: Size / Weight / Volume বা নিজের মতো Unit। প্রতিটি Option-এর দাম ও Stock আলাদা দিতে পারবে।</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
+    <div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Fish: Male ও Female আলাদা Price ও Stock হিসেবে দাও। Pair Price = Male + Female স্বয়ংক্রিয়ভাবে হিসাব হবে; Pair Stock = Male/Female-এর মধ্যে কম Stock। Accessories: Size / Weight / Volume বা নিজের মতো Unit।</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
     <div class="full"><label>Description</label><textarea id="pDescription" rows="3"></textarea></div>
     <div class="full"><label>Compatibility / Care Notes</label><textarea id="pCompatibility" rows="2" placeholder="Compatible fish, tank requirements or care notes"></textarea></div>
     <div class="full"><label>Product Images (Multiple)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="muted">প্রথম ছবিটি Main Image হবে। সর্বোচ্চ ৫MB করে প্রতিটি ছবি।</small></div>
@@ -329,6 +329,7 @@ td img{border:1px solid #e1ebef}
 
 <section class="page" id="page-delivery">
  <h2>Delivery Charge Settings</h2>
+ <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Live Fish Delivery Formula (Current Rule)</b><br>Minimum order: ২টি মাছ (১ Pair), কোনো সর্বোচ্চ সীমা নেই।<br>ঢাকার ভিতরে: প্রথম ২টি মাছ ৳৭০ + পরবর্তী প্রতিটি মাছ ৳১০।<br>ঢাকার বাইরে: প্রথম ২টি মাছ ৳১১০ + পরবর্তী প্রতিটি মাছ ৳১২.৫০।<br><small>উদাহরণ: ৩টি মাছ — ভিতরে ৳৮০, বাইরে ৳১২২.৫০; ৪টি মাছ — ভিতরে ৳৯০, বাইরে ৳১৩৫। এই হিসাব Customer Checkout, Order Total এবং Cash Memo-তে দেখানো হবে।</small></div>
  <div class="panel">
   <form id="deliveryForm">
    <div class="form-grid">
@@ -853,8 +854,8 @@ async function loadDelivery(){
 }
 $("dType").addEventListener("change",()=>{
  const type=$("dType").value;
- if(type==="inside_dhaka"){ $("dName").value="Inside Dhaka"; $("dCharge").value=100; }
- else if(type==="outside_dhaka"){ $("dName").value="Outside Dhaka"; $("dCharge").value=180; }
+ if(type==="inside_dhaka"){ $("dName").value="Inside Dhaka — First Pair"; $("dCharge").value=70; }
+ else if(type==="outside_dhaka"){ $("dName").value="Outside Dhaka — First Pair"; $("dCharge").value=110; }
 });
 $("deliveryForm").onsubmit=async e=>{
  e.preventDefault();
