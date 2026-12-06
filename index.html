@@ -374,6 +374,30 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
 @media(max-width:760px){.header{height:72px}.hero{min-height:570px;background-position:58% center}.hero-content{padding:75px 0}.hero h1{letter-spacing:-1.5px}.section{padding:64px 0}.product-grid{gap:13px}.product-info{padding:13px}.product-info h3,.product-info h4{font-size:14px}.product-price{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Customer order tracking */
+.tracking-form{display:grid;gap:12px;max-width:560px}
+.tracking-help{font-size:12px;color:#a9c2cd}
+.tracking-results{display:grid;gap:16px;margin-top:18px}
+.tracking-order{background:linear-gradient(155deg,#12364b,#0b2639);border:1px solid rgba(150,207,218,.2);border-radius:16px;padding:18px;color:#f5fafc}
+.tracking-order h3{color:#7ce8df;margin-bottom:10px}
+.tracking-order p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+.tracking-order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.tracking-order-grid>div{background:rgba(255,255,255,.055);padding:10px;border-radius:9px;min-width:0}
+.tracking-order-grid small{display:block;color:#a9c2cd;font-size:10px}
+.tracking-order-grid strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.tracking-items{border-top:1px solid rgba(150,207,218,.2);border-bottom:1px solid rgba(150,207,218,.2);padding:10px 0;margin:12px 0;display:grid;gap:8px}
+.tracking-item{display:flex;justify-content:space-between;gap:12px;font-size:12px}
+.tracking-item span{overflow-wrap:anywhere}
+.tracking-totals{max-width:340px;margin:10px 0 0 auto}
+.tracking-totals p{display:flex;justify-content:space-between;gap:12px}
+.tracking-history{border-left:2px solid #20c6c0;padding-left:13px;margin:12px 0;display:grid;gap:10px}
+.tracking-history p{position:relative}
+.tracking-history p:before{content:"";position:absolute;left:-19px;top:7px;width:8px;height:8px;border-radius:50%;background:#20c6c0}
+.tracking-order .notice{color:#17484b;background:#dff5f1}
+.tracking-order .btn{margin-top:10px}
+@media(max-width:520px){.tracking-order{padding:13px}.tracking-order-grid{grid-template-columns:1fr}.tracking-item{font-size:11px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -657,7 +681,7 @@ function showPage(page){
  } else {
    const info=menuContent[page]||menuContent.about;
    $('menuPageTitle').textContent=info[0]; $('menuPageIntro').textContent=info[1];
-   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"contact-form\"><div class=\"field\"><label>Order ID</label><input id=\"trackOrderId\" required placeholder=\"JA-YYMMDD-XXXXXX\"></div><div class=\"field\"><label>Phone Number</label><input id=\"trackPhone\" required inputmode=\"tel\" placeholder=\"01XXXXXXXXX\"></div><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><div id=\"trackingMessage\" class=\"status-message\"></div>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
+   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"tracking-form\"><div class=\"field\"><label for=\"trackSearchValue\">Order ID or Phone Number</label><input id=\"trackSearchValue\" required autocomplete=\"off\" placeholder=\"Order ID অথবা 01XXXXXXXXX\"></div><p class=\"tracking-help\">Order ID অথবা অর্ডার করার ফোন নম্বর—যেকোনো একটি লিখুন। ফোন নম্বর দিলে ওই নম্বরের সব অর্ডার দেখাবে।</p><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><div id=\"trackingMessage\" class=\"status-message\" aria-live=\"polite\"></div>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
  }
  closeDrawer(); window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -997,17 +1021,124 @@ $('checkoutForm').addEventListener('submit', async e=>{
 });
 
 /* CUSTOMER ORDER TRACKING + CANCELLATION */
-function showTrackingResult(order){
- const msg=$('trackingMessage');
- const items=(order.items||[]).map(i=>`<li>${escapeHTML(i.product_name)} ${i.option_value?'— '+escapeHTML(i.option_value):''} × ${Number(i.quantity)}</li>`).join('');
- msg.innerHTML=`<div class="receipt-paper"><h3>JIHAD AQUATICS — Order Status</h3><p><b>Order ID:</b> ${escapeHTML(order.order_number)}</p><p><b>Order Status:</b> ${escapeHTML(order.order_status)}</p><p><b>Payment:</b> ${escapeHTML(order.payment_status)}</p><p><b>Total:</b> ৳${Number(order.total_amount).toLocaleString('en-BD')} | <b>Advance:</b> ৳${Number(order.advance_amount).toLocaleString('en-BD')} | <b>Due:</b> ৳${Number(order.due_amount).toLocaleString('en-BD')}</p><b>Items</b><ul>${items}</ul><b>Order History</b>${(order.history||[]).map(h=>`<p>${escapeHTML(h.new_status)} · ${escapeHTML(h.note||'')} <small>${new Date(h.created_at).toLocaleString()}</small></p>`).join('')||'<p>—</p>'}${order.cancellation_requested?'<p class="notice">Cancellation request received. Admin will review it.</p>':(order.can_cancel?'<button type="button" class="btn btn-outline" id="requestCancelOrder">Request Cancellation</button>':'')}<p class="receipt-policy">Order cancellation request is available within the first 4 hours after placing the order. Requests are subject to admin review.</p></div>`;
- if(order.can_cancel&&!order.cancellation_requested){$('requestCancelOrder').onclick=async()=>{const note=prompt('Cancellation reason (optional):')||'';try{const {data,error}=await db.rpc('request_customer_order_cancellation',{p_order_number:order.order_number,p_phone:$('trackPhone').value.trim().replace(/[\s-]/g,''),p_note:note});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Cancellation request could not be submitted');msg.insertAdjacentHTML('afterbegin','<p class="notice">Cancellation request submitted for admin review.</p>');$('requestCancelOrder').remove();}catch(e){alert(e.message||'Request failed');}};}
+let lastTrackingSearch = null;
+
+function trackingMoney(value){
+ return '৳'+Number(value||0).toLocaleString('en-BD');
 }
+
+function renderTrackingOrder(order){
+ const items=(order.items||[]).map(item=>{
+   const option=[item.option_name,item.option_value].filter(Boolean).join(': ');
+   return `<div class="tracking-item"><span><strong>${escapeHTML(item.product_name||'Product')}</strong>${option?' · '+escapeHTML(option):''} × ${Number(item.quantity||0)}</span><strong>${trackingMoney(item.line_total??(Number(item.unit_price||0)*Number(item.quantity||0)))}</strong></div>`;
+ }).join('')||'<p>No product details available.</p>';
+
+ const history=(order.history||[]).map(entry=>{
+   const status=[entry.old_status,entry.new_status].filter(Boolean).filter((value,index,array)=>index===0||value!==array[0]).join(' → ')||entry.new_status||'Order update';
+   return `<p><strong>${escapeHTML(status)}</strong>${entry.note?' — '+escapeHTML(entry.note):''}<br><small>${entry.created_at?new Date(entry.created_at).toLocaleString():'—'}</small></p>`;
+ }).join('')||'<p>Order history is not available yet.</p>';
+
+ const address=[order.delivery_address,order.area,order.thana,order.district,order.division].filter(Boolean).join(', ');
+ const cancelInfo=order.cancellation_requested
+   ? `<div class="notice">Cancellation request received. Admin will review it.${order.cancellation_note?' Reason: '+escapeHTML(order.cancellation_note):''}</div>`
+   : (order.can_cancel
+      ? `<button type="button" class="btn btn-outline" data-cancel-order="${escapeHTML(order.order_number)}" data-cancel-phone="${escapeHTML(order.customer_phone||'')}">Request Cancellation</button><p class="tracking-help">Cancellation requests are available within 4 hours of placing an eligible pending order and require admin review.</p>`
+      : `<p class="tracking-help">Cancellation request is currently unavailable for this order.</p>`);
+
+ return `<article class="tracking-order">
+   <h3>Order ${escapeHTML(order.order_number||'')}</h3>
+   <div class="tracking-order-grid">
+     <div><small>Customer</small><strong>${escapeHTML(order.customer_name||'—')}</strong></div>
+     <div><small>Phone</small><strong>${escapeHTML(order.customer_phone||'—')}</strong></div>
+     <div><small>Order Status</small><strong>${escapeHTML(order.order_status||'—')}</strong></div>
+     <div><small>Payment Status</small><strong>${escapeHTML(order.payment_status||'—')}</strong></div>
+     <div><small>Payment Method</small><strong>${escapeHTML(order.payment_method||'—')}</strong></div>
+     <div><small>Order Date</small><strong>${order.created_at?new Date(order.created_at).toLocaleString():'—'}</strong></div>
+     <div style="grid-column:1/-1"><small>Delivery Address</small><strong>${escapeHTML(address||'—')}</strong></div>
+   </div>
+   <h4>Products Ordered</h4>
+   <div class="tracking-items">${items}</div>
+   <div class="tracking-totals">
+     <p><span>Subtotal</span><strong>${trackingMoney(order.subtotal)}</strong></p>
+     <p><span>Discount</span><strong>− ${trackingMoney(order.discount_amount)}</strong></p>
+     <p><span>Delivery Charge</span><strong>${trackingMoney(order.delivery_charge)}</strong></p>
+     <p><span>Total</span><strong>${trackingMoney(order.total_amount)}</strong></p>
+     <p><span>Advance Paid</span><strong>${trackingMoney(order.advance_amount)}</strong></p>
+     <p><span>Due Balance</span><strong>${trackingMoney(order.due_amount)}</strong></p>
+   </div>
+   <h4 style="margin-top:16px">Order History</h4>
+   <div class="tracking-history">${history}</div>
+   ${cancelInfo}
+ </article>`;
+}
+
+function showTrackingResults(orders){
+ const msg=$('trackingMessage');
+ msg.className='tracking-results';
+ msg.innerHTML=orders.map(renderTrackingOrder).join('');
+}
+
+async function submitTrackingSearch(searchValue){
+ const msg=$('trackingMessage');
+ const raw=String(searchValue||'').trim();
+ const normalizedPhone=raw.replace(/[\s-]/g,'');
+ const isPhone=/^01[3-9]\d{8}$/.test(normalizedPhone);
+ lastTrackingSearch=isPhone
+   ? {p_order_number:null,p_phone:normalizedPhone}
+   : {p_order_number:raw,p_phone:null};
+
+ msg.className='status-message';
+ msg.textContent='Loading order details...';
+
+ const {data,error}=await db.rpc('get_customer_orders',lastTrackingSearch);
+ if(error)throw error;
+ if(!data?.success||!Array.isArray(data.orders)||!data.orders.length){
+   throw new Error(data?.error||'No order found. Please check the Order ID or phone number.');
+ }
+ showTrackingResults(data.orders);
+}
+
 $('menuPageContent').addEventListener('submit',async e=>{
  if(e.target.id!=='trackingForm')return;
- e.preventDefault();const msg=$('trackingMessage');msg.textContent='Loading order...';
- try{const {data,error}=await db.rpc('get_customer_order',{p_order_number:$('trackOrderId').value.trim(),p_phone:$('trackPhone').value.trim().replace(/[\s-]/g,'')});if(error)throw error;if(!data?.success||!data.order)throw new Error(data?.error||'Order not found. Check Order ID and phone number.');showTrackingResult(data.order);}
- catch(err){msg.textContent=err.message||'Order tracking failed. Please try again.';}
+ e.preventDefault();
+ try{
+   await submitTrackingSearch($('trackSearchValue').value);
+ }catch(err){
+   const msg=$('trackingMessage');
+   msg.className='status-message';
+   msg.textContent=err.message||'Order tracking failed. Please try again.';
+ }
+});
+
+$('menuPageContent').addEventListener('click',async e=>{
+ const button=e.target.closest('[data-cancel-order]');
+ if(!button)return;
+ const orderNumber=button.dataset.cancelOrder;
+ const phone=button.dataset.cancelPhone||'';
+ if(!phone){alert('Customer phone number is unavailable for this order.');return;}
+ const note=prompt('Cancellation reason (optional):');
+ if(note===null)return;
+
+ button.disabled=true;
+ button.textContent='Submitting Request...';
+ try{
+   const {data,error}=await db.rpc('request_customer_order_cancellation',{
+     p_order_number:orderNumber,
+     p_phone:phone.replace(/[\s-]/g,''),
+     p_note:note.trim()
+   });
+   if(error)throw error;
+   if(!data?.success)throw new Error(data?.error||'Cancellation request could not be submitted.');
+   alert(data.message||'Cancellation request submitted for admin review.');
+   if(lastTrackingSearch){
+     const value=lastTrackingSearch.p_phone||lastTrackingSearch.p_order_number;
+     await submitTrackingSearch(value);
+   }
+ }catch(err){
+   alert(err.message||'Cancellation request failed. Please try again.');
+   button.disabled=false;
+   button.textContent='Request Cancellation';
+ }
 });
 
 function showOrderReceipt(order,items){
