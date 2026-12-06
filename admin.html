@@ -110,6 +110,59 @@ button{background:#087f83;color:#fff}button.secondary{background:#e4eeee;color:#
   #orderDetailModal table{min-width:0!important}
 }
 
+
+/* JIHAD AQUATICS — PREMIUM ADMIN REDESIGN (visual layer only) */
+:root{--bg:#f2f7fa;--panel:#ffffff;--panel2:#edf5f8;--cyan:#20bdb8;--text:#173246;--muted:#6b8290;--line:#dce7ed;--red:#c64b5d;--green:#168866;--yellow:#a87518}
+body{background:radial-gradient(ellipse at 95% 0%,rgba(32,189,184,.07),transparent 30%),#f2f7fa;color:#173246;font-family:Manrope,Arial,sans-serif;line-height:1.55}
+button,input,select,textarea{font-family:inherit}
+header{height:74px;padding:0 26px;background:rgba(7,27,43,.97);color:#f5fafc;border:0;border-bottom:1px solid rgba(100,207,205,.2);box-shadow:0 8px 28px rgba(6,29,45,.16)}
+.brand{color:#73e2dc!important;font-size:15px;letter-spacing:1.5px}
+#adminName{color:#c0d3dd!important}
+.layout{min-height:calc(100vh - 74px)}
+aside{width:258px;background:linear-gradient(180deg,#0a2235 0%,#0c2b40 100%);border:0;border-right:1px solid rgba(120,203,210,.14);padding:22px 15px;box-shadow:8px 0 28px rgba(11,39,57,.06)}
+nav button{padding:12px 14px;margin:5px 0;border-radius:11px;color:#bfd0d9;font-weight:600;font-size:13px;transition:background .2s,color .2s,transform .2s}
+nav button.active,nav button:hover{background:linear-gradient(100deg,rgba(32,198,192,.2),rgba(32,198,192,.06));color:#83eee5;border-left:3px solid #20c6c0;padding-left:11px}
+aside .notice{background:rgba(32,198,192,.1);border:1px solid rgba(32,198,192,.22);color:#b9d9df;border-radius:13px;margin-top:25px;line-height:1.8}
+main{padding:30px;max-width:1600px}
+.page h2{font-size:25px;letter-spacing:-.7px;color:#14364b;margin:0 0 7px;font-weight:800}
+.page>p.muted{margin-top:0;color:#718995}
+.cards{gap:16px;margin:23px 0}
+.stat,.panel{background:#fff;border:1px solid #dce8ed;border-radius:17px;padding:20px;box-shadow:0 8px 28px rgba(15,52,72,.055)}
+.stat{color:#68808d;font-size:13px;font-weight:700;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-23px;top:-30px;width:90px;height:90px;border-radius:50%;background:rgba(32,189,184,.07)}
+.stat strong{font-size:29px;color:#087f83;margin-top:10px;letter-spacing:-1px}
+.panel{margin:18px 0}
+.panel h3{color:#17394d;font-size:17px;margin-bottom:12px}
+button{background:linear-gradient(135deg,#22c7c0,#0c9c9b);color:#04242e;border-radius:10px;box-shadow:0 5px 14px rgba(15,166,162,.13);transition:transform .18s,box-shadow .18s}
+button:hover{transform:translateY(-1px);box-shadow:0 8px 19px rgba(15,166,162,.18)}
+button.secondary{background:#e7f0f4;color:#29495b;box-shadow:none;border:1px solid #d8e5eb}
+button.danger{background:#c64b5d;color:#fff;box-shadow:none}
+button.small{border-radius:8px}
+input,select,textarea{background:#fbfdfe;color:#18384a;border:1px solid #d5e2e8;border-radius:10px;padding:12px 13px;min-height:43px;outline:none;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{border-color:#20bdb8;box-shadow:0 0 0 3px rgba(32,189,184,.12)}
+label{color:#627d8b;font-weight:700;font-size:12px;letter-spacing:.15px;margin:13px 0 7px}
+.toolbar{gap:11px;margin:18px 0}.toolbar input{max-width:320px}
+.table-wrap{border:1px solid #dce7ed;border-radius:14px;background:#fff;box-shadow:0 7px 22px rgba(15,52,72,.04)}
+table{background:#fff;min-width:650px}
+th,td{padding:13px 14px;border-bottom:1px solid #e7eef2;font-size:12.5px;color:#365364}
+th{background:#edf6f8;color:#126f78;font-weight:800;letter-spacing:.25px;white-space:nowrap}
+tbody tr:hover{background:#f6fbfc}
+td img{border:1px solid #e1ebef}
+.form-grid{gap:15px}.form-grid>div{min-width:0}
+.status{padding:5px 10px;border-radius:20px;background:#edf4f6;color:#496575;font-weight:700}
+.status.pending{background:#fff5df;color:#93620b}.status.verified,.status.delivered{background:#e5f7ef;color:#14734f}
+.notice{background:#eaf7f6;border:1px solid #cfeae7;color:#28636a;border-radius:12px;padding:13px}
+#loginScreen{max-width:440px;margin:10vh auto;padding:32px;background:#fff;border:1px solid #dce8ed;border-radius:22px;box-shadow:0 24px 70px rgba(10,45,64,.13)}
+#loginScreen h1{color:#087f83;font-size:25px;letter-spacing:.5px}
+#loginScreen p{color:#6d8490}
+#loginScreen button{width:100%;margin-top:12px;padding:13px}
+#toast{background:#0d3044;color:#f4ffff;border:1px solid #20bdb8;border-radius:12px;box-shadow:0 12px 35px rgba(0,0,0,.2);padding:13px 20px}
+#orderDetailModal,#rejectPaymentModal,#productDetailModal,#orderEditModal{backdrop-filter:blur(5px)}
+.order-detail-box,.order-detail-card{border-radius:18px;box-shadow:0 25px 75px rgba(5,30,45,.2)}
+@media(max-width:760px){header{height:66px;padding:0 12px}.layout{min-height:calc(100vh - 66px)}aside{top:66px;width:min(290px,86vw);box-shadow:18px 0 40px rgba(5,25,40,.2)}main{padding:18px 13px}.page h2{font-size:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.panel{padding:14px;border-radius:14px}.stat strong{font-size:24px}.toolbar input{max-width:none;flex:1 1 100%}.form-grid{gap:8px}}
+@media(max-width:390px){.cards{grid-template-columns:1fr}.brand{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
