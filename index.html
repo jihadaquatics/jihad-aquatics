@@ -449,6 +449,37 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
 
 <style>
 .coupon-apply-row{display:flex;gap:8px}.coupon-apply-row input{flex:1;min-width:0}.coupon-apply-row button{white-space:nowrap}
+.coupon-apply-row #applyCouponBtn{min-width:104px;padding:12px 20px;border:1px solid #0b5265;background:linear-gradient(135deg,#082b43,#0b5265);color:#fff;font-weight:800;box-shadow:0 7px 18px rgba(5,39,59,.22)}
+.coupon-apply-row #applyCouponBtn:hover{background:linear-gradient(135deg,#0b5265,#087f83);border-color:#20c6c0;transform:translateY(-1px)}
+.coupon-apply-row #applyCouponBtn:disabled{opacity:.65;cursor:wait;transform:none}
+.product-card-quick-select{width:100%;min-height:40px;margin:8px 0 2px;padding:8px 10px;border:1px solid #b9d2d9;border-radius:10px;background:#f7fbfc;color:#10364a;font-weight:700}
+.product-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.product-card-actions .btn{min-width:0;padding:10px 7px;font-size:12px;white-space:nowrap}
+.product-card-actions [data-card-add]{background:#092f49;color:#fff;border:1px solid #092f49}
+.product-card-actions [data-card-add]:hover{background:#087f83;border-color:#087f83}
+.card-added-feedback{font-size:11px;color:#087f63;font-weight:800;min-height:15px;margin-top:4px}
+.product-detail-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
+.product-detail-main-image{width:100%;height:350px;object-fit:contain;background:linear-gradient(145deg,#eff8fa,#e4f1f4);border:1px solid #d5e6eb;border-radius:16px;padding:10px}
+.product-detail-thumbs{display:flex;gap:9px;overflow-x:auto;padding:10px 2px}
+.product-detail-thumbs button{width:66px;height:66px;flex:0 0 66px;border:2px solid #d8e7eb;border-radius:10px;padding:3px;background:#fff;overflow:hidden}
+.product-detail-thumbs button.active{border-color:#0b9b9a;box-shadow:0 0 0 2px #b8efeb}
+.product-detail-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.product-video-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:10px}
+.product-video-gallery video{width:100%;max-height:190px;aspect-ratio:4/3;object-fit:contain;background:#061b2c;border-radius:12px}
+.product-detail-info{min-width:0}
+.product-detail-info .detail-field{margin:12px 0}
+.product-detail-info .detail-field select{width:100%;border-radius:11px;background:#f8fcfd;color:#12384b;padding:11px}
+.product-detail-stock{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8f7f0}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.detail-actions .btn{min-width:0;min-height:48px;font-weight:800}
+@media(max-width:650px){.product-detail-layout{grid-template-columns:1fr;gap:13px}.product-detail-main-image{height:230px}.product-detail-info{padding:13px}.product-card-actions .btn{font-size:11px}.product-card-quick-select{font-size:12px}}
+
+.product-detail-info{background:#fff;border:1px solid #dce9ed;border-radius:18px;padding:20px;box-shadow:0 8px 24px rgba(10,43,58,.06)}
+.product-detail-info .detail-field select{min-height:48px;font-weight:700;border:1.5px solid #b8d0d8}
+.product-detail-info .product-detail-price{display:inline-flex;align-items:center;margin:8px 0;padding:8px 14px;border-radius:12px;background:#e5f7f5;font-size:24px}
+.product-detail-stock{font-weight:700;color:#287a63}
+.product-detail-info>p{padding:8px 10px;border-radius:9px;background:#f3f8fa;color:#365565!important}
+@media(max-width:650px){.product-details-modal{width:calc(100% - 18px);max-height:94dvh;padding:15px}.product-detail-layout{gap:12px}.product-detail-main-image{max-height:245px;aspect-ratio:16/10;object-fit:contain}.product-detail-info{padding:15px;border-radius:15px}.product-detail-info h2{font-size:20px;line-height:1.35}.product-detail-info .product-detail-price{font-size:21px}.detail-actions{position:sticky;bottom:0;background:#fff;padding:9px 0 2px;z-index:2}.detail-actions .btn{min-height:46px;font-size:13px;padding:10px 8px}}
 .card-variant-prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px 0 7px}
 .card-variant-prices span{display:grid;gap:2px;background:#edf6f5;border:1px solid #dbeae8;border-radius:8px;padding:7px 5px;font-size:10px;color:#526b70}
 .card-variant-prices b{font-size:12px;color:#087f83}
@@ -652,12 +683,23 @@ let appliedCoupon = null;
 let fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};
 
 // JIHAD AQUATICS fish-count delivery rule (authoritative display calculation).
-function countFish(items){return (items||[]).reduce((n,item)=>n+((item.product_type==='fish'||item.is_live_fish)?Number(item.quantity||0):0),0);}
+function countFish(items){
+ return (items||[]).reduce((total,item)=>{
+  const isFish=String(item.product_type||'').toLowerCase()==='fish'||item.is_live_fish===true;
+  if(!isFish)return total;
+  const qty=Math.max(0,Number(item.quantity)||0);
+  const label=String(item.variantLabel||item.option_value||'').toLowerCase();
+  return total+qty*(label.includes('pair')?2:1);
+ },0);
+}
+function safeRate(value,fallback){const n=Number(value);return Number.isFinite(n)&&n>=0?n:fallback;}
 function calculateFishDelivery(items,district){
  const fish=countFish(items);
  if(!district)return {fish,fee:0,base:0,extra:0,perFish:0,zone:''};
  if(fish===0)return {fish,fee:0,base:0,extra:0,perFish:0,zone:district==='Dhaka'?'inside':'outside'};
- const inside=district==='Dhaka',base=inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,perFish=inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra;
+ const inside=String(district).trim().toLowerCase()==='dhaka';
+ const base=safeRate(inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,inside?70:120);
+ const perFish=safeRate(inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra,inside?7.5:10);
  const extra=Math.max(0,fish-2)*perFish;
  return {fish,fee:base+extra,base,extra,perFish,zone:inside?'inside':'outside'};
 }
@@ -786,19 +828,21 @@ function renderProducts(list){
     const pair=male&&female?Number(male.sale_price??male.price??0)+Number(female.sale_price??female.price??0):null;
     const prices=male&&female?`<div class="card-variant-prices"><span>Male <b>৳${Number(male.sale_price??male.price).toLocaleString('en-BD')}</b></span><span>Female <b>৳${Number(female.sale_price??female.price).toLocaleString('en-BD')}</b></span><span>Pair <b>৳${pair.toLocaleString('en-BD')}</b></span></div>`:`<div class="product-price">৳${Number(product.sale_price??product.price??0).toLocaleString('en-BD')}</div>`;
     const stock=male&&female?`Male: ${Number(male.stock_quantity||0)} · Female: ${Number(female.stock_quantity||0)} · Pair: ${Math.min(Number(male.stock_quantity||0),Number(female.stock_quantity||0))}`:((product.variants||[]).length?`Stock: ${(product.variants||[]).reduce((n,v)=>n+Number(v.stock_quantity||0),0)}`:`Stock: ${Number(product.stock_quantity||0)}`);
-    return `<article class="product-card" data-product-open="${escapeHTML(product.id)}"><div class="product-image"><img src="${escapeHTML(product.image||'')}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'"></div><div class="product-info"><div class="product-category">${escapeHTML(product.categoryName||'')}</div><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.description||'')}</p>${prices}<small class="product-card-stock">${escapeHTML(stock)}</small><div class="product-card-actions"><button type="button" class="btn btn-primary" data-card-buy="${escapeHTML(product.id)}">Buy Now</button><button type="button" class="btn btn-outline" data-card-add="${escapeHTML(product.id)}">Add to Cart</button></div></div></article>`;
+    const cardSelect=male&&female?`<select class="product-card-quick-select" data-card-variant="${escapeHTML(product.id)}" aria-label="Choose fish type"><option value="">Choose Male / Female / Pair</option><option value="${escapeHTML(male.id)}">Male</option><option value="${escapeHTML(female.id)}">Female</option><option value="__pair__">Pair (1 Male + 1 Female)</option></select>`:product.variants?.length?`<select class="product-card-quick-select" data-card-variant="${escapeHTML(product.id)}" aria-label="Choose product option"><option value="">Choose option</option>${product.variants.filter(v=>v.is_active!==false).map(v=>`<option value="${escapeHTML(v.id)}">${escapeHTML(v.option_name||'Option')}: ${escapeHTML(v.option_value||'')} — ৳${Number(v.sale_price??v.price??0).toLocaleString('en-BD')}</option>`).join('')}</select>`:'';
+    return `<article class="product-card" data-product-open="${escapeHTML(product.id)}"><div class="product-image"><img src="${escapeHTML(product.image||'')}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'"></div><div class="product-info"><div class="product-category">${escapeHTML(product.categoryName||'')}</div><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.description||'')}</p>${prices}<small class="product-card-stock">${escapeHTML(stock)}</small>${cardSelect}<div class="product-card-actions"><button type="button" class="btn btn-primary" data-card-buy="${escapeHTML(product.id)}">Buy Now</button><button type="button" class="btn btn-outline" data-card-add="${escapeHTML(product.id)}">Add to Cart</button></div><div class="card-added-feedback" data-card-feedback="${escapeHTML(product.id)}" aria-live="polite"></div></div></article>`;
   }).join('');
 }
 
 let activeDetailProduct=null;
 let detailQuantity=1;
 let detailImageIndex=0;
+let detailVariantSelection='__male__';
 
 function getDetailVariant(){
   if(!activeDetailProduct?.variants?.length)return null;
   const variants=activeDetailProduct.variants;
   const genderRows=variants.filter(v=>['male','female'].includes(String(v.fish_gender||'').toLowerCase()));
-  const selected=$('detailVariantSelect')?.value || (genderRows.length>=2?'__male__':undefined);
+  const selected=detailVariantSelection || $('detailVariantSelect')?.value || (genderRows.length>=2?'__male__':undefined);
   if(genderRows.length>=2 && selected==='__pair__'){
     const male=genderRows.find(v=>String(v.fish_gender).toLowerCase()==='male');
     const female=genderRows.find(v=>String(v.fish_gender).toLowerCase()==='female');
@@ -847,16 +891,17 @@ function renderProductDetails(){
       </div>
     </div>`;
   const select=$('detailVariantSelect');
-  if(select)select.addEventListener('change',()=>{detailQuantity=1;renderProductDetails();});
+  if(select){if(![...select.options].some(o=>o.value===detailVariantSelection))detailVariantSelection=select.options[0]?.value||'';select.value=detailVariantSelection;select.addEventListener('change',()=>{detailVariantSelection=select.value;detailQuantity=1;renderProductDetails();});}
   $('detailQtyMinus').addEventListener('click',()=>{detailQuantity=Math.max(1,detailQuantity-1);$('detailQtyValue').textContent=detailQuantity;});
   $('detailQtyPlus').addEventListener('click',()=>{const current=getDetailVariant();const max=Number(current?.stock_quantity??p.stock_quantity??0);if(detailQuantity<max){detailQuantity++;$('detailQtyValue').textContent=detailQuantity;}});
   $('detailAddToCart').addEventListener('click',()=>{
     const selected=getDetailVariant();
     if(selected?.isPair){
-      const m=selected.male,f=selected.female;
-      if(detailQuantity>Number(m.stock_quantity||0)||detailQuantity>Number(f.stock_quantity||0)){alert('Male অথবা Female stock পর্যাপ্ত নেই।');return;}
-      for(let i=0;i<detailQuantity;i++){addToCart(p.id,m.id);addToCart(p.id,f.id);}
-    }else for(let i=0;i<detailQuantity;i++)addToCart(p.id,selected?.id||null);
+      if(!addFishPairToCart(p,selected.male,selected.female,detailQuantity))return;
+    }else{
+      if(selected?.id&&!canAddVariantToCart(p.id,selected.id,detailQuantity)){alert('Available stock-এর বেশি Cart-এ যোগ করা যাবে না।');return;}
+      for(let i=0;i<detailQuantity;i++)addToCart(p.id,selected?.id||null);
+    }
     hideModal('productDetailsModal');renderCart();
   });
   $('detailBuyNow').addEventListener('click',()=>{
@@ -881,7 +926,7 @@ function renderProductDetails(){
 function openProductDetails(productId){
   activeDetailProduct=products.find(p=>String(p.id)===String(productId));
   if(!activeDetailProduct)return;
-  detailQuantity=1;detailImageIndex=0;
+  detailQuantity=1;detailImageIndex=0;detailVariantSelection=(activeDetailProduct.variants||[]).some(v=>String(v.fish_gender||'').toLowerCase()==='male')?'__male__':(activeDetailProduct.variants?.[0]?.id||'');
   renderProductDetails();
   showModal('productDetailsModal');
 }
@@ -918,6 +963,26 @@ document.querySelectorAll('[data-filter]').forEach(link=>{
 });
 
 /* CART */
+function canAddVariantToCart(productId,variantId,quantity=1){
+  const product=products.find(p=>String(p.id)===String(productId));
+  const variant=product?.variants?.find(v=>String(v.id)===String(variantId));
+  if(!product||!variant)return false;
+  const key=`${productId}:${variant.id}`;
+  const existing=cart.find(item=>item.cartKey===key);
+  return Number(variant.stock_quantity||0)>=(Number(existing?.quantity||0)+Number(quantity||1));
+}
+function addFishPairToCart(product, male, female, quantity=1){
+  if(!canAddVariantToCart(product.id,male.id,quantity)||!canAddVariantToCart(product.id,female.id,quantity)){
+    alert('Pair যোগ করতে Male ও Female—দুটিরই পর্যাপ্ত Stock থাকতে হবে।');
+    return false;
+  }
+  for(let i=0;i<quantity;i++){
+    addToCart(product.id,male.id);
+    addToCart(product.id,female.id);
+  }
+  return true;
+}
+
 function addToCart(productId,variantId=null){
   const product=products.find(p=>String(p.id)===String(productId));if(!product)return;
   const variant=variantId?product.variants?.find(v=>String(v.id)===String(variantId)):null;
@@ -990,7 +1055,25 @@ $('productGrid').addEventListener('click',e=>{
   const buy=e.target.closest('[data-card-buy]');
   const add=e.target.closest('[data-card-add]');
   if(buy){e.preventDefault();e.stopPropagation();openProductDetails(buy.dataset.cardBuy);return;}
-  if(add){e.preventDefault();e.stopPropagation();const product=products.find(p=>String(p.id)===String(add.dataset.cardAdd));if(!product)return;if(product.variants?.length){openProductDetails(product.id);return;}addToCart(product.id,null);renderCart();toastCartAdded();return;}
+  if(add){
+    e.preventDefault();e.stopPropagation();
+    const product=products.find(p=>String(p.id)===String(add.dataset.cardAdd));if(!product)return;
+    const select=$('productGrid').querySelector(`[data-card-variant="${CSS.escape(String(product.id))}"]`);
+    const chosen=select?.value||'';
+    if(select&&!chosen){alert('Add to Cart করার আগে Male / Female / Pair অথবা একটি Option নির্বাচন করুন।');select.focus();return;}
+    const gender=(product.variants||[]).filter(v=>['male','female'].includes(String(v.fish_gender||'').toLowerCase()));
+    if(chosen==='__pair__'){
+      const male=gender.find(v=>String(v.fish_gender).toLowerCase()==='male');
+      const female=gender.find(v=>String(v.fish_gender).toLowerCase()==='female');
+      if(!male||!female){alert('এই পণ্যের Male / Female Pair configuration পাওয়া যায়নি।');return;}
+      if(!addFishPairToCart(product,male,female,1))return;
+    }else addToCart(product.id,chosen||null);
+    renderCart();toastCartAdded();
+    const feedback=$('productGrid').querySelector(`[data-card-feedback="${CSS.escape(String(product.id))}"]`);
+    if(feedback){feedback.textContent='Added to cart ✓';setTimeout(()=>{if(feedback.isConnected)feedback.textContent='';},1800);}
+    return;
+  }
+  if(e.target.closest('select,button'))return;
   const card=e.target.closest('[data-product-open]');if(card)openProductDetails(card.dataset.productOpen);
 });
 $('productGrid').addEventListener('keydown',e=>{
@@ -1040,7 +1123,7 @@ loadBangladeshLocations();
 
 /* COUPON VALIDATION: applying only previews; redemption happens atomically with order creation. */
 $('couponCode').addEventListener('input',()=>{appliedCoupon=null;$('couponMessage').textContent='';renderCheckoutSummary(false);});
-$('applyCouponBtn').addEventListener('click',async()=>{const code=$('couponCode').value.trim().toUpperCase();if(!$('customerDistrict').value){$('couponMessage').textContent='Select your district before applying a coupon.';return;}if(!code){appliedCoupon=null;$('couponMessage').textContent='Enter a coupon code first.';renderCheckoutSummary(false);return;}const subtotal=checkoutSubtotal(),fish=countFish(checkoutItems()),district=$('customerDistrict').value;try{$('applyCouponBtn').disabled=true;$('couponMessage').textContent='Validating coupon...';const {data,error}=await db.rpc('validate_coupon_code',{p_code:code,p_subtotal:subtotal,p_fish_count:fish,p_district:district});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Coupon is not valid.');appliedCoupon={code,discount:Number(data.discount_amount||0),discount_type:data.discount_type};$('couponMessage').textContent=`Coupon applied — ৳${appliedCoupon.discount.toLocaleString('en-BD')} discount.`;renderCheckoutSummary(false);}catch(err){appliedCoupon=null;$('couponMessage').textContent=err.message||'Coupon validation failed.';renderCheckoutSummary(false);}finally{$('applyCouponBtn').disabled=false;}});
+$('applyCouponBtn').addEventListener('click',async()=>{const code=$('couponCode').value.trim().toUpperCase();if(!$('customerDistrict').value){$('couponMessage').textContent='Select your district before applying a coupon.';return;}if(!code){appliedCoupon=null;$('couponMessage').textContent='Enter a coupon code first.';renderCheckoutSummary(false);return;}const subtotal=checkoutSubtotal(),fish=countFish(checkoutItems()),district=$('customerDistrict').value;try{$('applyCouponBtn').disabled=true;$('couponMessage').textContent='Validating coupon...';const {data,error}=await db.rpc('validate_coupon_code',{p_code:code,p_district:district,p_fish_count:fish,p_subtotal:subtotal});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Coupon is not valid.');appliedCoupon={code,discount:Number(data.discount_amount||0),discount_type:data.discount_type};$('couponMessage').textContent=`Coupon applied — ৳${appliedCoupon.discount.toLocaleString('en-BD')} discount.`;renderCheckoutSummary(false);}catch(err){appliedCoupon=null;$('couponMessage').textContent=err.message||'Coupon validation failed.';renderCheckoutSummary(false);}finally{$('applyCouponBtn').disabled=false;}});
 
 async function loadCustomerPaymentInfo(){try{const [methodsResult,settingsResult]=await Promise.all([db.from('payment_methods').select('*').in('method_name',['bKash','Nagad']).order('sort_order'),db.from('payment_settings').select('*').eq('id',1).maybeSingle()]);if(methodsResult.error)throw methodsResult.error;const methods=methodsResult.data||[];document.querySelectorAll('[data-method]').forEach(btn=>{const row=methods.find(m=>m.method_name.toLowerCase()===btn.dataset.method.toLowerCase());btn.disabled=!row?.is_enabled;btn.title=row?.is_enabled?'':'Temporarily unavailable';});const enabled=methods.filter(m=>m.is_enabled);$('paymentAccountsInfo').innerHTML=(enabled.map(m=>`<p><strong>${escapeHTML(m.method_name)} (${escapeHTML(m.account_type||'Personal')}):</strong> ${escapeHTML(m.account_number||'Number not set')}${m.instructions?`<br>${escapeHTML(m.instructions)}`:''}</p>`).join('')||'<p>Online payment is temporarily unavailable. Please contact the store before sending money.</p>')+(settingsResult.data?.payment_instructions?`<p>${escapeHTML(settingsResult.data.payment_instructions)}</p>`:'');if(!enabled.some(m=>m.method_name.toLowerCase()===selectedPaymentMethod)){selectedPaymentMethod=enabled[0]?.method_name.toLowerCase()||'bkash';document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('selected',b.dataset.method===selectedPaymentMethod));}}catch(e){console.warn('Payment settings could not be loaded:',e.message);$('paymentAccountsInfo').textContent='পেমেন্ট নম্বর দেখার জন্য Admin-এর সঙ্গে যোগাযোগ করুন।';}}
 
@@ -1096,7 +1179,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
       items:checkoutItems().map(item=>({product_id:item.id,variant_id:item.variantId||null,quantity:item.quantity}))
     };
     const {data,error}=await db.functions.invoke('create-order',{body:payload});
-    if(error) throw error;
+    if(error){let detail=error.message||'Order request failed.';try{const response=error.context;if(response&&typeof response.json==='function'){const body=await response.json();if(body?.error)detail=body.error;}}catch(_){}throw new Error(detail);}
     if(!data || data.success!==true || !data.order) throw new Error(data?.error||'Order could not be created.');
     const order=data.order;
     let purchasedItems=checkoutItems().map(item=>({...item}));
@@ -1309,7 +1392,7 @@ if($('contactForm'))$('contactForm').addEventListener('submit',e=>{
   );
 });
 
-async function loadFishDeliveryRates(){try{const {data,error}=await db.from('delivery_settings').select('*').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:Number(data.inside_first_fish_1_2),outsideBase:Number(data.outside_first_fish_1_2),insideExtra:Number(data.inside_each_extra_fish),outsideExtra:Number(data.outside_each_extra_fish)};}catch(e){console.warn('Using default fish delivery rates until migration is applied:',e.message);}}
+async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,70),outsideBase:safeRate(data.outside_first_fish_1_2,120),insideExtra:safeRate(data.inside_each_extra_fish,7.5),outsideExtra:safeRate(data.outside_each_extra_fish,10)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
 
 async function loadStoreProducts(){
   const grid=$('productGrid');
