@@ -163,6 +163,7 @@ td img{border:1px solid #e1ebef}
 @media(max-width:390px){.cards{grid-template-columns:1fr}.brand{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+.analytics-trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:190px;padding:12px 0}.analytics-day{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.analytics-bar{width:100%;max-width:44px;min-height:4px;background:linear-gradient(180deg,#20bdb8,#0c7d83);border-radius:8px 8px 2px 2px}.analytics-day small{font-size:10px;color:#607d8b;text-align:center}.analytics-day b{font-size:10px;color:#087f83}@media(max-width:520px){.analytics-trend{gap:4px}.analytics-day small{font-size:8px}}
 </style>
 </head>
 <body>
@@ -197,6 +198,9 @@ td img{border:1px solid #e1ebef}
 <aside id="sidebar">
  <nav id="navigation">
   <button class="active" data-page="overview">Dashboard Overview</button>
+  <button data-page="sales">Sales</button>
+  <button data-page="reports">Reports</button>
+  <button data-page="analytics">Analytics</button>
   <button data-page="products">Products</button>
   <button data-page="categories">Categories</button>
   <button data-page="orders">Orders</button>
@@ -232,6 +236,17 @@ td img{border:1px solid #e1ebef}
  </div>
 </section>
 
+<section class="page" id="page-sales">
+ <h2>Sales Management</h2><div class="cards"><div class="stat">Gross Order Value<strong id="salesGross">৳0</strong></div><div class="stat">Delivered Sales<strong id="salesDelivered">৳0</strong></div><div class="stat">Orders<strong id="salesOrders">0</strong></div><div class="stat">Average Order Value<strong id="salesAverage">৳0</strong></div></div>
+ <div class="toolbar"><button class="secondary" onclick="loadSales()">Refresh Sales</button></div><div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead><tbody id="salesTable"></tbody></table></div>
+</section>
+<section class="page" id="page-reports">
+ <h2>Reports</h2><div class="cards"><div class="stat">Non-cancelled Order Value<strong id="reportGross">৳0</strong></div><div class="stat">Delivered Revenue<strong id="reportDelivered">৳0</strong></div><div class="stat">Pending Orders<strong id="reportPending">0</strong></div><div class="stat">Completed Orders<strong id="reportCompleted">0</strong></div></div><div class="panel"><h3>Order Status Summary</h3><div id="reportStatusSummary"></div></div>
+</section>
+<section class="page" id="page-analytics">
+ <h2>Analytics</h2><div class="panel"><h3>Last 7 Days — Orders & Sales</h3><div id="analyticsTrend" class="analytics-trend"></div></div>
+</section>
+
 <section class="page" id="page-products">
  <h2>Product Management</h2>
  <div class="panel">
@@ -252,10 +267,10 @@ td img{border:1px solid #e1ebef}
     <div id="fishExtra"><label>Water Type</label><select id="pWater"><option value="">Select</option><option>Freshwater</option><option>Brackish</option><option>Saltwater</option></select></div>
     <div id="tempMinWrap"><label>Temperature Min (°C)</label><input id="pTempMin" type="number" step=".1"></div>
     <div id="tempMaxWrap"><label>Temperature Max (°C)</label><input id="pTempMax" type="number" step=".1"></div>
-    <div class="full" id="pairPriceWrap"><label>Pair Price (৳) — ১ Male + ১ Female</label><input id="pPairPrice" type="number" min="0" step=".01" placeholder="Admin নির্ধারিত Pair Price"><small class="muted">Male ও Female-এর দাম আলাদা থাকবে। Pair-এর দাম এখানে স্বাধীনভাবে নির্ধারণ করবে; এটি Male + Female-এর যোগফল হতে হবে না। Pair Stock স্বয়ংক্রিয়ভাবে দুটির মধ্যে কম Stock অনুযায়ী হবে।</small></div><div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Fish: Male ও Female আলাদা Price ও Stock হিসেবে দাও। Pair-এর আলাদা দাম উপরের Pair Price ঘরে দাও। Accessories: Size / Weight / Volume বা নিজের মতো Unit।</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
+    <div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Fish: Male ও Female আলাদা Price ও Stock হিসেবে দাও। Pair Price = Male + Female স্বয়ংক্রিয়ভাবে হিসাব হবে; Pair Stock = Male/Female-এর মধ্যে কম Stock। Accessories: Size / Weight / Volume বা নিজের মতো Unit।</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
     <div class="full"><label>Description</label><textarea id="pDescription" rows="3"></textarea></div>
     <div class="full"><label>Compatibility / Care Notes</label><textarea id="pCompatibility" rows="2" placeholder="Compatible fish, tank requirements or care notes"></textarea></div>
-    <div class="full"><label>Product Images (Multiple)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="muted">প্রথম ছবিটি Main Image হবে। সর্বোচ্চ ৫MB করে প্রতিটি ছবি।</small></div>
+    <div><label>Product Thumbnail (Main Card Image)</label><input id="pThumbnail" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">Product card-এর জন্য আলাদা main thumbnail, সর্বোচ্চ ৫MB।</small></div><div><label>Gallery Photos (Multiple)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="muted">Unlimited gallery photos, প্রতিটি সর্বোচ্চ ৫MB।</small></div><div class="full"><label>Gallery Videos (Multiple)</label><input id="pVideo" type="file" accept="video/mp4,video/webm,video/ogg" multiple><small class="muted">Video gallery; প্রতিটি সর্বোচ্চ 50MB।</small></div>
     <div><label><input id="pFeatured" type="checkbox" style="width:auto"> Featured Product</label></div>
     <div><label><input id="pActive" type="checkbox" checked style="width:auto"> Active & Available</label></div>
    </div>
@@ -318,18 +333,18 @@ td img{border:1px solid #e1ebef}
     <div><label>Minimum Order (৳)</label><input id="couponMinimum" type="number" min="0" value="0"></div>
     <div><label>Maximum Discount (৳)</label><input id="couponMaximum" type="number" min="0"></div>
     <div><label>Usage Limit</label><input id="couponLimit" type="number" min="1"></div>
-    <div><label>Expiry Date</label><input id="couponExpiry" type="datetime-local"></div>
+    <div><label>Start Date</label><input id="couponStarts" type="datetime-local"></div><div><label>Expiry Date</label><input id="couponExpiry" type="datetime-local"></div>
     <div><label><input id="couponActive" type="checkbox" checked style="width:auto"> Active</label></div>
    </div>
    <br><button>Save Coupon</button><button type="button" class="secondary" id="clearCoupon">Clear</button>
   </form>
  </div>
- <br><div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponsTable"></tbody></table></div>
+ <br><div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponsTable"></tbody></table></div><br><h3>Coupon Redemption & Replacement History</h3><div class="table-wrap"><table><thead><tr><th>Old Code</th><th>Replacement Code</th><th>Order ID</th><th>Discount</th><th>Redeemed At</th></tr></thead><tbody id="couponHistoryTable"></tbody></table></div>
 </section>
 
 <section class="page" id="page-delivery">
  <h2>Delivery Charge Settings</h2>
- <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Live Fish Delivery Formula (Current Rule)</b><br>Minimum order: ২টি মাছ (১ Pair), কোনো সর্বোচ্চ সীমা নেই।<br>ঢাকার ভিতরে: প্রথম ২টি মাছ ৳৭০ + পরবর্তী প্রতিটি মাছ ৳১০।<br>ঢাকার বাইরে: প্রথম ২টি মাছ ৳১১০ + পরবর্তী প্রতিটি মাছ ৳১২.৫০।<br><small>উদাহরণ: ৩টি মাছ — ভিতরে ৳৮০, বাইরে ৳১২২.৫০; ৪টি মাছ — ভিতরে ৳৯০, বাইরে ৳১৩৫। এই হিসাব Customer Checkout, Order Total এবং Cash Memo-তে দেখানো হবে।</small></div>
+ <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Live Fish Delivery Formula</b><br>প্রথম ১–২টি মাছ: Inside Dhaka ৳৭০, Outside Dhaka ৳১২০।<br>প্রতিটি অতিরিক্ত মাছ: Inside Dhaka ৳৭.৫০, Outside Dhaka ৳১০।<br>১, ২, ৩, ৪, ৫, ৬ ও ১০ মাছের হিসাব Customer Checkout ও Receipt-এ একই থাকবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First 1–2 Fish (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="70"></div><div><label>Outside Dhaka — First 1–2 Fish (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="120"></div><div><label>Inside Dhaka — Each Additional Fish (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="7.5"></div><div><label>Outside Dhaka — Each Additional Fish (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="10"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
  <div class="panel">
   <form id="deliveryForm">
    <div class="form-grid">
@@ -350,8 +365,8 @@ td img{border:1px solid #e1ebef}
  <div class="panel">
   <form id="paymentSettingsForm">
    <div class="form-grid">
-    <div><label>Advance Percentage (%)</label><input id="advancePercent" type="number" min="0" max="100" required></div>
-    <div><label>Due on Delivery (%)</label><input id="duePercent" type="number" min="0" max="100" required></div>
+    <div><label>Advance Percentage (%)</label><input id="advancePercent" type="number" min="0" max="100" value="60" readonly required></div>
+    <div><label>Due on Delivery (%)</label><input id="duePercent" type="number" min="0" max="100" value="40" readonly required></div>
     <div class="full"><label>Payment Instructions</label><textarea id="paymentInstructions" rows="3"></textarea></div>
    </div>
    <br><button>Save Payment Split</button>
@@ -464,12 +479,12 @@ function showPage(name){
  $("page-"+name).classList.add("active");
  $("sidebar").classList.remove("open");
  const loaders={
-  overview:loadOverview,products:loadProducts,categories:loadCategories,
+  overview:loadOverview,sales:loadSales,reports:loadReports,analytics:loadAnalytics,products:loadProducts,categories:loadCategories,
   orders:loadOrders,payments:loadPayments,customers:loadCustomers,
   coupons:loadCoupons,delivery:loadDelivery,paymentSettings:loadPaymentSettings,
   website:loadWebsite,staff:loadStaff,logs:loadLogs
  };
- if(loaders[name])loaders[name]().catch(fail);
+ if(loaders[name])loaders[name]().catch(fail);if(name==='delivery')loadFishDeliverySettings();
 }
 window.showPage=showPage;
 
@@ -510,6 +525,11 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 checkSession().catch(fail);
 
+async function fetchReportOrders(){return await run(db.from('orders').select('id,order_number,customer_name,customer_phone,total_amount,payment_status,order_status,created_at').order('created_at',{ascending:false}).limit(1000));}
+async function loadSales(){const rows=await fetchReportOrders();const valid=rows.filter(o=>o.order_status!=='cancelled'&&o.order_status!=='refunded');const gross=valid.reduce((n,o)=>n+Number(o.total_amount||0),0);const delivered=rows.filter(o=>o.order_status==='delivered').reduce((n,o)=>n+Number(o.total_amount||0),0);$('salesGross').textContent=money(gross);$('salesDelivered').textContent=money(delivered);$('salesOrders').textContent=valid.length;$('salesAverage').textContent=money(valid.length?gross/valid.length:0);$('salesTable').innerHTML=rows.map(o=>`<tr><td>${esc(o.order_number)}</td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td><td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}</td><td>${esc(o.order_status)}</td><td>${dateText(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6">No sales yet</td></tr>';}
+async function loadReports(){const rows=await fetchReportOrders();const valid=rows.filter(o=>!['cancelled','refunded'].includes(o.order_status));$('reportGross').textContent=money(valid.reduce((n,o)=>n+Number(o.total_amount||0),0));$('reportDelivered').textContent=money(rows.filter(o=>o.order_status==='delivered').reduce((n,o)=>n+Number(o.total_amount||0),0));$('reportPending').textContent=rows.filter(o=>o.order_status==='pending').length;$('reportCompleted').textContent=rows.filter(o=>['delivered','completed'].includes(o.order_status)).length;const statuses=['pending','confirmed','processing','shipped','out_for_delivery','delivered','cancelled','returned','refunded'];$('reportStatusSummary').innerHTML=statuses.map(st=>`<p style="padding:8px 2px;border-bottom:1px solid #e5eef1">${esc(st.replaceAll('_',' ').toUpperCase())}<b style="float:right">${rows.filter(o=>o.order_status===st).length}</b></p>`).join('');}
+async function loadAnalytics(){const rows=await fetchReportOrders();const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));const key=d.toISOString().slice(0,10);const list=rows.filter(o=>String(o.created_at||'').slice(0,10)===key);return {key,label:d.toLocaleDateString('en',{weekday:'short'}),count:list.length,sales:list.reduce((n,o)=>n+Number(o.total_amount||0),0)}});const max=Math.max(1,...days.map(x=>x.sales));$('analyticsTrend').innerHTML=days.map(d=>`<div class="analytics-day"><b>${d.count} orders</b><div class="analytics-bar" style="height:${Math.max(4,Math.round(d.sales/max*125))}px" title="${money(d.sales)}"></div><small>${d.label}<br>${money(d.sales)}</small></div>`).join('');}
+
 async function loadOverview(){
  const [p,o,pend,pay,c,stock]=await Promise.all([
   db.from("products").select("id",{count:"exact",head:true}),
@@ -531,17 +551,20 @@ async function loadCategoryOptions(){
 }
 async function loadProducts(){
  await loadCategoryOptions();
- productsCache=await run(db.from("products").select("*,product_images(image_url,is_primary,sort_order),product_variants(*)").order("created_at",{ascending:false}));
+ productsCache=await run(db.from("products").select("*,product_images(id,image_url,is_primary,sort_order),product_variants(*)").order("created_at",{ascending:false}));
  renderProducts();
 }
 function renderProducts(){
  const search=$("productSearch").value.toLowerCase();
  const rows=productsCache.filter(p=>(p.name+" "+(p.product_code||"")).toLowerCase().includes(search));
  $("productsTable").innerHTML=rows.map(p=>{
-  const img=p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.sort((x,y)=>x.sort_order-y.sort_order)?.[0]?.image_url||"";
-  const optionStock=(p.product_variants||[]).filter(v=>v.is_active).reduce((n,v)=>n+Number(v.stock_quantity||0),0);
-  const stock=(p.product_variants||[]).length?optionStock:Number(p.stock_quantity||0);
-  return `<tr><td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td><td>${esc(p.product_type)}</td><td>${money(p.sale_price??p.price)}</td><td>${stock}</td><td>${p.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small secondary" onclick="viewProductDetails('${p.id}')">View</button><button class="small" onclick="editProduct('${p.id}')">Edit</button><button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`;
+  const img=p.thumbnail_url||p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.sort((x,y)=>x.sort_order-y.sort_order)?.[0]?.image_url||"";
+  const activeVariants=(p.product_variants||[]).filter(v=>v.is_active);
+  const male=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='male'),female=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='female');
+  const optionStock=activeVariants.reduce((n,v)=>n+Number(v.stock_quantity||0),0);
+  const stock=male&&female?`M ${male.stock_quantity} / F ${female.stock_quantity} / Pair ${Math.min(Number(male.stock_quantity||0),Number(female.stock_quantity||0))}`:((p.product_variants||[]).length?optionStock:Number(p.stock_quantity||0));
+  const price=male&&female?`M ${money(male.sale_price??male.price)}<br>F ${money(female.sale_price??female.price)}<br>Pair ${money(Number(male.sale_price??male.price)+Number(female.sale_price??female.price))}`:money(p.sale_price??p.price);
+  return `<tr><td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td><td>${esc(p.product_type)}</td><td>${price}</td><td>${stock}</td><td>${p.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small secondary" onclick="viewProductDetails('${p.id}')">View</button><button class="small" onclick="editProduct('${p.id}')">Edit</button><button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`;
  }).join("")||'<tr><td colspan="7">No products found</td></tr>';
 }
 $("productSearch").oninput=renderProducts;
@@ -554,7 +577,7 @@ function addVariantRow(v={}){
 }
 function updateProductTypeFields(){
  const fish=$('pType').value==='fish';
- ['fishFields','fishExtra','tempMinWrap','tempMaxWrap','pairPriceWrap'].forEach(id=>$(id).classList.toggle('hidden',!fish));
+ ['fishFields','fishExtra','tempMinWrap','tempMaxWrap'].forEach(id=>$(id).classList.toggle('hidden',!fish));
  document.querySelectorAll('.fish-gender-wrap').forEach(el=>el.classList.toggle('hidden',!fish));
 }
 $('pType').addEventListener('change',updateProductTypeFields);
@@ -567,14 +590,14 @@ function collectVariants(){
  })).filter(v=>v.option_name&&v.option_value);
 }
 function clearProduct(){
- $('productForm').reset();$('productId').value='';$('pCode').value='';$('pPairPrice').value='';$('pLow').value=5;$('pStock').value=0;$('pActive').checked=true;
+ $('productForm').reset();$('productId').value='';$('pCode').value='';$('pLow').value=5;$('pStock').value=0;$('pActive').checked=true;
  $('variantRows').innerHTML='';$('productFormTitle').textContent='Add New Product';updateProductTypeFields();
 }
 $('cancelProduct').onclick=clearProduct;
 window.editProduct=async id=>{
  const p=productsCache.find(x=>x.id===id);if(!p)return;
  $('productId').value=p.id;$('pName').value=p.name;$('pCode').value=p.product_code||'';$('pCategory').value=p.category_id||'';$('pType').value=p.product_type;
- $('pPrice').value=p.price;$('pSale').value=p.sale_price??'';$('pPairPrice').value=p.pair_price??'';$('pCost').value=p.cost_price;$('pStock').value=p.stock_quantity;$('pLow').value=p.low_stock_limit;
+ $('pPrice').value=p.price;$('pSale').value=p.sale_price??'';$('pCost').value=p.cost_price;$('pStock').value=p.stock_quantity;$('pLow').value=p.low_stock_limit;
  $('pSpecies').value=p.fish_species||'';$('pWater').value=p.water_type||'';$('pTempMin').value=p.temperature_min??'';$('pTempMax').value=p.temperature_max??'';
  $('pDescription').value=p.description||'';$('pCompatibility').value=p.compatibility_info||'';$('pFeatured').checked=p.is_featured;$('pActive').checked=p.is_active&&p.is_available;
  $('variantRows').innerHTML='';(p.product_variants||[]).sort((x,y)=>x.sort_order-y.sort_order).forEach(addVariantRow);updateProductTypeFields();
@@ -588,9 +611,15 @@ window.viewProductDetails=id=>{
  const variants=(p.product_variants||[]).slice().sort((x,y)=>Number(x.sort_order||0)-Number(y.sort_order||0));
  const stock=variants.length?variants.filter(v=>v.is_active).reduce((n,v)=>n+Number(v.stock_quantity||0),0):Number(p.stock_quantity||0);
  $('productDetailSubtitle').textContent=(p.product_code||'No product code')+' · '+(p.is_active?'Active':'Inactive');
- $('productDetailBody').innerHTML=`<div class="order-detail-grid"><div class="order-detail-box"><h4>Product Information</h4><p><b>Name:</b> ${esc(p.name)}</p><p><b>Type:</b> ${esc(p.product_type)}</p><p><b>Price:</b> ${money(p.price)}</p><p><b>Sale Price:</b> ${money(p.sale_price??p.price)}</p><p><b>Cost:</b> ${money(p.cost_price)}</p><p><b>Stock:</b> ${stock}</p><p><b>Featured:</b> ${p.is_featured?'Yes':'No'}</p><p><b>Available:</b> ${p.is_available?'Yes':'No'}</p></div><div class="order-detail-box"><h4>Care & Description</h4><p><b>Species:</b> ${esc(p.fish_species||'—')}</p><p><b>Water:</b> ${esc(p.water_type||'—')}</p><p><b>Temperature:</b> ${esc(p.temperature_min??'—')} – ${esc(p.temperature_max??'—')}</p><p style="white-space:pre-wrap"><b>Description:</b><br>${esc(p.description||'—')}</p><p style="white-space:pre-wrap"><b>Care Notes:</b><br>${esc(p.compatibility_info||p.care_instructions||'—')}</p></div></div><div class="order-detail-box" style="margin-top:12px"><h4>Product Images</h4><div class="actions">${images.map(i=>`<img src="${esc(i.image_url)}" alt="Product image" style="width:100px;height:100px;object-fit:cover;border-radius:9px">`).join('')||'No images'}</div></div><div class="order-detail-box" style="margin-top:12px"><h4>Options / Variants</h4><div class="table-wrap"><table><thead><tr><th>Option</th><th>Value</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead><tbody>${variants.map(v=>`<tr><td>${esc(v.option_name)}</td><td>${esc(v.option_value)}</td><td>${money(v.sale_price??v.price)}</td><td>${Number(v.stock_quantity||0)}</td><td>${v.is_active?'Active':'Inactive'}</td></tr>`).join('')||'<tr><td colspan="5">No options</td></tr>'}</tbody></table></div></div>`;
+ $('productDetailBody').innerHTML=`<div class="order-detail-grid"><div class="order-detail-box"><h4>Product Information</h4><p><b>Name:</b> ${esc(p.name)}</p><p><b>Type:</b> ${esc(p.product_type)}</p><p><b>Price:</b> ${money(p.price)}</p><p><b>Sale Price:</b> ${money(p.sale_price??p.price)}</p><p><b>Cost:</b> ${money(p.cost_price)}</p><p><b>Stock:</b> ${stock}</p><p><b>Featured:</b> ${p.is_featured?'Yes':'No'}</p><p><b>Available:</b> ${p.is_available?'Yes':'No'}</p></div><div class="order-detail-box"><h4>Care & Description</h4><p><b>Species:</b> ${esc(p.fish_species||'—')}</p><p><b>Water:</b> ${esc(p.water_type||'—')}</p><p><b>Temperature:</b> ${esc(p.temperature_min??'—')} – ${esc(p.temperature_max??'—')}</p><p style="white-space:pre-wrap"><b>Description:</b><br>${esc(p.description||'—')}</p><p style="white-space:pre-wrap"><b>Care Notes:</b><br>${esc(p.compatibility_info||p.care_instructions||'—')}</p></div></div><div class="order-detail-box" style="margin-top:12px"><h4>Thumbnail & Product Images</h4>${p.thumbnail_url?`<div><img src="${esc(p.thumbnail_url)}" alt="Thumbnail" style="width:120px;height:100px;object-fit:cover;border-radius:9px;margin-bottom:8px"><button class="small danger" onclick="deleteProductThumbnail('${p.id}')">Remove Thumbnail</button></div>`:''}<div class="actions">${images.map((i,index)=>`<div><img src="${esc(i.image_url)}" alt="Product image" style="width:100px;height:100px;object-fit:cover;border-radius:9px"><div class="actions"><button class="small secondary" onclick="moveProductImage('${p.id}','${i.id}',-1)" ${index===0?'disabled':''}>↑</button><button class="small secondary" onclick="moveProductImage('${p.id}','${i.id}',1)" ${index===images.length-1?'disabled':''}>↓</button><button class="small danger" onclick="deleteProductImage('${i.id}')">Delete</button></div></div>`).join('')||'No images'}</div></div><div class="order-detail-box" style="margin-top:12px"><h4>Product Videos</h4><div class="actions">${(p.product_videos||[]).map((v,i)=>`<div><video src="${esc(v.url||v)}" controls preload="metadata" style="width:220px;max-width:100%;border-radius:9px"></video><div class="actions"><button class="small secondary" onclick="moveProductVideo('${p.id}',${i},-1)" ${i===0?'disabled':''}>↑</button><button class="small secondary" onclick="moveProductVideo('${p.id}',${i},1)" ${i===(p.product_videos||[]).length-1?'disabled':''}>↓</button><button class="small danger" onclick="deleteProductVideo('${p.id}',${i})">Delete</button></div></div>`).join('')||'No videos'}</div></div><div class="order-detail-box" style="margin-top:12px"><h4>Options / Variants</h4><div class="table-wrap"><table><thead><tr><th>Option</th><th>Value</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead><tbody>${variants.map(v=>`<tr><td>${esc(v.option_name)}</td><td>${esc(v.option_value)}</td><td>${money(v.sale_price??v.price)}</td><td>${Number(v.stock_quantity||0)}</td><td>${v.is_active?'Active':'Inactive'}</td></tr>`).join('')||'<tr><td colspan="5">No options</td></tr>'}</tbody></table></div></div>`;
  $('productDetailModal').classList.add('open');
 };
+
+window.deleteProductThumbnail=async productId=>{if(!confirm('Remove the main product thumbnail?'))return;try{const p=await run(db.from('products').select('thumbnail_url').eq('id',productId).single());if(p.thumbnail_url){const path=decodeURIComponent(new URL(p.thumbnail_url).pathname.split('/product-images/')[1]||'');if(path){const {error}=await db.storage.from('product-images').remove([path]);if(error)console.warn(error.message);}}await run(db.from('products').update({thumbnail_url:null}).eq('id',productId));await loadProducts();toast('Thumbnail removed');}catch(e){fail(e)}};
+window.moveProductImage=async(productId,imageId,direction)=>{try{const rows=await run(db.from('product_images').select('*').eq('product_id',productId).order('sort_order',{ascending:true}));const at=rows.findIndex(x=>x.id===imageId),to=at+direction;if(at<0||to<0||to>=rows.length)return;const ordered=[...rows];[ordered[at],ordered[to]]=[ordered[to],ordered[at]];for(let i=0;i<ordered.length;i++)await run(db.from('product_images').update({sort_order:i}).eq('id',ordered[i].id));await loadProducts();toast('Photo order updated');}catch(e){fail(e)}};
+window.deleteProductImage=async imageId=>{if(!confirm('Delete this gallery photo?'))return;try{const row=await run(db.from('product_images').select('*').eq('id',imageId).single());const path=decodeURIComponent(new URL(row.image_url).pathname.split('/product-images/')[1]||'');if(path){const {error}=await db.storage.from('product-images').remove([path]);if(error)console.warn(error.message);}await run(db.from('product_images').delete().eq('id',imageId));await loadProducts();toast('Photo deleted');}catch(e){fail(e)}};
+window.moveProductVideo=async(productId,index,direction)=>{try{const p=await run(db.from('products').select('product_videos').eq('id',productId).single());const videos=[...(p.product_videos||[])],to=index+direction;if(to<0||to>=videos.length)return;[videos[index],videos[to]]=[videos[to],videos[index]];await run(db.from('products').update({product_videos:videos}).eq('id',productId));await loadProducts();toast('Video order updated');}catch(e){fail(e)}};
+window.deleteProductVideo=async(productId,index)=>{if(!confirm('Delete this video?'))return;try{const p=await run(db.from('products').select('product_videos').eq('id',productId).single());const videos=[...(p.product_videos||[])];const [removed]=videos.splice(index,1);if(removed?.url){const path=decodeURIComponent(new URL(removed.url).pathname.split('/product-media/')[1]||'');if(path){const {error}=await db.storage.from('product-media').remove([path]);if(error)console.warn(error.message);}}await run(db.from('products').update({product_videos:videos}).eq('id',productId));await loadProducts();toast('Video deleted');}catch(e){fail(e)}};
 
 window.deleteProduct=async id=>{
  const p=productsCache.find(x=>x.id===id);
@@ -611,10 +640,9 @@ $('productForm').onsubmit=async e=>{
  e.preventDefault();
  try{
   const id=$('productId').value,variants=collectVariants();
-  if($('pType').value==='fish'){const hasMale=variants.some(v=>String(v.fish_gender||'').toLowerCase()==='male');const hasFemale=variants.some(v=>String(v.fish_gender||'').toLowerCase()==='female');if(hasMale&&hasFemale&&$('pPairPrice').value==='')throw new Error('Male ও Female দুটো Variant থাকলে Pair Price অবশ্যই দিতে হবে।');}
   const stock=variants.length?variants.reduce((n,v)=>n+v.stock_quantity,0):Number($('pStock').value||0);
   const payload={name:$('pName').value.trim(),product_code:$('pCode').value.trim()||null,category_id:$('pCategory').value||null,product_type:$('pType').value,
-   price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),pair_price:$('pType').value==='fish'&&$('pPairPrice').value!==''?Number($('pPairPrice').value):null,cost_price:Number($('pCost').value||0),stock_quantity:stock,
+   price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),cost_price:Number($('pCost').value||0),stock_quantity:stock,
    low_stock_limit:Number($('pLow').value||5),fish_species:$('pSpecies').value||null,fish_size:null,fish_gender:null,water_type:$('pWater').value||null,
    temperature_min:$('pTempMin').value===''?null:Number($('pTempMin').value),temperature_max:$('pTempMax').value===''?null:Number($('pTempMax').value),
    description:$('pDescription').value,compatibility_info:$('pCompatibility').value,care_instructions:$('pCompatibility').value,is_live_fish:$('pType').value==='fish',
@@ -623,6 +651,8 @@ $('productForm').onsubmit=async e=>{
   // Replace variants as one consistent set for this product.
   await run(db.from('product_variants').delete().eq('product_id',saved.id));
   if(variants.length)await run(db.from('product_variants').insert(variants.map((v,i)=>({...v,product_id:saved.id,sort_order:i}))));
+  const thumbFile=$('pThumbnail').files?.[0];
+  if(thumbFile){if(thumbFile.size>5*1024*1024)throw new Error('Thumbnail is larger than 5MB.');const ext=(thumbFile.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/thumbnail-${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from('product-images').upload(path,thumbFile,{upsert:false});if(upErr)throw upErr;const {data:u}=db.storage.from('product-images').getPublicUrl(path);await run(db.from('products').update({thumbnail_url:u.publicUrl}).eq('id',saved.id));}
   const files=[...($('pImage').files||[])];
   if(files.length){await run(db.from('product_images').update({is_primary:false}).eq('product_id',saved.id));}
   for(let i=0;i<files.length;i++){
@@ -632,6 +662,8 @@ $('productForm').onsubmit=async e=>{
    const {data:urlData}=db.storage.from('product-images').getPublicUrl(path);
    await run(db.from('product_images').insert({product_id:saved.id,image_url:urlData.publicUrl,is_primary:i===0,sort_order:i}));
   }
+  const videoFiles=[...($('pVideo').files||[])];
+  if(videoFiles.length){const existing=await run(db.from('products').select('product_videos').eq('id',saved.id).single());const videos=[...(existing.product_videos||[])];for(const file of videoFiles){if(file.size>50*1024*1024)throw new Error(file.name+' is larger than 50MB.');const ext=(file.name.split('.').pop()||'mp4').toLowerCase(),path=`${saved.id}/video-${crypto.randomUUID()}.${ext}`;const {error:videoErr}=await db.storage.from('product-media').upload(path,file,{upsert:false});if(videoErr)throw videoErr;const {data:videoUrl}=db.storage.from('product-media').getPublicUrl(path);videos.push({url:videoUrl.publicUrl,name:file.name,type:file.type});}await run(db.from('products').update({product_videos:videos}).eq('id',saved.id));}
   await logAction(id?'update_product':'create_product','product',saved.id,{name:saved.name,variant_count:variants.length,image_count:files.length});
   clearProduct();await loadProducts();toast('Product saved successfully');
  }catch(err){fail(err)}
@@ -674,9 +706,9 @@ function renderOrders(){
  <tr><td><b>${esc(o.order_number)}</b></td><td>${esc(o.customer_name)}<br>${esc(o.customer_phone)}</td>
  <td>${money(o.total_amount)}</td><td>${esc(o.payment_status)}${o.cancellation_requested?"<br><b style=\"color:#b45309\">Cancellation Requested</b>":""}</td><td><span class="status">${esc(o.order_status)}</span></td>
  <td>${dateText(o.created_at)}</td><td>
- <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View</button><button class="small" onclick="editOrder('${o.id}')">Edit</button><button class="small danger" onclick="deleteOrder('${o.id}')">Delete</button>
+ <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View</button><button class="small" onclick="editOrder('${o.id}')">Edit</button><button class="small danger" onclick="deleteOrder('${o.id}')">Delete</button>${o.cancellation_requested?`<button class="small" onclick="reviewCancellation('${o.id}',true)">Approve Cancel</button><button class="small danger" onclick="reviewCancellation('${o.id}',false)">Reject Cancel</button>`:""}
  <select id="order-status-${o.id}">
- ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}">${s}</option>`).join("")}
+ ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}" ${s==='cancelled'?'disabled':''}>${s}</option>`).join("")}
  </select><button class="small" onclick="updateOrder('${o.id}','${esc(o.order_status)}')">Save</button>
  </td></tr>`).join("")||'<tr><td colspan="7">No orders yet</td></tr>';
 }
@@ -729,7 +761,7 @@ $('orderEditForm').onsubmit=async e=>{
  }catch(err){fail(err)}
 };
 window.deleteOrder=async id=>{
- const o=ordersCache.find(x=>x.id===id);if(!confirm(`Permanently delete order ${o?.order_number||id} and its payment/status history? This cannot be undone.`))return;
+ const o=ordersCache.find(x=>x.id===id);if(o&&!o.stock_restored_at&&!['delivered','cancelled','returned','refunded'].includes(o.order_status)){alert('This order still holds stock. Review and approve its cancellation first, then delete it if necessary.');return;}if(!confirm(`Permanently delete order ${o?.order_number||id} and its payment/status history? This cannot be undone.`))return;
  try{
   await run(db.from('order_status_history').delete().eq('order_id',id));
   await run(db.from('payment_submissions').delete().eq('order_id',id));
@@ -741,14 +773,6 @@ window.deleteOrder=async id=>{
 };
 window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
-function adminGroupPairLines(source){
- const rows=(source||[]).map(x=>({...x})),used=new Set(),out=[];
- const gender=x=>{const raw=String(x.fish_gender||x.gender||x.option_value||'').toLowerCase();if(/female/.test(raw))return 'female';if(/(^|[^a-z])male([^a-z]|$)/.test(raw))return 'male';return '';};
- const key=x=>String(x.product_id||x.product_code||x.product_name||'');
- rows.forEach((x,i)=>{if(used.has(i))return;const g=gender(x);if(g){const j=rows.findIndex((y,k)=>k!==i&&!used.has(k)&&gender(y)&&gender(y)!==g&&key(y)===key(x)&&Number(y.quantity||0)===Number(x.quantity||0));if(j>=0){const y=rows[j],m=g==='male'?x:y,f=g==='female'?x:y,qty=Math.min(Number(m.quantity||0),Number(f.quantity||0)),mp=Number(m.unit_price||0),fp=Number(f.unit_price||0);used.add(i);used.add(j);out.push({...x,product_name:x.product_name||y.product_name,option_name:'',option_value:'Pair (1 Male + 1 Female)',quantity:qty,unit_price:mp+fp,line_total:Number(m.line_total??mp*qty)+Number(f.line_total??fp*qty),isPairDisplay:true});return;}}used.add(i);out.push(x);});
- return out;
-}
-
 window.viewOrderDetails=async id=>{
  const modal=$("orderDetailModal"),body=$("orderDetailBody");
  modal.classList.add("open");$("orderDetailSubtitle").textContent="Order ID: "+id;body.innerHTML='<p class="muted">Loading order details...</p>';
@@ -759,13 +783,12 @@ window.viewOrderDetails=async id=>{
    run(db.from("payment_submissions").select("*").eq("order_id",id).order("created_at",{ascending:false})),
    run(db.from("order_status_history").select("*").eq("order_id",id).order("created_at",{ascending:false}))
   ]);
-  const displayItems=adminGroupPairLines(items);
-  const itemRows=displayItems.map(i=>`<tr><td>${esc(i.product_name||"Product")}</td><td>${esc(i.product_code||"—")}</td><td>${esc(i.isPairDisplay?"Pair (1 Male + 1 Female)":[i.option_name,i.option_value].filter(Boolean).join(": ")||"—")}</td><td>${Number(i.quantity||0)}${i.isPairDisplay?" Pair":""}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join("")||'<tr><td colspan="6">No order items found</td></tr>';
+  const itemRows=items.map(i=>`<tr><td>${esc(i.product_name||"Product")}</td><td>${esc(i.product_code||"—")}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(": ")||"—")}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join("")||'<tr><td colspan="6">No order items found</td></tr>';
   const paymentRows=payments.map(p=>`<tr><td>${esc(p.payment_method)}</td><td>${esc(p.transaction_id)}</td><td>${esc(p.sender_number||"—")}</td><td>${money(p.submitted_amount)}</td><td>${esc(p.verification_status)}</td><td>${dateText(p.created_at)}</td></tr>`).join("")||'<tr><td colspan="6">No payment submissions</td></tr>';
   const historyRows=history.map(h=>`<p><b>${esc(h.new_status)}</b> · ${esc(h.note||"")} <span class="muted">${dateText(h.created_at)}</span></p>`).join("")||'<p class="muted">No status history</p>';
   const fullAddress=[order.shipping_address,order.delivery_address,order.address].find(Boolean)||"—";
   body.innerHTML=`
-   <div class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||id)}</b></div><div><small>Date</small><b>${dateText(order.created_at)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Address</small><b>${esc([order.division,order.district,order.thana||order.area,fullAddress].filter(Boolean).join(', ')||'—')}</b></div><div><small>Payment / Order Status</small><b>${esc(order.payment_status||'pending')} / ${esc(order.order_status||'pending')}</b></div></div><table><thead><tr><th>Product</th><th>Option</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${displayItems.map(i=>`<tr><td>${esc(i.product_name||'Product')}</td><td>${esc(i.isPairDisplay?'Pair (1 Male + 1 Female)':[i.option_name,i.option_value].filter(Boolean).join(': ')||'—')}</td><td>${Number(i.quantity||0)}${i.isPairDisplay?' Pair':''}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody></table><div class="memo-total">Subtotal: ${money(order.subtotal)} · Discount: ${money(order.discount_amount)} · Delivery: ${money(order.delivery_charge)}<br><strong>Grand Total: ${money(order.total_amount)}</strong><br>60% Advance: ${money(order.advance_amount)} · 40% Due: ${money(order.due_amount)}</div><div class="memo-foot">Thank you for shopping with JIHAD AQUATICS. Keep this cash memo for your records.</div></div>
+   <div class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||id)}</b></div><div><small>Date</small><b>${dateText(order.created_at)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Address</small><b>${esc([order.division,order.district,order.thana||order.area,fullAddress].filter(Boolean).join(', ')||'—')}</b></div><div><small>Payment / Order Status</small><b>${esc(order.payment_status||'pending')} / ${esc(order.order_status||'pending')}</b></div></div><table><thead><tr><th>Product</th><th>Option</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.product_name||'Product')}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(': ')||'—')}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody></table><div class="memo-total">Subtotal: ${money(order.subtotal)} · Discount: ${money(order.discount_amount)} · Delivery: ${money(order.delivery_charge)}<br><strong>Grand Total: ${money(order.total_amount)}</strong><br>60% Advance: ${money(order.advance_amount)} · 40% Due: ${money(order.due_amount)}</div><div class="memo-foot">Thank you for shopping with JIHAD AQUATICS. Keep this cash memo for your records.</div></div>
    <div class="order-detail-grid">
     <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>Division:</b> ${esc(order.division||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
     <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p><p><b>Cancellation Requested:</b> ${order.cancellation_requested?"Yes":"No"}</p><p><b>Cancellation Note:</b> ${esc(order.cancellation_note||"—")}</p></div>
@@ -780,12 +803,14 @@ window.viewOrderDetails=async id=>{
 window.updateOrder=async(id,oldStatus)=>{
  try{
   const newStatus=$("order-status-"+id).value;
+  if(newStatus==='cancelled')throw new Error('Use Approve Cancel after reviewing the customer cancellation request.');
   await run(db.from("orders").update({order_status:newStatus}).eq("id",id));
   await run(db.from("order_status_history").insert({order_id:id,old_status:oldStatus,new_status:newStatus,changed_by:currentUser.id}));
   await logAction("update_order_status","order",id,{status:newStatus});
   toast("Order status updated");await loadOrders();
  }catch(e){fail(e)}
 };
+window.reviewCancellation=async(id,approve)=>{const note=prompt(approve?'Approval note (optional):':'Reason for rejecting cancellation:');if(note===null)return;try{await run(db.rpc('review_order_cancellation',{p_order_id:id,p_approve:approve,p_note:note.trim()}));await logAction(approve?'approve_cancellation':'reject_cancellation','order',id,{note});toast(approve?'Cancellation approved; stock restored once.':'Cancellation request rejected.');await loadOrders();}catch(e){fail(e)}};
 
 async function loadPayments(){
  const rows=await run(db.from("payment_submissions").select("*,orders(order_number,customer_name,customer_phone)").order("created_at",{ascending:false}).limit(300));
@@ -831,7 +856,8 @@ $("refreshCustomers").onclick=()=>loadCustomers().catch(fail);
 
 async function loadCoupons(){
  const rows=await run(db.from("coupons").select("*").order("created_at",{ascending:false}));
- $("couponsTable").innerHTML=rows.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.discount_type)}</td><td>${c.discount_type==="free_delivery"?"—":esc(c.discount_value)}</td><td>${c.used_count}${c.usage_limit?"/"+c.usage_limit:""}</td><td>${dateText(c.expires_at)}</td><td>${c.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editCoupon('${c.id}')">Edit</button><button class="small danger" onclick="deleteCoupon('${c.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="7">No coupons</td></tr>';
+ $("couponsTable").innerHTML=rows.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.discount_type)}</td><td>${c.discount_type==="free_delivery"?"—":esc(c.discount_value)}</td><td>${c.used_count}${c.usage_limit?"/"+c.usage_limit:""}</td><td>${dateText(c.starts_at)}<br>to ${dateText(c.expires_at)}</td><td>${c.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editCoupon('${c.id}')">Edit</button><button class="small danger" onclick="deleteCoupon('${c.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="7">No coupons</td></tr>';
+ try{const history=await run(db.from('coupon_redemptions').select('old_code,new_code,order_id,discount_amount,redeemed_at').order('redeemed_at',{ascending:false}).limit(300));$('couponHistoryTable').innerHTML=history.map(h=>`<tr><td><b>${esc(h.old_code)}</b></td><td>${esc(h.new_code)}</td><td>${esc(h.order_id)}</td><td>${money(h.discount_amount)}</td><td>${dateText(h.redeemed_at)}</td></tr>`).join('')||'<tr><td colspan="5">No coupon redemptions yet</td></tr>';}catch(e){$('couponHistoryTable').innerHTML='<tr><td colspan="5">Run the JIHAD AQUATICS upgrade SQL to enable redemption history.</td></tr>';}
 }
 $("couponForm").onsubmit=async e=>{
  e.preventDefault();
@@ -858,14 +884,18 @@ window.deleteCoupon=async id=>{
  catch(e){fail(e)}
 };
 
+
+async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=row.inside_each_extra_fish;$('outsideFishExtra').value=row.outside_each_extra_fish;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–10 Fish)</h3><div class="table-wrap"><table><thead><tr><th>Fish Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:10},(_,i)=>{const n=i+1;return `<tr><td>${n}</td><td>${fmt(n<=2?row.inside_first_fish_1_2:row.inside_first_fish_1_2+(n-2)*row.inside_each_extra_fish)}</td><td>${fmt(n<=2?row.outside_first_fish_1_2:row.outside_first_fish_1_2+(n-2)*row.outside_each_extra_fish)}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run the JIHAD AQUATICS upgrade SQL to enable editable fish delivery rates.'}}
+$('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishExtra').value),outside_each_extra_fish:Number($('outsideFishExtra').value)};await run(db.from('delivery_settings').upsert(p,{onConflict:'id'}));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
+
 async function loadDelivery(){
  const rows=await run(db.from("delivery_zones").select("*").order("created_at"));
  $("deliveryTable").innerHTML=rows.map(d=>`<tr><td>${esc(d.zone_name)}</td><td>${esc(d.zone_type)}</td><td>${money(d.charge)}</td><td>${d.live_fish_available?"Yes":"No"}</td><td>${d.is_active?"Active":"Inactive"}</td><td><button class="small danger" onclick="deleteDelivery('${d.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No delivery zones</td></tr>';
 }
 $("dType").addEventListener("change",()=>{
  const type=$("dType").value;
- if(type==="inside_dhaka"){ $("dName").value="Inside Dhaka — First Pair"; $("dCharge").value=70; }
- else if(type==="outside_dhaka"){ $("dName").value="Outside Dhaka — First Pair"; $("dCharge").value=110; }
+ if(type==="inside_dhaka"){ $("dName").value="Inside Dhaka — First 1–2 Fish"; $("dCharge").value=70; }
+ else if(type==="outside_dhaka"){ $("dName").value="Outside Dhaka — First 1–2 Fish"; $("dCharge").value=120; }
 });
 $("deliveryForm").onsubmit=async e=>{
  e.preventDefault();
@@ -886,7 +916,7 @@ async function loadPaymentSettings(){
   run(db.from("payment_settings").select("*").eq("id",1).single()),
   run(db.from("payment_methods").select("*").order("sort_order"))
  ]);
- $("advancePercent").value=s.advance_percentage;$("duePercent").value=s.due_percentage;
+ $("advancePercent").value=60;$("duePercent").value=40;
  $("paymentInstructions").value=s.payment_instructions||"";
  paymentMethodsCache=m;
  $("methodName").value="bKash";renderMethods();
@@ -894,8 +924,7 @@ async function loadPaymentSettings(){
 $("paymentSettingsForm").onsubmit=async e=>{
  e.preventDefault();
  try{
-  const a=Number($("advancePercent").value),d=Number($("duePercent").value);
-  if(a+d!==100)throw new Error("Advance and due percentages must total 100%.");
+  const a=60,d=40;
   await run(db.from("payment_settings").update({advance_percentage:a,due_percentage:d,payment_instructions:$("paymentInstructions").value}).eq("id",1));
   await logAction("update_payment_settings","settings","payment");toast("Payment settings saved");
  }catch(e){fail(e)}
