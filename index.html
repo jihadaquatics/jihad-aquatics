@@ -249,6 +249,12 @@ img{display:block;max-width:100%}
 }
 .payment-method.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(69,217,220,.08)}
 .payment-method:disabled{opacity:.35;cursor:not-allowed}
+.payment-method{min-height:62px;font-weight:800;font-size:14px;border-radius:14px;box-shadow:0 5px 16px rgba(18,70,70,.06);transition:.2s}
+.payment-method.selected{background:linear-gradient(135deg,#e2f8f5,#fff);border:2px solid var(--cyan);box-shadow:0 8px 22px rgba(8,127,131,.12);transform:translateY(-1px)}
+.payment-account-card{background:linear-gradient(145deg,#f7fffd,#eaf6f4);border:1px solid #cfe7e2;border-radius:16px;padding:17px;margin-top:12px}
+.payment-account-number{font-size:23px;font-weight:900;letter-spacing:1px;color:#087f83;overflow-wrap:anywhere}
+.payment-copy{border:1px solid #a8d8d0;background:#fff;color:#087f83;border-radius:9px;padding:8px 12px;font-weight:800}
+.payment-instruction{font-size:13px;line-height:1.8;color:#45636a;white-space:pre-wrap}
 .notice{padding:11px;border-radius:9px;background:rgba(69,217,220,.08);color:#c5e8e9;font-size:12px;margin-top:10px}
 .warning{color:#ffd59a!important}
 .status-message{padding:12px;border-radius:10px;background:var(--panel);color:var(--muted);font-size:13px;margin-top:12px}
@@ -639,12 +645,8 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
         <p>৪। পেমেন্ট সম্পন্ন হলে Transaction ID নিচের ঘরে লিখুন।</p>
         <p>৫। পেমেন্ট যাচাই করার পর অ্যাডমিন আপনার অর্ডার Confirm করবেন। যাচাইয়ের আগে অর্ডার Pending থাকবে।</p>
 
-        <div class="notice" id="paymentAccountsInfo">পেমেন্ট নম্বর ও নির্দেশনা লোড হচ্ছে...</div>
-
-        <div class="payment-methods">
-          <button type="button" class="payment-method selected" data-method="bkash">bKash</button>
-          <button type="button" class="payment-method" data-method="nagad">Nagad</button>
-        </div>
+        <div class="payment-methods" id="paymentMethodsList" aria-label="Payment methods"><div class="notice">পেমেন্ট অপশন লোড হচ্ছে...</div></div>
+        <div class="payment-box payment-account-card" id="paymentAccountsInfo" aria-live="polite">পেমেন্ট নম্বর ও নির্দেশনা লোড হচ্ছে...</div>
 
         <div class="field"><label for="transactionId">Transaction ID</label><input id="transactionId" placeholder="পেমেন্টের Transaction ID লিখুন"></div>
         <div class="field"><label for="paymentNumber">Payment Sender Number</label><input id="paymentNumber" inputmode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন"></div>
@@ -882,6 +884,7 @@ function renderProductDetails(){
         <div class="product-category">${escapeHTML(p.categoryName||'')}</div>
         <h2>${escapeHTML(p.name)}</h2>
         <small style="color:var(--muted)">Product Code: ${escapeHTML(p.product_code||'—')}</small>
+        <div id="productCareGuidePreview" class="notice" style="margin:12px 0" hidden></div>
         <div class="product-detail-price" id="detailPrice">৳${price.toLocaleString('en-BD')}</div>
         <div class="product-detail-stock" id="detailStock">${stock>0?`In Stock: ${stock}`:'Currently Out of Stock'}</div>
         ${variantOptions}
@@ -1131,18 +1134,27 @@ loadBangladeshLocations();
 $('couponCode').addEventListener('input',()=>{appliedCoupon=null;$('couponMessage').textContent='';renderCheckoutSummary(false);});
 $('applyCouponBtn').addEventListener('click',async()=>{const code=$('couponCode').value.trim().toUpperCase();if(!$('customerDistrict').value){$('couponMessage').textContent='Select your district before applying a coupon.';return;}if(!code){appliedCoupon=null;$('couponMessage').textContent='Enter a coupon code first.';renderCheckoutSummary(false);return;}const subtotal=checkoutSubtotal(),fish=countFish(checkoutItems()),district=$('customerDistrict').value;try{$('applyCouponBtn').disabled=true;$('couponMessage').textContent='Validating coupon...';const {data,error}=await db.rpc('validate_coupon_code',{p_code:code,p_district:district,p_fish_count:fish,p_subtotal:subtotal});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Coupon is not valid.');appliedCoupon={code,discount:Number(data.discount_amount||0),discount_type:data.discount_type};$('couponMessage').textContent=`Coupon applied — ৳${appliedCoupon.discount.toLocaleString('en-BD')} discount.`;renderCheckoutSummary(false);}catch(err){appliedCoupon=null;$('couponMessage').textContent=err.message||'Coupon validation failed.';renderCheckoutSummary(false);}finally{$('applyCouponBtn').disabled=false;}});
 
-async function loadCustomerPaymentInfo(){try{const [methodsResult,settingsResult]=await Promise.all([db.from('payment_methods').select('*').in('method_name',['bKash','Nagad']).order('sort_order'),db.from('payment_settings').select('*').eq('id',1).maybeSingle()]);if(methodsResult.error)throw methodsResult.error;const methods=methodsResult.data||[];document.querySelectorAll('[data-method]').forEach(btn=>{const row=methods.find(m=>m.method_name.toLowerCase()===btn.dataset.method.toLowerCase());btn.disabled=!row?.is_enabled;btn.title=row?.is_enabled?'':'Temporarily unavailable';});const enabled=methods.filter(m=>m.is_enabled);$('paymentAccountsInfo').innerHTML=(enabled.map(m=>`<p><strong>${escapeHTML(m.method_name)} (${escapeHTML(m.account_type||'Personal')}):</strong> ${escapeHTML(m.account_number||'Number not set')}${m.instructions?`<br>${escapeHTML(m.instructions)}`:''}</p>`).join('')||'<p>Online payment is temporarily unavailable. Please contact the store before sending money.</p>')+(settingsResult.data?.payment_instructions?`<p>${escapeHTML(settingsResult.data.payment_instructions)}</p>`:'');if(!enabled.some(m=>m.method_name.toLowerCase()===selectedPaymentMethod)){selectedPaymentMethod=enabled[0]?.method_name.toLowerCase()||'bkash';document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('selected',b.dataset.method===selectedPaymentMethod));}}catch(e){console.warn('Payment settings could not be loaded:',e.message);$('paymentAccountsInfo').textContent='পেমেন্ট নম্বর দেখার জন্য Admin-এর সঙ্গে যোগাযোগ করুন।';}}
+let customerPaymentMethods=[];
+function renderCustomerPaymentMethods(){
+ const host=$("paymentMethodsList");
+ const enabled=customerPaymentMethods.filter(m=>m.is_enabled);
+ if(!enabled.length){host.innerHTML='<div class="notice">এই মুহূর্তে কোনো Online Payment Method চালু নেই। অর্ডার দেওয়ার আগে Admin-এর সঙ্গে যোগাযোগ করুন।</div>';$("paymentAccountsInfo").innerHTML='';return;}
+ if(!enabled.some(m=>String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase()))selectedPaymentMethod=enabled[0].method_name;
+ host.innerHTML=enabled.map(m=>`<button type="button" class="payment-method ${String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase()?'selected':''}" data-method="${escapeHTML(m.method_name)}">${escapeHTML(m.method_name)}</button>`).join('');
+ renderSelectedPaymentAccount();
+}
+function renderSelectedPaymentAccount(){
+ const m=customerPaymentMethods.find(x=>x.is_enabled&&String(x.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase());
+ const box=$("paymentAccountsInfo");
+ if(!m){box.innerHTML='<p>এই Payment Method বর্তমানে চালু নেই। অন্য Method নির্বাচন করুন।</p>';return;}
+ box.innerHTML=`<div class="payment-instruction"><b>${escapeHTML(m.method_name)} · ${escapeHTML(m.account_type||'Personal')}</b><br>নিচের নম্বরে Send Money করুন</div><div class="payment-account-number">${escapeHTML(m.account_number||'নম্বর সেট করা হয়নি')}</div><button type="button" class="payment-copy" id="copyPaymentNumber" ${m.account_number?'':'disabled'}>নম্বর কপি করুন</button>${m.instructions?`<p class="payment-instruction" style="margin-top:12px">${escapeHTML(m.instructions)}</p>`:''}`;
+ const copy=$("copyPaymentNumber");if(copy)copy.onclick=async()=>{try{await navigator.clipboard.writeText(m.account_number||'');copy.textContent='কপি হয়েছে ✓';}catch(_){alert('নম্বরটি কপি করা যায়নি। হাতে কপি করুন।');}};
+}
+async function loadCustomerPaymentInfo(){try{const [methodsResult,settingsResult]=await Promise.all([db.from('payment_methods').select('*').order('sort_order'),db.from('payment_settings').select('*').eq('id',1).maybeSingle()]);if(methodsResult.error)throw methodsResult.error;customerPaymentMethods=methodsResult.data||[];renderCustomerPaymentMethods();const general=settingsResult.data?.payment_instructions||'';if(general){const note=document.createElement('p');note.className='payment-instruction';note.textContent=general;$('paymentAccountsInfo').appendChild(note);}}catch(e){console.warn('Payment settings could not be loaded:',e.message);$('paymentAccountsInfo').textContent='পেমেন্ট নম্বর দেখার জন্য Admin-এর সঙ্গে যোগাযোগ করুন।';}}
+
 
 /* PAYMENT METHOD */
-document.querySelectorAll('[data-method]').forEach(button=>{
-  button.addEventListener('click',()=>{
-    selectedPaymentMethod=button.dataset.method;
-
-    document.querySelectorAll('[data-method]').forEach(b=>{
-      b.classList.toggle('selected',b===button);
-    });
-  });
-});
+$('paymentMethodsList').addEventListener('click',e=>{const button=e.target.closest('[data-method]');if(!button)return;selectedPaymentMethod=button.dataset.method;renderCustomerPaymentMethods();});
 
 /* SECURE CHECKOUT ORDER API */
 let orderSubmitting = false;
@@ -1150,6 +1162,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
   e.preventDefault();
   if(orderSubmitting) return;
   if(!checkoutItems().length){ alert('Your cart is empty.'); return; }
+  if(!customerPaymentMethods.some(m=>m.is_enabled&&String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase())){alert('Admin এখনো কোনো Payment Method চালু করেননি।');return;}
   const deliveryCheck=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);
   if(deliveryCheck.fish<1 && checkoutItems().some(x=>x.product_type==='fish'||x.is_live_fish)){alert('কমপক্ষে ১টি মাছ নির্বাচন করুন।');return;}
 
@@ -1191,10 +1204,10 @@ $('checkoutForm').addEventListener('submit', async e=>{
     let purchasedItems=checkoutItems().map(item=>({...item}));
     try{const receiptLookup=await db.rpc('get_customer_order',{p_order_number:order.order_number,p_phone:$('customerPhone').value.trim().replace(/[\s-]/g,'')});if(!receiptLookup.error&&receiptLookup.data?.order?.items?.length)purchasedItems=receiptLookup.data.order.items.map(i=>({name:i.product_name,variantLabel:i.fish_gender||[i.option_name,i.option_value].filter(Boolean).join(': '),quantity:i.quantity,price:i.unit_price}));}catch(receiptLookupError){console.warn('Using local receipt fallback:',receiptLookupError);}
     showOrderReceipt(order,purchasedItems);
+    await attachOrderFishGuides(order,$('customerPhone').value.trim().replace(/[\s-]/g,''));
     if(!checkoutItemsOverride){cart.splice(0,cart.length);updateCartCount();renderCart();}
     checkoutItemsOverride=null;
-    $('checkoutForm').reset(); appliedCoupon=null; $('couponMessage').textContent=''; const firstEnabledMethod=[...document.querySelectorAll('[data-method]')].find(b=>!b.disabled);selectedPaymentMethod=firstEnabledMethod?.dataset.method||'bkash';
-    document.querySelectorAll('[data-method]').forEach(b=>b.classList.toggle('selected',b.dataset.method===selectedPaymentMethod));
+    $('checkoutForm').reset(); appliedCoupon=null; $('couponMessage').textContent=''; const firstEnabledMethod=customerPaymentMethods.find(m=>m.is_enabled);selectedPaymentMethod=firstEnabledMethod?.method_name||'bKash';renderCustomerPaymentMethods();
     hideModal('checkoutModal');showModal('receiptModal');
   }catch(err){
     console.error('Order submission failed:',err);
@@ -1203,6 +1216,17 @@ $('checkoutForm').addEventListener('submit', async e=>{
     orderSubmitting=false; submitButton.disabled=false; submitButton.textContent=originalText;
   }
 });
+
+async function attachOrderFishGuides(order,phone){
+ try{
+  const {data,error}=await db.rpc('get_customer_order_guides',{p_order_number:order.order_number,p_phone:phone});
+  if(error)throw error;const guides=Array.isArray(data)?data:[];if(!guides.length)return;
+  const host=$('receiptContent');if(!host)return;
+  const html=guides.map((g,i)=>`<article class="order-details-card" style="margin-top:14px"><h3>🐟 ${escapeHTML(g.title_bn||g.product_name+' পরিচর্যা গাইড')}</h3><p style="font-size:12px;color:var(--muted)">${escapeHTML(g.product_name)} · ${escapeHTML(g.product_code||'')}</p><div style="white-space:pre-wrap;line-height:1.9;font-size:13px">${escapeHTML(g.content_bn)}</div><button type="button" class="btn btn-outline" data-download-guide="${i}">গাইড শিট প্রিন্ট / PDF</button></article>`).join('');
+  const wrap=document.createElement('section');wrap.innerHTML='<h3 style="margin-top:18px">আপনার মাছের বাংলা পরিচর্যা গাইড</h3>'+html;host.appendChild(wrap);
+  wrap.querySelectorAll('[data-download-guide]').forEach(btn=>btn.addEventListener('click',()=>{const g=guides[Number(btn.dataset.downloadGuide)];const w=window.open('','_blank');if(!w){alert('PDF তৈরি করতে Popup অনুমতি দিন।');return;}w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${escapeHTML(g.title_bn)}</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;max-width:800px;margin:35px auto;padding:20px;color:#173b45;line-height:1.9}h1{color:#087f83}button{padding:10px 18px}</style><h1>${escapeHTML(g.title_bn)}</h1><p>${escapeHTML(g.product_name)} · ${escapeHTML(g.product_code||'')}</p><hr><div style="white-space:pre-wrap">${escapeHTML(g.content_bn)}</div><button onclick="window.print()">Print / Save as PDF</button></html>`);w.document.close();}));
+ }catch(e){console.warn('Fish guide attachment unavailable:',e.message);}
+}
 
 /* CUSTOMER ORDER TRACKING + CANCELLATION */
 let lastTrackingSearch = null;
