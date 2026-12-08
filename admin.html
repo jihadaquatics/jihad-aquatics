@@ -202,6 +202,11 @@ td img{border:1px solid #e1ebef}
   <button data-page="reports">Reports</button>
   <button data-page="analytics">Analytics</button>
   <button data-page="products">Products</button>
+  <button data-page="stock">Stock Management</button>
+  <button data-page="careGuides">Fish Care Guides</button>
+  <button data-page="suppliers">Suppliers & Purchases</button>
+  <button data-page="expenses">Business Expenses</button>
+  <button data-page="notifications">Notifications</button>
   <button data-page="categories">Categories</button>
   <button data-page="orders">Orders</button>
   <button data-page="payments">Payment Verification</button>
@@ -284,6 +289,21 @@ td img{border:1px solid #e1ebef}
  <div class="table-wrap"><table><thead><tr><th>Image</th><th>Product</th><th>Type</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
 </section>
 
+<section class="page" id="page-stock">
+ <h2>Stock & Inventory Management</h2><p class="muted">Stock In, Out, Return, Adjustment এবং মাসভিত্তিক হিসাব।</p>
+ <div class="cards"><div class="stat">Current Stock Units<strong id="stockCurrent">—</strong></div><div class="stat">This Month In<strong id="stockInMonth">—</strong></div><div class="stat">This Month Out<strong id="stockOutMonth">—</strong></div><div class="stat">This Month Returned<strong id="stockReturnMonth">—</strong></div></div>
+ <div class="panel"><h3>Manual Stock Movement</h3><form id="stockMovementForm"><div class="form-grid"><div><label>Product *</label><select id="stockProduct" required></select></div><div><label>Variant (optional)</label><select id="stockVariant"><option value="">Product-level stock</option></select></div><div><label>Movement</label><select id="stockMovementType"><option value="in">Stock In</option><option value="out">Stock Out</option><option value="adjustment">Adjustment</option></select></div><div><label>Quantity *</label><input id="stockMovementQty" type="number" min="1" step="1" required></div><div class="full"><label>Reason / Reference *</label><input id="stockMovementReason" required placeholder="Purchase, damaged, correction, supplier reference..."></div></div><br><button type="submit">Save Stock Movement</button></form></div>
+ <div class="toolbar"><input id="stockMonth" type="month"><button class="secondary" id="refreshStock">Refresh Stock</button><button class="secondary" id="exportStock">Export CSV</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Variant</th><th>Movement</th><th>Qty</th><th>Reason</th><th>Admin</th></tr></thead><tbody id="stockLedgerTable"></tbody></table></div>
+</section>
+<section class="page" id="page-careGuides">
+ <h2>Fish Care Guide Management</h2><p class="muted">ওয়েবসাইটের Product তালিকা থেকে নির্দিষ্ট মাছ নির্বাচন করে তার নিজস্ব বাংলা গাইড তৈরি করুন। Guide অন্য Product-এর সঙ্গে মিশবে না।</p>
+ <div class="panel"><form id="careGuideForm"><input type="hidden" id="careGuideId"><div class="form-grid"><div class="full"><label>Website Fish Product *</label><select id="careGuideProduct" required></select></div><div><label>Guide Title (বাংলা)</label><input id="careGuideTitle" required placeholder="গাপ্পি মাছের যত্ন গাইড"></div><div><label>Status</label><select id="careGuideActive"><option value="true">Published</option><option value="false">Draft</option></select></div><div class="full"><label>সম্পূর্ণ বাংলা পরিচর্যা গাইড *</label><textarea id="careGuideContent" rows="16" required placeholder="মাছ পরিচিতি, ট্যাংক, পানি, তাপমাত্রা, খাবার, acclimation, tank mate, রোগ, breeding, দৈনিক ও সাপ্তাহিক পরিচর্যা..."></textarea></div></div><br><button type="submit">Save Fish Guide</button><button type="button" class="secondary" id="clearCareGuide">Clear</button></form></div>
+ <div class="table-wrap"><table><thead><tr><th>Fish Product</th><th>Product Code</th><th>Guide Title</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody id="careGuidesTable"></tbody></table></div>
+</section>
+<section class="page" id="page-suppliers"><h2>Supplier & Purchase Management</h2><div class="panel"><form id="supplierForm"><div class="form-grid"><div><label>Supplier Name *</label><input id="supplierName" required></div><div><label>Phone</label><input id="supplierPhone"></div><div><label>Address</label><input id="supplierAddress"></div><div><label>Opening Due (৳)</label><input id="supplierDue" type="number" min="0" value="0"></div></div><br><button>Save Supplier</button></form></div><div class="panel"><h3>Record Supplier Purchase</h3><form id="purchaseForm"><div class="form-grid"><div><label>Supplier</label><select id="purchaseSupplier" required></select></div><div><label>Product</label><select id="purchaseProduct" required></select></div><div><label>Variant (optional)</label><select id="purchaseVariant"><option value="">Product stock</option></select></div><div><label>Quantity</label><input id="purchaseQty" type="number" min="1" step="1" required></div><div><label>Total Purchase Cost (৳)</label><input id="purchaseTotal" type="number" min="0" step=".01" required></div><div><label>Paid Now (৳)</label><input id="purchasePaid" type="number" min="0" step=".01" value="0"></div><div class="full"><label>Reference / Note</label><input id="purchaseNote"></div></div><br><button>Save Purchase & Add Stock</button></form></div><div class="table-wrap"><table><thead><tr><th>Supplier</th><th>Phone</th><th>Address</th><th>Due</th></tr></thead><tbody id="suppliersTable"></tbody></table></div></section>
+<section class="page" id="page-expenses"><h2>Business Expenses & Daily Closing</h2><div class="cards"><div class="stat">Expenses This Month<strong id="expenseMonthTotal">৳0</strong></div><div class="stat">Orders Today<strong id="ordersTodayCount">0</strong></div></div><div class="panel"><form id="expenseForm"><div class="form-grid"><div><label>Expense Category</label><select id="expenseCategory"><option>Fish Purchase</option><option>Fish Food</option><option>Electricity</option><option>Packaging</option><option>Delivery</option><option>Medicine & Treatment</option><option>Other</option></select></div><div><label>Amount (৳)</label><input id="expenseAmount" type="number" min="0.01" step=".01" required></div><div class="full"><label>Note</label><input id="expenseNote" required></div></div><br><button>Save Expense</button></form></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th><th>Note</th></tr></thead><tbody id="expensesTable"></tbody></table></div></section>
+<section class="page" id="page-notifications"><h2>Admin Notifications</h2><div class="toolbar"><button class="secondary" id="refreshNotifications">Refresh</button><button id="markNotificationsRead">Mark All as Read</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Title</th><th>Details</th><th>Status</th></tr></thead><tbody id="notificationsTable"></tbody></table></div></section>
 <section class="page" id="page-categories">
  <h2>Category Management</h2>
  <div class="panel">
@@ -376,7 +396,7 @@ td img{border:1px solid #e1ebef}
  <div class="panel">
   <form id="methodForm">
    <div class="form-grid">
-    <div><label>Payment Method</label><select id="methodName"><option>bKash</option><option>Rocket</option><option>Nagad</option></select></div>
+    <div><label>Payment Method</label><input id="methodName" list="paymentMethodChoices" required value="bKash"><datalist id="paymentMethodChoices"><option value="bKash"><option value="Nagad"><option value="Rocket"></datalist></div>
     <div><label>Account Number</label><input id="methodNumber"></div>
     <div><label>Account Type</label><select id="methodAccountType"><option>Personal</option><option>Merchant</option><option>Agent</option></select></div>
     <div><label><input id="methodEnabled" type="checkbox" style="width:auto"> Enabled</label></div>
@@ -479,7 +499,7 @@ function showPage(name){
  $("page-"+name).classList.add("active");
  $("sidebar").classList.remove("open");
  const loaders={
-  overview:loadOverview,sales:loadSales,reports:loadReports,analytics:loadAnalytics,products:loadProducts,categories:loadCategories,
+  overview:loadOverview,sales:loadSales,reports:loadReports,analytics:loadAnalytics,products:loadProducts,stock:loadStock,careGuides:loadCareGuides,suppliers:loadSuppliers,expenses:loadExpenses,notifications:loadNotifications,categories:loadCategories,
   orders:loadOrders,payments:loadPayments,customers:loadCustomers,
   coupons:loadCoupons,delivery:loadDelivery,paymentSettings:loadPaymentSettings,
   website:loadWebsite,staff:loadStaff,logs:loadLogs
@@ -571,7 +591,7 @@ $("productSearch").oninput=renderProducts;
 $("refreshProducts").onclick=()=>loadProducts().catch(fail);
 function addVariantRow(v={}){
  const row=document.createElement('div');row.className='variant-row';
- row.innerHTML=`<div><label>Option Name</label><input data-v="name" placeholder="Pack / Size / Weight" value="${esc(v.option_name||'')}" required></div><div><label>Option Value</label><input data-v="value" placeholder="Single / Pair / 500" value="${esc(v.option_value||'')}" required></div><div><label>Unit</label><input data-v="unit" placeholder="pcs / g / L" value="${esc(v.unit_label||'')}"></div><div><label>Price ৳</label><input data-v="price" type="number" min="0" step=".01" value="${v.price??''}" required></div><div><label>Stock</label><input data-v="stock" type="number" min="0" value="${v.stock_quantity??0}" required></div><div class="fish-gender-wrap"><label>Gender</label><select data-v="gender"><option value="">N/A</option><option value="Male" ${String(v.fish_gender||'').toLowerCase()==='male'?'selected':''}>Male</option><option value="Female" ${String(v.fish_gender||'').toLowerCase()==='female'?'selected':''}>Female</option><option value="Pair" ${String(v.fish_gender||'').toLowerCase()==='pair'?'selected':''}>Pair</option><option value="Mixed" ${String(v.fish_gender||'').toLowerCase()==='mixed'?'selected':''}>Mixed</option></select></div><button type="button" class="danger small variant-remove">Remove</button>`;
+ row.innerHTML=`<input type="hidden" data-v="id" value="${esc(v.id||'')}"><div><label>Option Name</label><input data-v="name" placeholder="Pack / Size / Weight" value="${esc(v.option_name||'')}" required></div><div><label>Option Value</label><input data-v="value" placeholder="Single / Pair / 500" value="${esc(v.option_value||'')}" required></div><div><label>Unit</label><input data-v="unit" placeholder="pcs / g / L" value="${esc(v.unit_label||'')}"></div><div><label>Price ৳</label><input data-v="price" type="number" min="0" step=".01" value="${v.price??''}" required></div><div><label>Stock</label><input data-v="stock" type="number" min="0" value="${v.stock_quantity??0}" required></div><div class="fish-gender-wrap"><label>Gender</label><select data-v="gender"><option value="">N/A</option><option value="Male" ${String(v.fish_gender||'').toLowerCase()==='male'?'selected':''}>Male</option><option value="Female" ${String(v.fish_gender||'').toLowerCase()==='female'?'selected':''}>Female</option><option value="Pair" ${String(v.fish_gender||'').toLowerCase()==='pair'?'selected':''}>Pair</option><option value="Mixed" ${String(v.fish_gender||'').toLowerCase()==='mixed'?'selected':''}>Mixed</option></select></div><button type="button" class="danger small variant-remove">Remove</button>`;
  row.querySelector('.variant-remove').onclick=()=>row.remove();
  $('variantRows').appendChild(row);updateProductTypeFields();
 }
@@ -584,7 +604,7 @@ $('pType').addEventListener('change',updateProductTypeFields);
 $('addVariant').onclick=()=>addVariantRow({option_name:$('pType').value==='fish'?'Quantity':'Measure',option_value:$('pType').value==='fish'?'Single':''});
 function collectVariants(){
  return [...$('variantRows').querySelectorAll('.variant-row')].map(row=>({
-  option_name:row.querySelector('[data-v="name"]').value.trim(),option_value:row.querySelector('[data-v="value"]').value.trim(),
+  id:row.querySelector('[data-v="id"]')?.value||null,option_name:row.querySelector('[data-v="name"]').value.trim(),option_value:row.querySelector('[data-v="value"]').value.trim(),
   unit_label:row.querySelector('[data-v="unit"]').value.trim()||null,price:Number(row.querySelector('[data-v="price"]').value||0),
   stock_quantity:Number(row.querySelector('[data-v="stock"]').value||0),fish_gender:row.querySelector('[data-v="gender"]').value||null,is_active:true
  })).filter(v=>v.option_name&&v.option_value);
@@ -648,9 +668,16 @@ $('productForm').onsubmit=async e=>{
    description:$('pDescription').value,compatibility_info:$('pCompatibility').value,care_instructions:$('pCompatibility').value,is_live_fish:$('pType').value==='fish',
    is_featured:$('pFeatured').checked,is_active:$('pActive').checked,is_available:$('pActive').checked};
   const saved=id?await run(db.from('products').update(payload).eq('id',id).select().single()):await run(db.from('products').insert(payload).select().single());
-  // Replace variants as one consistent set for this product.
-  await run(db.from('product_variants').delete().eq('product_id',saved.id));
-  if(variants.length)await run(db.from('product_variants').insert(variants.map((v,i)=>({...v,product_id:saved.id,sort_order:i}))));
+  // Preserve variant UUIDs so old order lines and guide/product links never break.
+  const existingVariants=await run(db.from('product_variants').select('id').eq('product_id',saved.id));
+  const submittedIds=variants.map(v=>v.id).filter(Boolean);
+  for(let i=0;i<variants.length;i++){
+   const v=variants[i],variantPayload={option_name:v.option_name,option_value:v.option_value,unit_label:v.unit_label,price:v.price,stock_quantity:v.stock_quantity,fish_gender:v.fish_gender,is_active:true,sort_order:i};
+   if(v.id&&existingVariants.some(x=>x.id===v.id))await run(db.from('product_variants').update(variantPayload).eq('id',v.id).eq('product_id',saved.id));
+   else await run(db.from('product_variants').insert({...variantPayload,product_id:saved.id}));
+  }
+  const removedIds=existingVariants.filter(x=>!submittedIds.includes(x.id)).map(x=>x.id);
+  if(removedIds.length)await run(db.from('product_variants').update({is_active:false}).in('id',removedIds));
   const thumbFile=$('pThumbnail').files?.[0];
   if(thumbFile){if(thumbFile.size>5*1024*1024)throw new Error('Thumbnail is larger than 5MB.');const ext=(thumbFile.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/thumbnail-${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from('product-images').upload(path,thumbFile,{upsert:false});if(upErr)throw upErr;const {data:u}=db.storage.from('product-images').getPublicUrl(path);await run(db.from('products').update({thumbnail_url:u.publicUrl}).eq('id',saved.id));}
   const files=[...($('pImage').files||[])];
@@ -669,6 +696,44 @@ $('productForm').onsubmit=async e=>{
  }catch(err){fail(err)}
 };
 
+
+
+// Inventory, guide, supplier and expense management
+async function loadStock(){
+ const [products,ledger]=await Promise.all([run(db.from('products').select('id,name,product_code,stock_quantity,product_variants(stock_quantity)').order('name')),run(db.from('stock_movements').select('*,products(name,product_code),product_variants(option_name,option_value,fish_gender)').order('created_at',{ascending:false}).limit(1000))]);
+ $('stockProduct').innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.product_code||'No Code')}</option>`).join('');
+ const now=new Date(),ym=$('stockMonth').value||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;$('stockMonth').value=ym;
+ const monthRows=ledger.filter(x=>String(x.created_at||'').slice(0,7)===ym);
+ $('stockCurrent').textContent=products.reduce((n,p)=>n+((p.product_variants||[]).length?(p.product_variants||[]).reduce((v,x)=>v+Number(x.stock_quantity||0),0):Number(p.stock_quantity||0)),0).toLocaleString('en-BD');
+ $('stockInMonth').textContent=monthRows.filter(x=>x.movement_type==='in').reduce((n,x)=>n+Number(x.quantity||0),0);
+ $('stockOutMonth').textContent=monthRows.filter(x=>x.movement_type==='out').reduce((n,x)=>n+Number(x.quantity||0),0);
+ $('stockReturnMonth').textContent=monthRows.filter(x=>x.movement_type==='return').reduce((n,x)=>n+Number(x.quantity||0),0);
+ $('stockLedgerTable').innerHTML=ledger.filter(x=>String(x.created_at||'').slice(0,7)===ym).map(x=>`<tr><td>${dateText(x.created_at)}</td><td>${esc(x.products?.name||'—')}<br>${esc(x.products?.product_code||'')}</td><td>${esc(x.product_variants?.fish_gender||x.product_variants?.option_value||'—')}</td><td>${esc(x.movement_type)}</td><td>${Number(x.quantity||0)}</td><td>${esc(x.reason||'')}</td><td>${esc(x.actor_name||'System')}</td></tr>`).join('')||'<tr><td colspan="7">এই মাসে কোনো Stock Movement নেই</td></tr>';
+ const variants=productsCache.find(p=>p.id===$('stockProduct').value)?.product_variants||[];$('stockVariant').innerHTML='<option value="">Product-level stock</option>'+variants.map(v=>`<option value="${v.id}">${esc(v.fish_gender||v.option_value||v.option_name)} · ${Number(v.stock_quantity||0)} pcs</option>`).join('');
+ window.stockLedgerCache=ledger;
+}
+$('stockProduct').addEventListener('change',async()=>{try{productsCache=await run(db.from('products').select('*,product_variants(*)'));const vs=productsCache.find(p=>p.id===$('stockProduct').value)?.product_variants||[];$('stockVariant').innerHTML='<option value="">Product-level stock</option>'+vs.map(v=>`<option value="${v.id}">${esc(v.fish_gender||v.option_value||v.option_name)} · ${Number(v.stock_quantity||0)} pcs</option>`).join('');}catch(e){fail(e)}});
+$('stockMovementForm').onsubmit=async e=>{e.preventDefault();try{const type=$('stockMovementType').value,qty=Number($('stockMovementQty').value),productId=$('stockProduct').value,variantId=$('stockVariant').value||null,reason=$('stockMovementReason').value.trim();if(!productId||qty<1||!reason)throw new Error('Product, quantity এবং reason দিতে হবে।');await run(db.rpc('admin_adjust_stock',{p_product_id:productId,p_variant_id:variantId,p_movement_type:type,p_quantity:qty,p_reason:reason}));await logAction('manual_stock_movement','product',productId,{type,qty,reason,variantId});$('stockMovementForm').reset();await loadStock();toast('Stock movement saved');}catch(e){fail(e)}};
+$('refreshStock').onclick=()=>loadStock().catch(fail);$('stockMonth').onchange=()=>loadStock().catch(fail);
+$('exportStock').onclick=()=>{const rows=window.stockLedgerCache||[];const csv=[['Date','Product','Code','Variant','Movement','Quantity','Reason','Admin'],...rows.map(x=>[x.created_at,x.products?.name,x.products?.product_code,x.product_variants?.fish_gender||x.product_variants?.option_value,x.movement_type,x.quantity,x.reason,x.actor_name])];const blob=new Blob(['\ufeff'+csv.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jihad-aquatics-stock-ledger.csv';a.click();URL.revokeObjectURL(url)};
+async function loadCareGuides(){
+ const [ps,gs]=await Promise.all([run(db.from('products').select('id,name,product_code,product_type').eq('product_type','fish').order('name')),run(db.from('fish_care_guides').select('*,products(name,product_code)').order('updated_at',{ascending:false}))]);
+ $('careGuideProduct').innerHTML='<option value="">Select a fish product</option>'+ps.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.product_code||'No Code')}</option>`).join('');
+ $('careGuidesTable').innerHTML=gs.map(g=>`<tr><td>${esc(g.products?.name||'Deleted product')}</td><td>${esc(g.products?.product_code||'—')}</td><td>${esc(g.title_bn)}</td><td>${g.is_published?'Published':'Draft'}</td><td>${dateText(g.updated_at)}</td><td><div class="actions"><button class="small" onclick="editCareGuide('${g.id}')">Edit</button><button class="small danger" onclick="deleteCareGuide('${g.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="6">No fish guides yet</td></tr>';
+}
+$('careGuideForm').onsubmit=async e=>{e.preventDefault();try{const id=$('careGuideId').value,product_id=$('careGuideProduct').value;if(!product_id)throw new Error('Fish product নির্বাচন করুন।');const payload={product_id,title_bn:$('careGuideTitle').value.trim(),content_bn:$('careGuideContent').value.trim(),is_published:$('careGuideActive').value==='true'};const existing=await run(db.from('fish_care_guides').select('id').eq('product_id',product_id).maybeSingle());if(existing?.id&&existing.id!==id)throw new Error('এই মাছের জন্য Guide আগে থেকেই আছে। Edit করুন।');if(id)await run(db.from('fish_care_guides').update(payload).eq('id',id));else await run(db.from('fish_care_guides').insert(payload));await logAction(id?'update_fish_guide':'create_fish_guide','fish_care_guide',product_id);$('careGuideForm').reset();$('careGuideId').value='';await loadCareGuides();toast('Fish care guide saved');}catch(e){fail(e)}};
+window.editCareGuide=async id=>{try{const g=await run(db.from('fish_care_guides').select('*').eq('id',id).single());$('careGuideId').value=g.id;$('careGuideProduct').value=g.product_id;$('careGuideTitle').value=g.title_bn;$('careGuideContent').value=g.content_bn;$('careGuideActive').value=String(g.is_published);showPage('careGuides');}catch(e){fail(e)}};
+window.deleteCareGuide=async id=>{if(!confirm('এই Fish Care Guide মুছে ফেলবেন? পুরোনো Order Snapshot অক্ষত থাকবে।'))return;try{await run(db.from('fish_care_guides').delete().eq('id',id));await loadCareGuides();toast('Guide deleted');}catch(e){fail(e)}};
+$('clearCareGuide').onclick=()=>{$('careGuideForm').reset();$('careGuideId').value='';};
+async function loadSuppliers(){const rows=await run(db.from('suppliers').select('*').order('name'));const ps=await run(db.from('products').select('id,name,product_code').order('name'));$('purchaseSupplier').innerHTML=rows.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('purchaseProduct').innerHTML=ps.map(x=>`<option value="${x.id}">${esc(x.name)} · ${esc(x.product_code||'')}</option>`).join('');$('suppliersTable').innerHTML=rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone||'—')}</td><td>${esc(x.address||'—')}</td><td>${money(x.balance_due)}</td></tr>`).join('')||'<tr><td colspan="4">No suppliers</td></tr>';}
+$('supplierForm').onsubmit=async e=>{e.preventDefault();try{await run(db.from('suppliers').insert({name:$('supplierName').value.trim(),phone:$('supplierPhone').value.trim(),address:$('supplierAddress').value.trim(),balance_due:Number($('supplierDue').value||0)}));$('supplierForm').reset();await loadSuppliers();toast('Supplier saved');}catch(e){fail(e)}};
+$('purchaseProduct').addEventListener('change',async()=>{try{const vs=await run(db.from('product_variants').select('*').eq('product_id',$('purchaseProduct').value));$('purchaseVariant').innerHTML='<option value="">Product stock</option>'+vs.map(v=>`<option value="${v.id}">${esc(v.fish_gender||v.option_value||v.option_name)}</option>`).join('');}catch(e){fail(e)}});
+$('purchaseForm').onsubmit=async e=>{e.preventDefault();try{const supplierId=$('purchaseSupplier').value,productId=$('purchaseProduct').value,variantId=$('purchaseVariant').value||null,qty=Number($('purchaseQty').value),total=Number($('purchaseTotal').value),paid=Number($('purchasePaid').value||0);if(paid>total)throw new Error('Paid amount total cost-এর বেশি হতে পারবে না।');await run(db.rpc('admin_adjust_stock',{p_product_id:productId,p_variant_id:variantId,p_movement_type:'in',p_quantity:qty,p_reason:'Supplier purchase: '+$('purchaseNote').value}));await run(db.from('supplier_purchases').insert({supplier_id:supplierId,product_id:productId,variant_id:variantId,quantity:qty,total_amount:total,paid_amount:paid,note:$('purchaseNote').value,created_by:currentUser.id}));const oldDue=await run(db.from('suppliers').select('balance_due').eq('id',supplierId).single());await run(db.from('suppliers').update({balance_due:Number(oldDue.balance_due||0)+(total-paid)}).eq('id',supplierId));await loadSuppliers();await loadStock();$('purchaseForm').reset();toast('Purchase saved and stock increased');}catch(e){fail(e)}};
+async function loadExpenses(){const rows=await run(db.from('business_expenses').select('*').order('expense_date',{ascending:false}).limit(500));const month=new Date().toISOString().slice(0,7);$('expenseMonthTotal').textContent=money(rows.filter(x=>String(x.expense_date).slice(0,7)===month).reduce((n,x)=>n+Number(x.amount||0),0));const today=new Date().toISOString().slice(0,10);const todayOrders=await run(db.from('orders').select('id',{count:'exact',head:true}).gte('created_at',today+'T00:00:00').lt('created_at',today+'T23:59:59'));$('ordersTodayCount').textContent=todayOrders.count||0;$('expensesTable').innerHTML=rows.map(x=>`<tr><td>${dateText(x.expense_date)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="4">No expenses</td></tr>';}
+$('expenseForm').onsubmit=async e=>{e.preventDefault();try{await run(db.from('business_expenses').insert({category:$('expenseCategory').value,amount:Number($('expenseAmount').value),note:$('expenseNote').value.trim(),created_by:currentUser.id}));$('expenseForm').reset();await loadExpenses();toast('Expense saved');}catch(e){fail(e)}};
+
+async function loadNotifications(){const rows=await run(db.from('admin_notifications').select('*').order('created_at',{ascending:false}).limit(300));$('notificationsTable').innerHTML=rows.map(n=>`<tr><td>${dateText(n.created_at)}</td><td>${esc(n.event_type)}</td><td><b>${esc(n.title)}</b></td><td>${esc(n.message)}</td><td>${n.is_read?'Read':'<b>New</b>'}</td></tr>`).join('')||'<tr><td colspan="5">No notifications</td></tr>';}
+$('refreshNotifications').onclick=()=>loadNotifications().catch(fail);$('markNotificationsRead').onclick=async()=>{try{await run(db.from('admin_notifications').update({is_read:true}).eq('is_read',false));await loadNotifications();toast('Notifications marked as read');}catch(e){fail(e)}};
 
 async function loadCategories(){
  categoriesCache=await run(db.from("categories").select("*").order("sort_order"));
@@ -943,8 +1008,9 @@ $("paymentSettingsForm").onsubmit=async e=>{
  }catch(e){fail(e)}
 };
 function renderMethods(){
- $("methodsTable").innerHTML=paymentMethodsCache.map(m=>`<tr><td>${esc(m.method_name)}</td><td>${esc(m.account_number||"—")}</td><td>${esc(m.account_type||"—")}</td><td>${m.is_enabled?"Enabled":"Disabled"}</td><td><button class="small" onclick="editMethod('${m.method_name}')">Edit</button></td></tr>`).join("");
+ $("methodsTable").innerHTML=paymentMethodsCache.map(m=>`<tr><td>${esc(m.method_name)}</td><td>${esc(m.account_number||"—")}</td><td>${esc(m.account_type||"—")}</td><td>${m.is_enabled?"Enabled":"Disabled"}</td><td><div class="actions"><button class="small" onclick="editMethod('${esc(m.method_name)}')">Edit</button><button class="small danger" onclick="deleteMethod('${m.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="5">No payment methods configured</td></tr>';
 }
+window.deleteMethod=async id=>{if(!confirm('এই Payment Method মুছে ফেলবেন? পুরোনো Payment Submission-এর ইতিহাস থাকবে।'))return;try{await run(db.from('payment_methods').delete().eq('id',id));await logAction('delete_payment_method','payment_method',id);await loadPaymentSettings();toast('Payment method deleted');}catch(e){fail(e)}};
 window.editMethod=name=>{
  const m=paymentMethodsCache.find(x=>x.method_name===name);if(!m)return;
  $("methodName").value=m.method_name;$("methodNumber").value=m.account_number||"";
@@ -956,8 +1022,10 @@ $("methodForm").onsubmit=async e=>{
  try{
   const name=$("methodName").value;
   const p={account_number:$("methodNumber").value.trim()||null,account_type:$("methodAccountType").value,is_enabled:$("methodEnabled").checked,instructions:$("methodInstructions").value};
-  await run(db.from("payment_methods").update(p).eq("method_name",name));
-  await logAction("update_payment_method","payment_method",name);await loadPaymentSettings();toast("Payment method saved");
+  const existing=paymentMethodsCache.find(x=>String(x.method_name).toLowerCase()===String(name).toLowerCase());
+  if(existing)await run(db.from("payment_methods").update(p).eq("id",existing.id));
+  else await run(db.from("payment_methods").insert({...p,method_name:name,sort_order:paymentMethodsCache.length+1}));
+  await logAction(existing?"update_payment_method":"create_payment_method","payment_method",name);await loadPaymentSettings();toast("Payment method saved");
  }catch(e){fail(e)}
 };
 
