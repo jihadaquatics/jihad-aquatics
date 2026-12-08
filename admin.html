@@ -267,7 +267,7 @@ td img{border:1px solid #e1ebef}
     <div id="fishExtra"><label>Water Type</label><select id="pWater"><option value="">Select</option><option>Freshwater</option><option>Brackish</option><option>Saltwater</option></select></div>
     <div id="tempMinWrap"><label>Temperature Min (°C)</label><input id="pTempMin" type="number" step=".1"></div>
     <div id="tempMaxWrap"><label>Temperature Max (°C)</label><input id="pTempMax" type="number" step=".1"></div>
-    <div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Fish: Male ও Female আলাদা Price ও Stock হিসেবে দাও। Pair Price = Male + Female স্বয়ংক্রিয়ভাবে হিসাব হবে; Pair Stock = Male/Female-এর মধ্যে কম Stock। Accessories: Size / Weight / Volume বা নিজের মতো Unit।</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
+    <div class="full"><label>Product Options / Stock Variants</label><p class="muted" style="font-size:12px">Live Fish: Male, Female ও Pair—তিনটির Price এবং Stock আলাদাভাবে দাও। Pair-এর জন্য Gender = Pair নির্বাচন করে নিজের Pair Price ও Pair Stock লিখবে। Accessories: Size / Weight / Volume বা নিজের মতো Unit.</p><div id="variantRows"></div><button type="button" class="secondary small" id="addVariant">+ Add Option</button></div>
     <div class="full"><label>Description</label><textarea id="pDescription" rows="3"></textarea></div>
     <div class="full"><label>Compatibility / Care Notes</label><textarea id="pCompatibility" rows="2" placeholder="Compatible fish, tank requirements or care notes"></textarea></div>
     <div><label>Product Thumbnail (Main Card Image)</label><input id="pThumbnail" type="file" accept="image/png,image/jpeg,image/webp"><small class="muted">Product card-এর জন্য আলাদা main thumbnail, সর্বোচ্চ ৫MB।</small></div><div><label>Gallery Photos (Multiple)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp" multiple><small class="muted">Unlimited gallery photos, প্রতিটি সর্বোচ্চ ৫MB।</small></div><div class="full"><label>Gallery Videos (Multiple)</label><input id="pVideo" type="file" accept="video/mp4,video/webm,video/ogg" multiple><small class="muted">Video gallery; প্রতিটি সর্বোচ্চ 50MB।</small></div>
@@ -339,7 +339,7 @@ td img{border:1px solid #e1ebef}
    <br><button>Save Coupon</button><button type="button" class="secondary" id="clearCoupon">Clear</button>
   </form>
  </div>
- <br><div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponsTable"></tbody></table></div><br><h3>Coupon Redemption & Replacement History</h3><div class="table-wrap"><table><thead><tr><th>Old Code</th><th>Replacement Code</th><th>Order ID</th><th>Discount</th><th>Redeemed At</th></tr></thead><tbody id="couponHistoryTable"></tbody></table></div>
+ <br><div class="table-wrap"><table><thead><tr><th>Code</th><th>Type</th><th>Value</th><th>Used</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="couponsTable"></tbody></table></div><br><div class="toolbar" style="justify-content:space-between"><h3 style="margin:0">Coupon Redemption History</h3><button type="button" class="small danger" id="deleteAllCouponHistory">Delete All History</button></div><div class="table-wrap"><table><thead><tr><th>Redeemed Code</th><th>Order ID</th><th>Discount</th><th>Actions</th></tr></thead><tbody id="couponHistoryTable"></tbody></table></div>
 </section>
 
 <section class="page" id="page-delivery">
@@ -560,10 +560,10 @@ function renderProducts(){
  $("productsTable").innerHTML=rows.map(p=>{
   const img=p.thumbnail_url||p.product_images?.find(i=>i.is_primary)?.image_url||p.product_images?.sort((x,y)=>x.sort_order-y.sort_order)?.[0]?.image_url||"";
   const activeVariants=(p.product_variants||[]).filter(v=>v.is_active);
-  const male=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='male'),female=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='female');
+  const male=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='male'),female=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='female'),pair=activeVariants.find(v=>String(v.fish_gender||'').toLowerCase()==='pair');
   const optionStock=activeVariants.reduce((n,v)=>n+Number(v.stock_quantity||0),0);
-  const stock=male&&female?`M ${male.stock_quantity} / F ${female.stock_quantity} / Pair ${Math.min(Number(male.stock_quantity||0),Number(female.stock_quantity||0))}`:((p.product_variants||[]).length?optionStock:Number(p.stock_quantity||0));
-  const price=male&&female?`M ${money(male.sale_price??male.price)}<br>F ${money(female.sale_price??female.price)}<br>Pair ${money(Number(male.sale_price??male.price)+Number(female.sale_price??female.price))}`:money(p.sale_price??p.price);
+  const stock=male&&female?`M ${male.stock_quantity} / F ${female.stock_quantity} / Pair ${pair?pair.stock_quantity:Math.min(Number(male.stock_quantity||0),Number(female.stock_quantity||0))}`:((p.product_variants||[]).length?optionStock:Number(p.stock_quantity||0));
+  const price=male&&female?`M ${money(male.sale_price??male.price)}<br>F ${money(female.sale_price??female.price)}<br>Pair ${money(pair?(pair.sale_price??pair.price):(Number(male.sale_price??male.price)+Number(female.sale_price??female.price)))}`:money(p.sale_price??p.price);
   return `<tr><td>${img?`<img src="${esc(img)}" alt="">`:"—"}</td><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.product_code||"")}</span></td><td>${esc(p.product_type)}</td><td>${price}</td><td>${stock}</td><td>${p.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small secondary" onclick="viewProductDetails('${p.id}')">View</button><button class="small" onclick="editProduct('${p.id}')">Edit</button><button class="small danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`;
  }).join("")||'<tr><td colspan="7">No products found</td></tr>';
 }
@@ -571,7 +571,7 @@ $("productSearch").oninput=renderProducts;
 $("refreshProducts").onclick=()=>loadProducts().catch(fail);
 function addVariantRow(v={}){
  const row=document.createElement('div');row.className='variant-row';
- row.innerHTML=`<div><label>Option Name</label><input data-v="name" placeholder="Pack / Size / Weight" value="${esc(v.option_name||'')}" required></div><div><label>Option Value</label><input data-v="value" placeholder="Single / Pair / 500" value="${esc(v.option_value||'')}" required></div><div><label>Unit</label><input data-v="unit" placeholder="pcs / g / L" value="${esc(v.unit_label||'')}"></div><div><label>Price ৳</label><input data-v="price" type="number" min="0" step=".01" value="${v.price??''}" required></div><div><label>Stock</label><input data-v="stock" type="number" min="0" value="${v.stock_quantity??0}" required></div><div class="fish-gender-wrap"><label>Gender</label><select data-v="gender"><option value="">N/A</option><option value="Male" ${v.fish_gender==='Male'?'selected':''}>Male</option><option value="Female" ${v.fish_gender==='Female'?'selected':''}>Female</option><option value="Mixed" ${v.fish_gender==='Mixed'?'selected':''}>Mixed</option></select></div><button type="button" class="danger small variant-remove">Remove</button>`;
+ row.innerHTML=`<div><label>Option Name</label><input data-v="name" placeholder="Pack / Size / Weight" value="${esc(v.option_name||'')}" required></div><div><label>Option Value</label><input data-v="value" placeholder="Single / Pair / 500" value="${esc(v.option_value||'')}" required></div><div><label>Unit</label><input data-v="unit" placeholder="pcs / g / L" value="${esc(v.unit_label||'')}"></div><div><label>Price ৳</label><input data-v="price" type="number" min="0" step=".01" value="${v.price??''}" required></div><div><label>Stock</label><input data-v="stock" type="number" min="0" value="${v.stock_quantity??0}" required></div><div class="fish-gender-wrap"><label>Gender</label><select data-v="gender"><option value="">N/A</option><option value="Male" ${String(v.fish_gender||'').toLowerCase()==='male'?'selected':''}>Male</option><option value="Female" ${String(v.fish_gender||'').toLowerCase()==='female'?'selected':''}>Female</option><option value="Pair" ${String(v.fish_gender||'').toLowerCase()==='pair'?'selected':''}>Pair</option><option value="Mixed" ${String(v.fish_gender||'').toLowerCase()==='mixed'?'selected':''}>Mixed</option></select></div><button type="button" class="danger small variant-remove">Remove</button>`;
  row.querySelector('.variant-remove').onclick=()=>row.remove();
  $('variantRows').appendChild(row);updateProductTypeFields();
 }
@@ -765,6 +765,7 @@ window.deleteOrder=async id=>{
  try{
   await run(db.from('order_status_history').delete().eq('order_id',id));
   await run(db.from('payment_submissions').delete().eq('order_id',id));
+  await run(db.from('coupon_redemptions').delete().eq('order_id',id));
   await run(db.from('order_items').delete().eq('order_id',id));
   await run(db.from('orders').delete().eq('id',id));
   await logAction('delete_order','order',id,{order_number:o?.order_number||''});
@@ -857,19 +858,19 @@ $("refreshCustomers").onclick=()=>loadCustomers().catch(fail);
 async function loadCoupons(){
  const rows=await run(db.from("coupons").select("*").order("created_at",{ascending:false}));
  $("couponsTable").innerHTML=rows.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${esc(c.discount_type)}</td><td>${c.discount_type==="free_delivery"?"—":esc(c.discount_value)}</td><td>${c.used_count}${c.usage_limit?"/"+c.usage_limit:""}</td><td>${dateText(c.starts_at)}<br>to ${dateText(c.expires_at)}</td><td>${c.is_active?"Active":"Inactive"}</td><td><div class="actions"><button class="small" onclick="editCoupon('${c.id}')">Edit</button><button class="small danger" onclick="deleteCoupon('${c.id}')">Delete</button></div></td></tr>`).join("")||'<tr><td colspan="7">No coupons</td></tr>';
- try{const history=await run(db.from('coupon_redemptions').select('old_code,new_code,order_id,discount_amount,redeemed_at').order('redeemed_at',{ascending:false}).limit(300));$('couponHistoryTable').innerHTML=history.map(h=>`<tr><td><b>${esc(h.old_code)}</b></td><td>${esc(h.new_code)}</td><td>${esc(h.order_id)}</td><td>${money(h.discount_amount)}</td><td>${dateText(h.redeemed_at)}</td></tr>`).join('')||'<tr><td colspan="5">No coupon redemptions yet</td></tr>';}catch(e){$('couponHistoryTable').innerHTML='<tr><td colspan="5">Run the JIHAD AQUATICS upgrade SQL to enable redemption history.</td></tr>';}
+ try{const history=await run(db.from('coupon_redemptions').select('id,coupon_id,order_id,redeemed_code,discount_amount').order('id',{ascending:false}).limit(500));$('couponHistoryTable').innerHTML=history.map(h=>`<tr><td><b>${esc(h.redeemed_code)}</b></td><td>${esc(h.order_id)}</td><td>${money(h.discount_amount)}</td><td><button type="button" class="small danger" onclick="deleteCouponHistory('${h.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No coupon redemptions yet</td></tr>';}catch(e){$('couponHistoryTable').innerHTML='<tr><td colspan="4">Coupon history could not be loaded. Check coupon_redemptions columns and staff RLS policy.</td></tr>';throw e;}
 }
 $("couponForm").onsubmit=async e=>{
  e.preventDefault();
  try{
   const id=$("couponId").value;
-  const p={code:$("couponCode").value.trim().toUpperCase(),discount_type:$("couponType").value,discount_value:Number($("couponValue").value||0),minimum_order:Number($("couponMinimum").value||0),maximum_discount:$("couponMaximum").value===""?null:Number($("couponMaximum").value),usage_limit:$("couponLimit").value===""?null:Number($("couponLimit").value),expires_at:$("couponExpiry").value?new Date($("couponExpiry").value).toISOString():null,is_active:$("couponActive").checked};
+  const p={code:$("couponCode").value.trim().toUpperCase(),discount_type:$("couponType").value,discount_value:Number($("couponValue").value||0),minimum_order:Number($("couponMinimum").value||0),maximum_discount:$("couponMaximum").value===""?null:Number($("couponMaximum").value),usage_limit:$("couponLimit").value===""?null:Number($("couponLimit").value),starts_at:$("couponStarts").value?new Date($("couponStarts").value).toISOString():null,expires_at:$("couponExpiry").value?new Date($("couponExpiry").value).toISOString():null,is_active:$("couponActive").checked};
   if(id)await run(db.from("coupons").update(p).eq("id",id));else await run(db.from("coupons").insert(p));
   await logAction(id?"update_coupon":"create_coupon","coupon",p.code);
   $("couponForm").reset();$("couponId").value="";$("couponActive").checked=true;await loadCoupons();toast("Coupon saved");
  }catch(err){fail(err)}
 };
-$("clearCoupon").onclick=()=>$("couponForm").reset();
+$("clearCoupon").onclick=()=>{$("couponForm").reset();$("couponId").value="";$("couponActive").checked=true;};
 window.editCoupon=async id=>{
  const c=await run(db.from("coupons").select("*").eq("id",id).single());
  $("couponId").value=id;$("couponCode").value=c.code;$("couponType").value=c.discount_type;
@@ -883,6 +884,18 @@ window.deleteCoupon=async id=>{
  try{await run(db.from("coupons").delete().eq("id",id));await loadCoupons();toast("Coupon deleted")}
  catch(e){fail(e)}
 };
+window.deleteCouponHistory=async id=>{
+ if(!confirm("এই Coupon History record-টি শুধু মুছে যাবে। Coupon বা Customer Order মুছবে না। Continue?"))return;
+ try{await run(db.from("coupon_redemptions").delete().eq("id",id));await logAction("delete_coupon_history","coupon_redemption",id,{});await loadCoupons();toast("Coupon history record deleted");}
+ catch(e){fail(e)}
+};
+$("deleteAllCouponHistory").onclick=async()=>{
+ if(!confirm("সব Coupon Redemption History record মুছে যাবে। Coupon এবং Customer Orders অক্ষত থাকবে। এই কাজ Undo করা যাবে না। Continue?"))return;
+ if(!confirm("শেষবার নিশ্চিত করুন: শুধু coupon_redemptions history clear করবেন?"))return;
+ try{await run(db.from("coupon_redemptions").delete().not("id","is",null));await logAction("delete_all_coupon_history","coupon_redemption","all",{});await loadCoupons();toast("All coupon history deleted");}
+ catch(e){fail(e)}
+};
+
 
 
 async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=row.inside_each_extra_fish;$('outsideFishExtra').value=row.outside_each_extra_fish;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–10 Fish)</h3><div class="table-wrap"><table><thead><tr><th>Fish Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:10},(_,i)=>{const n=i+1;return `<tr><td>${n}</td><td>${fmt(n<=2?row.inside_first_fish_1_2:row.inside_first_fish_1_2+(n-2)*row.inside_each_extra_fish)}</td><td>${fmt(n<=2?row.outside_first_fish_1_2:row.outside_first_fish_1_2+(n-2)*row.outside_each_extra_fish)}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run the JIHAD AQUATICS upgrade SQL to enable editable fish delivery rates.'}}
