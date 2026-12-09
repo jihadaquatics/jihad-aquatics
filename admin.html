@@ -266,7 +266,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <h2>Product Management</h2>
  <div class="panel">
   <h3 id="productFormTitle">Add New Product</h3>
-  <form id="productForm">
+  <form id="productForm" novalidate>
    <input type="hidden" id="productId">
    <div class="form-grid">
     <div><label>Product Name *</label><input id="pName" required placeholder="যেমন: Blue Moscow Guppy"></div>
@@ -289,8 +289,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div><label><input id="pFeatured" type="checkbox" style="width:auto"> Featured Product</label></div>
     <div><label><input id="pActive" type="checkbox" checked style="width:auto"> Active & Available</label></div>
    </div>
+   <div id="productSaveStatus" role="status" aria-live="polite" style="display:none;margin:14px 0;padding:12px 14px;border-radius:10px;border:1px solid #087f83;background:#e8f6f4;color:#17464a;font-size:14px;white-space:pre-wrap"></div>
    <div class="toolbar">
-    <button type="submit">Save Product</button>
+    <button type="submit" id="saveProductBtn">Save Product</button>
     <button type="button" class="secondary" id="cancelProduct">Clear Form</button>
    </div>
   </form>
@@ -716,45 +717,54 @@ window.deleteProduct=async id=>{
   await logAction('delete_product','product',id,{name:p?.name||''});toast('Product deleted');await loadProducts();
  }catch(e){fail(e)}
 };
-$('productForm').onsubmit=async e=>{
- e.preventDefault();
+function setProductSaveStatus(message,kind='info'){
+ const el=$('productSaveStatus');if(!el)return;el.style.display='block';el.textContent=message;
+ el.style.background=kind==='error'?'#fff0f1':kind==='success'?'#eaf8ef':'#e8f6f4';
+ el.style.borderColor=kind==='error'?'#c43d50':kind==='success'?'#16845d':'#087f83';
+ el.style.color=kind==='error'?'#8d2432':kind==='success'?'#145c3b':'#17464a';
+}
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();const saveBtn=$('saveProductBtn');if(saveBtn.disabled)return;
+ const name=$('pName').value.trim();
+ if(!name){setProductSaveStatus('Product Name লিখুন।','error');$('pName').focus();return;}
+ if($('pPrice').value===''||!Number.isFinite(Number($('pPrice').value))||Number($('pPrice').value)<0){setProductSaveStatus('সঠিক Base Price লিখুন।','error');$('pPrice').focus();return;}
+ const variants=collectVariants(),rawRows=[...$('variantRows').querySelectorAll('.variant-row')];
+ for(let i=0;i<rawRows.length;i++){
+  const row=rawRows[i],optionName=row.querySelector('[data-v="name"]').value.trim(),optionValue=row.querySelector('[data-v="value"]').value.trim(),optionPrice=row.querySelector('[data-v="price"]').value;
+  if(!optionName||!optionValue||optionPrice===''||!Number.isFinite(Number(optionPrice))||Number(optionPrice)<0){setProductSaveStatus(`Option ${i+1}: Option Name, Option Value এবং সঠিক Price পূরণ করুন।`,'error');row.scrollIntoView({behavior:'smooth',block:'center'});return;}
+ }
+ saveBtn.disabled=true;const originalText=saveBtn.textContent;saveBtn.textContent='Saving...';
  try{
-  const id=$('productId').value,variants=collectVariants();
-  const stock=variants.length?variants.reduce((n,v)=>n+v.stock_quantity,0):Number($('pStock').value||0);
-  const payload={name:$('pName').value.trim(),product_code:$('pCode').value.trim()||null,category_id:$('pCategory').value||null,product_type:$('pType').value,
+  setProductSaveStatus('ধাপ ১/৪: Product তথ্য সংরক্ষণ হচ্ছে…');
+  const id=$('productId').value,stock=variants.length?variants.reduce((n,v)=>n+v.stock_quantity,0):Number($('pStock').value||0);
+  // is_live_fish and fish_gender are not sent to products; fish_gender belongs to product_variants.
+  const payload={name,product_code:$('pCode').value.trim()||null,category_id:$('pCategory').value||null,product_type:$('pType').value,
    price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),cost_price:Number($('pCost').value||0),stock_quantity:stock,
    low_stock_limit:Number($('pLow').value||5),fish_species:$('pSpecies').value||null,water_type:$('pWater').value||null,
    temperature_min:$('pTempMin').value===''?null:Number($('pTempMin').value),temperature_max:$('pTempMax').value===''?null:Number($('pTempMax').value),
    description:$('pDescription').value,compatibility_info:$('pCompatibility').value,care_instructions:$('pCompatibility').value,
    is_featured:$('pFeatured').checked,is_active:$('pActive').checked,is_available:$('pActive').checked};
   const saved=id?await run(db.from('products').update(payload).eq('id',id).select().single()):await run(db.from('products').insert(payload).select().single());
-  // Preserve variant UUIDs so old order lines and guide/product links never break.
-  const existingVariants=await run(db.from('product_variants').select('id').eq('product_id',saved.id));
-  const submittedIds=variants.map(v=>v.id).filter(Boolean);
+  if(!saved?.id)throw new Error('Supabase Product save response-এ Product ID পাওয়া যায়নি।');
+  setProductSaveStatus('ধাপ ২/৪: Product options ও stock সংরক্ষণ হচ্ছে…');
+  const existingVariants=await run(db.from('product_variants').select('id').eq('product_id',saved.id)),submittedIds=variants.map(v=>v.id).filter(Boolean);
   for(let i=0;i<variants.length;i++){
    const v=variants[i],variantPayload={option_name:v.option_name,option_value:v.option_value,unit_label:v.unit_label,price:v.price,stock_quantity:v.stock_quantity,fish_gender:v.fish_gender,is_active:true,sort_order:i};
    if(v.id&&existingVariants.some(x=>x.id===v.id))await run(db.from('product_variants').update(variantPayload).eq('id',v.id).eq('product_id',saved.id));
    else await run(db.from('product_variants').insert({...variantPayload,product_id:saved.id}));
   }
-  const removedIds=existingVariants.filter(x=>!submittedIds.includes(x.id)).map(x=>x.id);
-  if(removedIds.length)await run(db.from('product_variants').update({is_active:false}).in('id',removedIds));
+  const removedIds=existingVariants.filter(x=>!submittedIds.includes(x.id)).map(x=>x.id);if(removedIds.length)await run(db.from('product_variants').update({is_active:false}).in('id',removedIds));
+  setProductSaveStatus('ধাপ ৩/৪: ছবি ও ভিডিও আপলোড হচ্ছে…');
   const thumbFile=$('pThumbnail').files?.[0];
-  if(thumbFile){if(thumbFile.size>5*1024*1024)throw new Error('Thumbnail is larger than 5MB.');const ext=(thumbFile.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/thumbnail-${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from('product-images').upload(path,thumbFile,{upsert:false});if(upErr)throw upErr;const {data:u}=db.storage.from('product-images').getPublicUrl(path);await run(db.from('products').update({thumbnail_url:u.publicUrl}).eq('id',saved.id));}
-  const files=[...($('pImage').files||[])];
-  if(files.length){await run(db.from('product_images').update({is_primary:false}).eq('product_id',saved.id));}
-  for(let i=0;i<files.length;i++){
-   const file=files[i];if(file.size>5*1024*1024)throw new Error(file.name+' is larger than 5MB.');
-   const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/${crypto.randomUUID()}.${ext}`;
-   const {error:uploadError}=await db.storage.from('product-images').upload(path,file,{upsert:false});if(uploadError)throw uploadError;
-   const {data:urlData}=db.storage.from('product-images').getPublicUrl(path);
-   await run(db.from('product_images').insert({product_id:saved.id,image_url:urlData.publicUrl,is_primary:i===0,sort_order:i}));
-  }
+  if(thumbFile){if(thumbFile.size>5*1024*1024)throw new Error('Thumbnail 5MB-এর বেশি হতে পারবে না।');const ext=(thumbFile.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/thumbnail-${crypto.randomUUID()}.${ext}`;const {error:upErr}=await db.storage.from('product-images').upload(path,thumbFile,{upsert:false});if(upErr)throw upErr;const {data:u}=db.storage.from('product-images').getPublicUrl(path);await run(db.from('products').update({thumbnail_url:u.publicUrl}).eq('id',saved.id));}
+  const files=[...($('pImage').files||[])];if(files.length)await run(db.from('product_images').update({is_primary:false}).eq('product_id',saved.id));
+  for(let i=0;i<files.length;i++){const file=files[i];if(file.size>5*1024*1024)throw new Error(file.name+' 5MB-এর বেশি।');const ext=(file.name.split('.').pop()||'jpg').toLowerCase(),path=`${saved.id}/${crypto.randomUUID()}.${ext}`;const {error:uploadError}=await db.storage.from('product-images').upload(path,file,{upsert:false});if(uploadError)throw uploadError;const {data:urlData}=db.storage.from('product-images').getPublicUrl(path);await run(db.from('product_images').insert({product_id:saved.id,image_url:urlData.publicUrl,is_primary:i===0,sort_order:i}));}
   const videoFiles=[...($('pVideo').files||[])];
-  if(videoFiles.length){const existing=await run(db.from('products').select('product_videos').eq('id',saved.id).single());const videos=[...(existing.product_videos||[])];for(const file of videoFiles){if(file.size>50*1024*1024)throw new Error(file.name+' is larger than 50MB.');const ext=(file.name.split('.').pop()||'mp4').toLowerCase(),path=`${saved.id}/video-${crypto.randomUUID()}.${ext}`;const {error:videoErr}=await db.storage.from('product-media').upload(path,file,{upsert:false});if(videoErr)throw videoErr;const {data:videoUrl}=db.storage.from('product-media').getPublicUrl(path);videos.push({url:videoUrl.publicUrl,name:file.name,type:file.type});}await run(db.from('products').update({product_videos:videos}).eq('id',saved.id));}
-  await logAction(id?'update_product':'create_product','product',saved.id,{name:saved.name,variant_count:variants.length,image_count:files.length});
-  clearProduct();await loadProducts();toast('Product saved successfully');
- }catch(err){fail(err)}
-};
+  if(videoFiles.length){const existing=await run(db.from('products').select('product_videos').eq('id',saved.id).single()),videos=[...(existing.product_videos||[])];for(const file of videoFiles){if(file.size>50*1024*1024)throw new Error(file.name+' 50MB-এর বেশি।');const ext=(file.name.split('.').pop()||'mp4').toLowerCase(),path=`${saved.id}/video-${crypto.randomUUID()}.${ext}`;const {error:videoErr}=await db.storage.from('product-media').upload(path,file,{upsert:false});if(videoErr)throw videoErr;const {data:videoUrl}=db.storage.from('product-media').getPublicUrl(path);videos.push({url:videoUrl.publicUrl,name:file.name,type:file.type});}await run(db.from('products').update({product_videos:videos}).eq('id',saved.id));}
+  setProductSaveStatus('ধাপ ৪/৪: Product list refresh হচ্ছে…');await logAction(id?'update_product':'create_product','product',saved.id,{name:saved.name,variant_count:variants.length,image_count:files.length});await loadProducts();clearProduct();setProductSaveStatus('Product সফলভাবে Save হয়েছে।','success');toast('Product saved successfully');
+ }catch(err){console.error('Product save failed:',err);const msg=err?.message||String(err)||'Unknown error';setProductSaveStatus('Product Save হয়নি। Supabase/Error details:\n'+msg,'error');toast(msg);}
+ finally{saveBtn.disabled=false;saveBtn.textContent=originalText;}
+});
 
 
 
