@@ -164,6 +164,15 @@ td img{border:1px solid #e1ebef}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 .analytics-trend{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;min-height:190px;padding:12px 0}.analytics-day{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.analytics-bar{width:100%;max-width:44px;min-height:4px;background:linear-gradient(180deg,#20bdb8,#0c7d83);border-radius:8px 8px 2px 2px}.analytics-day small{font-size:10px;color:#607d8b;text-align:center}.analytics-day b{font-size:10px;color:#087f83}@media(max-width:520px){.analytics-trend{gap:4px}.analytics-day small{font-size:8px}}
+
+/* JIHAD AQUATICS premium admin aquatic refresh */
+:root{--admin-ocean:#063f49;--admin-teal:#087f83;--admin-mint:#e8f5f2;--admin-ink:#15343a}
+body{background:#f4f9f8;color:var(--admin-ink)}
+.sidebar{background:linear-gradient(180deg,#063f49,#075b63)!important}
+.sidebar button,.sidebar a{color:#eaf8f6!important}
+.card,.panel,.stat-card,.table-wrap{border-radius:16px;box-shadow:0 8px 26px rgba(6,63,73,.06)}
+input,select,textarea{color:#15343a;background:#fff}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #32b8b0;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -364,7 +373,7 @@ td img{border:1px solid #e1ebef}
 
 <section class="page" id="page-delivery">
  <h2>Delivery Charge Settings</h2>
- <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Live Fish Delivery Formula</b><br>প্রথম ১–২টি মাছ: Inside Dhaka ৳৭০, Outside Dhaka ৳১২০।<br>প্রতিটি অতিরিক্ত মাছ: Inside Dhaka ৳৭.৫০, Outside Dhaka ৳১০।<br>১, ২, ৩, ৪, ৫, ৬ ও ১০ মাছের হিসাব Customer Checkout ও Receipt-এ একই থাকবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First 1–2 Fish (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="70"></div><div><label>Outside Dhaka — First 1–2 Fish (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="120"></div><div><label>Inside Dhaka — Each Additional Fish (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="7.5"></div><div><label>Outside Dhaka — Each Additional Fish (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="10"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
+ <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Live Fish Pair Delivery Formula</b><br>প্রথম Pair (২টি মাছ): Inside Dhaka ৳৭০, Outside Dhaka ৳১২০।<br>প্রতি অতিরিক্ত Pair: Inside Dhaka ৳১৫, Outside Dhaka ৳২০।<br>১টি Male অথবা Female = ০.৫ Pair। Checkout ও Receipt-এ একই হিসাব থাকবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First Pair (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="70"></div><div><label>Outside Dhaka — First Pair (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="120"></div><div><label>Inside Dhaka — Each Additional Pair (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="15"></div><div><label>Outside Dhaka — Each Additional Pair (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="20"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
  <div class="panel">
   <form id="deliveryForm">
    <div class="form-grid">
@@ -460,8 +469,8 @@ td img{border:1px solid #e1ebef}
 
 
 <script>
-const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Ak0jkqv4D6qsxkWbEnU7zw__zjFnvqA";
+const SUPABASE_URL = "https://qfuiaswbpmiwsjdxcscm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-1zP_H633S_FlfELgtT3yg_xF41NaRK";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let currentUser=null;
@@ -963,8 +972,8 @@ $("deleteAllCouponHistory").onclick=async()=>{
 
 
 
-async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=row.inside_each_extra_fish;$('outsideFishExtra').value=row.outside_each_extra_fish;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–10 Fish)</h3><div class="table-wrap"><table><thead><tr><th>Fish Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:10},(_,i)=>{const n=i+1;return `<tr><td>${n}</td><td>${fmt(n<=2?row.inside_first_fish_1_2:row.inside_first_fish_1_2+(n-2)*row.inside_each_extra_fish)}</td><td>${fmt(n<=2?row.outside_first_fish_1_2:row.outside_first_fish_1_2+(n-2)*row.outside_each_extra_fish)}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run the JIHAD AQUATICS upgrade SQL to enable editable fish delivery rates.'}}
-$('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishExtra').value),outside_each_extra_fish:Number($('outsideFishExtra').value)};await run(db.from('delivery_settings').upsert(p,{onConflict:'id'}));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
+async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=Number(row.inside_each_extra_fish)*2;$('outsideFishExtra').value=Number(row.outside_each_extra_fish)*2;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–10 Pair)</h3><div class="table-wrap"><table><thead><tr><th>Pair Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:10},(_,i)=>{const n=i+1;return `<tr><td>${n} Pair (${n*2} fish)</td><td>${fmt(Number(row.inside_first_fish_1_2)+(n-1)*Number(row.inside_each_extra_fish)*2)}</td><td>${fmt(Number(row.outside_first_fish_1_2)+(n-1)*Number(row.outside_each_extra_fish)*2)}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run the JIHAD AQUATICS upgrade SQL to enable editable fish delivery rates.'}}
+$('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishExtra').value)/2,outside_each_extra_fish:Number($('outsideFishExtra').value)/2};await run(db.from('delivery_settings').upsert(p,{onConflict:'id'}));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
 
 async function loadDelivery(){
  const rows=await run(db.from("delivery_zones").select("*").order("created_at"));
