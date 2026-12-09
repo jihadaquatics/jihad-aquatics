@@ -723,7 +723,7 @@ $('productForm').onsubmit=async e=>{
   const stock=variants.length?variants.reduce((n,v)=>n+v.stock_quantity,0):Number($('pStock').value||0);
   const payload={name:$('pName').value.trim(),product_code:$('pCode').value.trim()||null,category_id:$('pCategory').value||null,product_type:$('pType').value,
    price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),cost_price:Number($('pCost').value||0),stock_quantity:stock,
-   low_stock_limit:Number($('pLow').value||5),fish_species:$('pSpecies').value||null,fish_size:null,fish_gender:null,water_type:$('pWater').value||null,
+   low_stock_limit:Number($('pLow').value||5),fish_species:$('pSpecies').value||null,water_type:$('pWater').value||null,
    temperature_min:$('pTempMin').value===''?null:Number($('pTempMin').value),temperature_max:$('pTempMax').value===''?null:Number($('pTempMax').value),
    description:$('pDescription').value,compatibility_info:$('pCompatibility').value,care_instructions:$('pCompatibility').value,is_live_fish:$('pType').value==='fish',
    is_featured:$('pFeatured').checked,is_active:$('pActive').checked,is_available:$('pActive').checked};
