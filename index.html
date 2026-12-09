@@ -450,6 +450,15 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
 .tracking-order .btn{margin-top:10px}
 @media(max-width:520px){.tracking-order{padding:13px}.tracking-order-grid{grid-template-columns:1fr}.tracking-item{font-size:11px}}
 
+
+/* JIHAD AQUATICS premium aquatic refresh */
+:root{--ja-ocean:#063f49;--ja-teal:#087f83;--ja-mint:#e8f5f2;--ja-ink:#15343a;--ja-paper:#f7fbfa}
+body{background:var(--ja-paper);color:var(--ja-ink)}
+header,.site-header,.navbar{background:linear-gradient(120deg,#063f49,#087f83)!important;color:#fff}
+.product-card{border:1px solid #d9e9e6!important;border-radius:18px!important;box-shadow:0 8px 28px rgba(6,63,73,.08)!important;overflow:hidden}
+button,.btn{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #32b8b0;outline-offset:2px}
+input,select,textarea{color:#15343a;background:#fff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -672,8 +681,8 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
  Customer storefront for JIHAD AQUATICS. Order creation is handled by a secure Supabase Edge Function; payment remains pending until manual admin verification.
 */
 
-const SUPABASE_URL = "https://wltfquqdbqmezostfefh.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Ak0jkqv4D6qsxkWbEnU7zw__zjFnvqA";
+const SUPABASE_URL = "https://qfuiaswbpmiwsjdxcscm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-1zP_H633S_FlfELgtT3yg_xF41NaRK";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let products = [];
 const cart = [];
@@ -709,7 +718,7 @@ function deliveryExplanation(d){
  if(!d.zone)return 'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।';
  if(d.fish===0)return 'এই অর্ডারে লাইভ ফিশ নেই।';
  const place=d.zone==='inside'?'ঢাকার ভিতরে':'ঢাকার বাইরে';
- return `প্রথম ১–২টি মাছের Delivery Charge ৳${d.base} (${place}) + অতিরিক্ত ${Math.max(0,d.fish-2)}টি মাছ × ৳${d.perFish} = ৳${Number(d.fee).toLocaleString('en-BD')}।`;
+ const extraPairs=Math.max(0,d.fish-2)/2; const perPair=d.perFish*2; return `প্রথম Pair (২টি মাছ) ৳${d.base} (${place}) + অতিরিক্ত ${extraPairs.toLocaleString('en-BD')} Pair × ৳${perPair} = ৳${Number(d.fee).toLocaleString('en-BD')}। ১টি Male/Female = ০.৫ Pair।`;
 }
 
 function renderCheckoutSummary(showCustomer=false){
@@ -724,7 +733,7 @@ function renderCheckoutSummary(showCustomer=false){
   const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
   const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div></div>`:'';
   const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
-  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম ১–২টি মাছের চার্জ: ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০। এরপর প্রতিটি অতিরিক্ত মাছ: ভিতরে ৳৭.৫০, বাইরে ৳১০।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
+  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair (২টি মাছ): ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০। প্রতি অতিরিক্ত Pair: ভিতরে ৳১৫, বাইরে ৳২০। ১টি Male/Female = অর্ধেক Pair।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -1382,7 +1391,7 @@ function showOrderReceipt(order,items){
      <div class="receipt-lower">
        <section class="receipt-order-info"><h4>Order Information</h4>
          <p><span>Delivery Type</span><b>${escapeHTML(deliveryType)}</b></p>
-         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম ২টি মাছের পর প্রতিটি অতিরিক্ত মাছের চার্জ আলাদাভাবে যোগ হয়েছে।</p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম Pair-এর পর প্রতি অতিরিক্ত Pair-এর চার্জ যোগ হয়েছে (অর্ধেক Pair হলে অর্ধেক চার্জ)।</p>
          <p><span>Payment Method</span><b>${escapeHTML(paymentLabel)}</b></p>
          <p><span>Payment Status</span><b>Pending Verification</b></p>
          <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
