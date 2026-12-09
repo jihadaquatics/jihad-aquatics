@@ -670,13 +670,9 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
         <div class="field"><label for="customerThana">Thana / Upazila</label><select id="customerThana" required disabled><option value="">Select Thana / Upazila</option></select></div>
         <div class="field"><label for="deliveryChargeDisplay">Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select location first"></div>
         <section id="liveDeliveryPreference" class="live-delivery-preference" hidden>
-          <h4>Live Fish / Plant Delivery Preference</h4>
-          <p>আপনার পছন্দটি শুধু Preference। Final Courier ও Booking Admin নিশ্চিত করবেন।</p>
-          <div class="field"><label for="preferredCourier">Preferred Courier</label><select id="preferredCourier"><option value="">Select Courier</option><option value="AJR">A.J.R. Courier</option><option value="SUNDARBAN">Sundarban Courier</option></select></div>
-          <div class="field"><label for="branchSearch">Search Verified Branch</label><input id="branchSearch" type="search" placeholder="Branch, district, area, thana or address"></div>
-          <div class="field"><label for="preferredBranch">Verified Branch</label><select id="preferredBranch" disabled required><option value="">Select courier first</option></select></div>
-          <div id="preferredBranchInfo" class="branch-info" hidden></div>
-          <small id="branchHelp" class="tracking-help">শুধু Admin দ্বারা Active ও Verified করা Branch দেখানো হবে।</small>
+          <h4>Live Fish / Plant Courier Selection</h4>
+          <p>আপনার পছন্দের Courier নির্বাচন করুন। Branch নির্বাচন করতে হবে না। Final booking Admin নিশ্চিত করবেন।</p>
+          <div class="field"><label for="preferredCourier">Select Courier</label><select id="preferredCourier"><option value="">Select Courier</option><option value="AJR">A.J.R. Courier</option><option value="SUNDARBAN">Sundarban Courier</option></select></div>
         </section>
         <button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div><div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
       <div class="checkout-step" data-checkout-step="4" hidden><h3>Step 4 — Payment & Order Summary</h3>
@@ -767,7 +763,7 @@ function renderCheckoutSummary(showCustomer=false){
   const total=Math.max(0,subtotal-discount)+fee;
   const advance=Math.ceil(total*.6),due=total-advance;
   const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
-  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')} · ${escapeHTML(verifiedCourierBranches.find(b=>b.id===$('preferredBranch')?.value)?.branch_name||'—')}</strong></div>`:''}</div>`:'';
+  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div>`:''}</div>`:'';
   const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
   $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair (২টি মাছ): ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০। প্রতি অতিরিক্ত Pair: ভিতরে ৳১৫, বাইরে ৳২০। ১টি Male/Female = অর্ধেক Pair।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
 }
@@ -1173,58 +1169,15 @@ $('checkoutBack2').onclick=()=>checkoutStep(1);
 $('checkoutBack3').onclick=()=>checkoutStep(2);
 $('checkoutBack4').onclick=()=>checkoutStep(3);
 let bdLocations=[];
-let verifiedCourierBranches=[];
-let verifiedCourierBranchesLoaded=false;
-let verifiedCourierBranchesLoading=false;
 function hasLiveDeliveryItems(items=checkoutItems()){
  return (items||[]).some(item=>item?.is_live_fish===true||['fish','plant'].includes(String(item?.product_type||'').toLowerCase()));
 }
-async function loadVerifiedCourierBranches(){
- if(verifiedCourierBranchesLoading||verifiedCourierBranchesLoaded)return;
- verifiedCourierBranchesLoading=true;
- const help=$('branchHelp');
- help.textContent='Verified courier branches লোড হচ্ছে...';
- try{
-  const {data,error}=await db.rpc('get_verified_courier_branches');
-  if(error)throw error;
-  verifiedCourierBranches=(data||[]).slice().sort((a,b)=>String(a.district||'').localeCompare(String(b.district||''))||String(a.branch_name||'').localeCompare(String(b.branch_name||'')));
-  verifiedCourierBranchesLoaded=true;
-  renderVerifiedBranchOptions();
-  if(!verifiedCourierBranches.length)help.textContent='এখনো কোনো Verified Branch যোগ করা হয়নি। Admin verified branch যোগ না করা পর্যন্ত Live Fish/Plant order submit করা যাবে না।';
- }catch(err){
-  verifiedCourierBranchesLoaded=false;
-  verifiedCourierBranches=[];renderVerifiedBranchOptions();
-  help.textContent='Verified Branch Directory এখন পাওয়া যাচ্ছে না। Admin-এর সঙ্গে যোগাযোগ করুন।';
-  console.warn('Verified courier branches unavailable:',err.message);
- }finally{verifiedCourierBranchesLoading=false;}
-}
-function renderVerifiedBranchOptions(){
- const courier=$('preferredCourier')?.value||'';
- const search=String($('branchSearch')?.value||'').trim().toLowerCase();
- const select=$('preferredBranch');if(!select)return;
- const rows=verifiedCourierBranches.filter(b=>String(b.courier_code||'').trim().toUpperCase()===String(courier).trim().toUpperCase()&&(!search||[b.branch_name,b.district,b.thana,b.area,b.full_address,b.phone].some(v=>String(v||'').toLowerCase().includes(search))));
- select.innerHTML='<option value="">Select Verified Branch</option>'+rows.map(b=>`<option value="${escapeHTML(b.id)}">${escapeHTML(b.branch_name)} — ${escapeHTML([b.area,b.thana,b.district].filter(Boolean).join(', '))}</option>`).join('');
- select.disabled=!rows.length;
- renderSelectedBranchInfo();
- if(!rows.length&&courier&&verifiedCourierBranchesLoaded)$('branchHelp').textContent='এই Courier-এর জন্য আপনার Search অনুযায়ী কোনো Active Verified Branch পাওয়া যায়নি।';
- else if(rows.length)$('branchHelp').textContent=rows.length+' verified branch found. Branch address selection-এর পরে নিশ্চিত করুন।';
-}
-function renderSelectedBranchInfo(){
- const host=$('preferredBranchInfo');if(!host)return;
- const b=verifiedCourierBranches.find(x=>x.id===$('preferredBranch').value);
- if(!b){host.hidden=true;host.innerHTML='';return;}
- const mapsUrl=/^https?:\/\//i.test(String(b.maps_url||''))?String(b.maps_url):'';
- host.hidden=false;host.innerHTML=`<b>${escapeHTML(b.branch_name)}</b><br>${escapeHTML([b.area,b.thana,b.district].filter(Boolean).join(', '))}<br>${escapeHTML(b.full_address||'')}<br>${b.phone?`Phone: ${escapeHTML(b.phone)}<br>`:''}${mapsUrl?`<a href="${escapeHTML(mapsUrl)}" target="_blank" rel="noopener">View Google Maps Location</a>`:''}`;
-}
-$('preferredCourier').addEventListener('change',()=>{ $('preferredBranch').value='';renderVerifiedBranchOptions();renderSelectedBranchInfo(); });
-$('preferredBranch').addEventListener('change',renderSelectedBranchInfo);
-$('branchSearch').addEventListener('input',()=>{renderVerifiedBranchOptions();renderSelectedBranchInfo();});
+$('preferredCourier').addEventListener('change',()=>{});
 function refreshLiveDeliveryPreference(){
  const box=$('liveDeliveryPreference');if(!box)return;
  const needed=hasLiveDeliveryItems();box.hidden=!needed;
- $('preferredCourier').disabled=!needed;$('preferredBranch').disabled=!needed;$('preferredBranch').required=needed;
- if(needed){if(!$('preferredCourier').value)$('preferredBranch').value='';if(!verifiedCourierBranches.length)loadVerifiedCourierBranches();else renderVerifiedBranchOptions();}
- else{$('preferredCourier').value='';$('preferredBranch').value='';$('branchSearch').value='';$('preferredBranchInfo').hidden=true;$('preferredBranchInfo').innerHTML='';}
+ $('preferredCourier').disabled=!needed;
+ if(!needed)$('preferredCourier').value='';
 }
 const BD_LOCATION_URL='https://raw.githubusercontent.com/HedaetShahriar/bangladesh-locations-dataset/main/data/bd_locations.json';
 function fillLocationSelect(select,rows,placeholder){const list=(rows||[]).filter(x=>x.isActive!==false).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));select.innerHTML=`<option value="">${placeholder}</option>`+list.map(x=>`<option value="${escapeHTML(x.name)}" data-location-id="${escapeHTML(x.id??'')}">${escapeHTML(x.name)}${x.bnName?' — '+escapeHTML(x.bnName):''}</option>`).join('');select.disabled=!list.length;}
@@ -1235,9 +1188,8 @@ async function loadBangladeshLocations(){
 }
 $('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i),'Select Thana / Upazila');if(appliedCoupon){appliedCoupon=null;$('couponMessage').textContent='District changed. Please apply the coupon again.';}updateDeliveryDisplay();});
 $('customerThana').addEventListener('change',()=>updateDeliveryDisplay());
-$('customerDistrict').addEventListener('change',()=>renderVerifiedBranchOptions());
 function updateDeliveryDisplay(){const d=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);$('deliveryChargeDisplay').value=!$('customerDistrict').value?'Select district first':`৳${d.fee.toLocaleString('en-BD')} — ${deliveryExplanation(d)}`;renderCheckoutSummary(false);}
-$('checkoutNext2').onclick=()=>{if(!$('customerDistrict').value||!$('customerThana').value){alert('District ও Thana / Upazila নির্বাচন করুন।');return;}if(hasLiveDeliveryItems()&&(!$('preferredCourier').value||!$('preferredBranch').value)){alert('Live Fish/Plant order-এর জন্য একটি Courier এবং Verified Branch নির্বাচন করুন।');return;}checkoutStep(3);};
+$('checkoutNext2').onclick=()=>{if(!$('customerDistrict').value||!$('customerThana').value){alert('District ও Thana / Upazila নির্বাচন করুন।');return;}if(hasLiveDeliveryItems()&&!$('preferredCourier').value){alert('Live Fish/Plant order-এর জন্য একটি Courier নির্বাচন করুন।');return;}checkoutStep(3);};
 $('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}renderCheckoutSummary(true);checkoutStep(4);};
 loadBangladeshLocations();
 
@@ -1275,7 +1227,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
   if(!checkoutItems().length){ alert('Your cart is empty.'); return; }
   if(!customerPaymentMethods.some(m=>m.is_enabled&&String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase())){alert('Admin এখনো কোনো Payment Method চালু করেননি।');return;}
   const deliveryCheck=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);
-  if(hasLiveDeliveryItems()&&(!$('preferredCourier').value||!$('preferredBranch').value)){alert('Live Fish/Plant order-এর জন্য একটি Verified Courier Branch নির্বাচন করুন।');return;}
+  if(hasLiveDeliveryItems()&&!$('preferredCourier').value){alert('Live Fish/Plant order-এর জন্য একটি Courier নির্বাচন করুন।');return;}
   if(deliveryCheck.fish<1 && checkoutItems().some(x=>x.product_type==='fish'||x.is_live_fish)){alert('কমপক্ষে ১টি মাছ নির্বাচন করুন।');return;}
 
   const transactionId=$('transactionId').value.trim();
@@ -1302,7 +1254,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
         address:$('customerAddress').value.trim()
       },
       coupon_code:appliedCoupon?.code||null,
-      delivery_preference:hasLiveDeliveryItems()?{courier_code:$('preferredCourier').value,branch_id:$('preferredBranch').value}:null,
+      delivery_preference:hasLiveDeliveryItems()?{courier_code:$('preferredCourier').value}:null,
       payment:{
         method:selectedPaymentMethod,
         transaction_id:transactionId,
@@ -1588,9 +1540,9 @@ async function loadStoreProducts(){
       const category=categoryRows.find(c=>c.id===p.category_id);
       const type=p.product_type==='fish'?'fish':p.product_type==='accessory'?'accessories':p.product_type==='food'||p.product_type==='care'?'food':p.product_type==='plant'?'plants':'other';
       const fallback=p.image_url||p.image||'';
-      const allImages=[...images.map(i=>i.image_url).filter(Boolean)];
-      if(fallback&&!allImages.includes(fallback))allImages.push(fallback);
-      return {...p,image:p.thumbnail_url||main?.image_url||fallback||allImages[0]||'',images:allImages,categoryName:category?.name||p.product_type||'Aquarium Product',category:type,price:Number(p.sale_price??p.price??0),variants};
+      const allImages=[...new Set([...images.map(i=>i.image_url).filter(Boolean),fallback,p.thumbnail_url].filter(Boolean))];
+      const primaryImage=main?.image_url||allImages[0]||fallback||'';
+      return {...p,image:p.thumbnail_url||primaryImage,images:allImages.length?allImages:[p.thumbnail_url||fallback].filter(Boolean),categoryName:category?.name||p.product_type||'Aquarium Product',category:type,price:Number(p.sale_price??p.price??0),variants};
     });
     filterProducts();
     if(!products.length){
