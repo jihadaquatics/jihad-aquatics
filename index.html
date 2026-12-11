@@ -427,6 +427,30 @@ body{background:radial-gradient(ellipse at 80% 0%,rgba(32,198,192,.08),transpare
 @media(max-width:560px){.receipt-topbar{padding:19px 14px 22px}.receipt-ja-mark{width:48px;height:48px;flex-basis:48px;font-size:17px}.receipt-brand-lockup h3{font-size:17px}.receipt-brand-lockup p{font-size:8px}.receipt-title strong{font-size:19px}.receipt-title span{font-size:9px;padding:2px 8px}.receipt-body{padding:16px 12px}.receipt-intro{grid-template-columns:1fr}.receipt-thanks-side{display:none}.receipt-details-grid{gap:6px 9px}.receipt-details-grid b{font-size:11px}.receipt-paper th,.receipt-paper td{padding:7px 4px!important;font-size:9px!important}.receipt-lower{grid-template-columns:1fr}.receipt-payment-strip{gap:7px}.receipt-payment-strip b{font-size:16px}.receipt-footer{grid-template-columns:1fr auto}.receipt-qr{width:88px}.receipt-qr img{width:68px;height:68px}}
 @media print{@page{size:A4;margin:10mm}body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:absolute!important;inset:0!important;background:white!important;padding:0!important}#receiptModal .modal{box-shadow:none!important;border:0!important;max-width:none!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important;box-shadow:none!important;break-inside:avoid}.receipt-topbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}.receipt-paper th,.receipt-totals .grand-total,.receipt-policy h4{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 
+/* Premium courier preference and interactive fish-care gift book */
+.courier-choice-field select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.courier-choice-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.courier-choice-card{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1.5px solid #c5dfe5;border-radius:13px;background:#fff;color:#10374d;cursor:pointer;min-width:0;transition:.18s}
+.courier-choice-card b{display:block;font-size:12px}.courier-choice-card small{display:block;font-size:10px;color:#68818c;margin-top:3px}
+.courier-choice-logo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:0 0 58px;height:50px;border-radius:11px;background:linear-gradient(145deg,#e2fbfc,#b8edf0);color:#07566a;font-weight:1000;box-shadow:inset 0 0 0 1px #91dce0,0 4px 10px #07566a12}.courier-choice-logo strong{font:900 15px Manrope,sans-serif;letter-spacing:.3px;line-height:1.1}.courier-choice-logo small{font:800 7px Manrope,sans-serif;letter-spacing:1.2px;margin-top:3px;color:inherit}.courier-choice-logo.ajr-logo{background:linear-gradient(145deg,#f1fbff,#c7e7f5);color:#07566a}.courier-choice-logo.sundarban{background:linear-gradient(145deg,#e7f8e9,#bce5c2);color:#197342}
+.courier-choice-logo.sundarban{background:linear-gradient(145deg,#e7f8e9,#bce5c2);color:#197342}
+.courier-choice-check{margin-left:auto;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#edf4f5;color:transparent;font-weight:900}
+.courier-choice-card.active{border-color:#0796a3;background:linear-gradient(135deg,#effeff,#e5f8fa);box-shadow:0 7px 18px #087f831c}
+.courier-choice-card.active .courier-choice-check{background:#078b98;color:#fff}
+.courier-logo-mark{display:inline-grid;place-items:center;min-width:30px;height:25px;padding:0 5px;border-radius:7px;background:#e0f8f8;color:#07566a;font-size:10px;font-weight:900;border:1px solid #7ad8dc;margin-right:5px}
+.courier-choice-field select{border:1px solid #27b9c4!important;border-radius:12px!important;background:linear-gradient(135deg,#f0feff,#e4f7fa)!important;font-weight:800}
+.courier-branch-field input{border:1px solid #9bcbd3!important;border-radius:12px!important;background:#fff}
+.gift-reader-modal{max-width:850px!important;width:min(96vw,850px)!important}
+.gift-reader-toolbar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:12px;background:#eaf7fa;border-radius:12px;margin:12px 0}
+.gift-reader-toolbar span{font-weight:800;color:#07385a;min-width:78px;text-align:center}
+.gift-book-page{min-height:380px;max-height:65vh;overflow:auto;padding:clamp(22px,5vw,48px);border:1px solid #b8dce4;border-radius:14px;background:radial-gradient(circle at top right,#d8f7f5,transparent 35%),linear-gradient(145deg,#fff,#f2fbff);box-shadow:inset 0 0 0 7px #f5fbfd;color:#12384d;line-height:1.9;white-space:pre-wrap}
+.gift-book-page h2{color:#087f91;margin:0 0 8px}.gift-book-page .gift-book-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#0b8795}
+.gift-box-card{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-radius:16px;margin-top:16px;background:radial-gradient(circle at 85% 20%,#0b879c,#06243d 65%);color:#fff;box-shadow:0 12px 28px #06243d2b}
+.gift-box-card h3{color:#fff;margin:0 0 6px}.gift-box-card p{color:#d5f5f6;margin:0 0 12px;font-size:12px}
+.gift-box-visual{position:relative;width:92px;height:82px;flex:0 0 92px;filter:drop-shadow(0 8px 10px #001b2b88);transform-origin:50% 85%}.gift-box-base{position:absolute;left:12px;right:12px;bottom:5px;height:48px;border-radius:7px 7px 12px 12px;background:linear-gradient(135deg,#35c6d0,#087f91);border:2px solid #a8f5ed}.gift-box-base:after{content:"";position:absolute;left:31px;top:0;bottom:0;width:10px;background:#d6fff4}.gift-box-lid{position:absolute;z-index:2;left:5px;top:20px;width:82px;height:17px;border-radius:6px;background:linear-gradient(135deg,#8ff1e7,#23aebd);border:2px solid #d4fff8;transform-origin:10% 90%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}.gift-box-ribbon{position:absolute;z-index:3;left:43px;top:22px;width:10px;height:56px;background:#e9fff8;border-radius:4px}.gift-box-bow{position:absolute;z-index:4;left:30px;top:0;color:#d8fff5;font-size:28px;text-shadow:0 2px 6px #001b2b88}.gift-box-card.gift-opening .gift-box-lid{transform:translate(-13px,-26px) rotate(-34deg)}.gift-box-card.gift-opening .gift-box-visual{animation:gift-pop .55s ease}.gift-box-card.gift-opening .gift-box-bow{animation:gift-spark .55s ease}
+.gift-box-card .btn{background:linear-gradient(135deg,#43d9dc,#a4f4ed);color:#06334a;border:0;font-weight:900}
+@keyframes gift-pop{0%{transform:scale(1)}45%{transform:scale(1.12) translateY(-5px)}100%{transform:scale(1)}}@keyframes gift-spark{0%{transform:scale(1)}50%{transform:scale(1.45) rotate(12deg)}100%{transform:scale(1)}}
+@media(max-width:560px){.courier-choice-cards{grid-template-columns:1fr}.gift-reader-toolbar{gap:6px}.gift-reader-toolbar .btn{padding:9px 11px;font-size:11px}.gift-book-page{min-height:320px}.gift-box-card{padding:15px}.gift-box-visual{font-size:42px}}
 /* Customer order tracking */
 .tracking-form{display:grid;gap:12px;max-width:560px}
 .tracking-help{font-size:12px;color:#a9c2cd}
@@ -671,8 +695,16 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
         <div class="field"><label for="deliveryChargeDisplay">Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select location first"></div>
         <section id="liveDeliveryPreference" class="live-delivery-preference" hidden>
           <h4>Live Fish / Plant Courier Selection</h4>
-          <p>আপনার পছন্দের Courier নির্বাচন করুন। Branch নির্বাচন করতে হবে না। Final booking Admin নিশ্চিত করবেন।</p>
-          <div class="field"><label for="preferredCourier">Select Courier</label><select id="preferredCourier"><option value="">Select Courier</option><option value="AJR">A.J.R. Courier</option><option value="SUNDARBAN">Sundarban Courier</option></select></div>
+          <p>আপনার পছন্দের Courier Logo-সহ নির্বাচন করুন এবং নিচে আপনার পছন্দের Branch-এর নাম লিখুন। Final booking Admin নিশ্চিত করবেন।</p>
+          <div class="field courier-choice-field"><label>Select Courier</label>
+            <div class="courier-choice-cards" role="group" aria-label="Select Courier">
+              <button type="button" class="courier-choice-card" data-courier-choice="AJR"><span class="courier-choice-logo ajr-logo"><strong>AJR</strong><small>COURIER</small></span><span><b>A.J.R. Courier</b><small>Live Fish & Plants</small></span><span class="courier-choice-check">✓</span></button>
+              <button type="button" class="courier-choice-card" data-courier-choice="SUNDARBAN"><span class="courier-choice-logo sundarban"><strong>SC</strong><small>COURIER</small></span><span><b>Sundarban Courier</b><small>Live Fish & Plants</small></span><span class="courier-choice-check">✓</span></button>
+            </div>
+            <select id="preferredCourier" aria-label="Selected courier" required><option value="">Select Courier</option><option value="AJR">A.J.R. Courier</option><option value="SUNDARBAN">Sundarban Courier</option></select>
+          </div>
+          <div class="field courier-branch-field"><label for="preferredCourierBranch">Your Preferred Branch Name <span style="font-weight:400;color:#68818c">(Optional)</span></label><input id="preferredCourierBranch" type="text" maxlength="120" autocomplete="off" placeholder="যেমন: Mirpur Branch / আপনার পছন্দের Branch-এর নাম লিখুন"><small class="tracking-help">Branch-এর নাম নিজের মতো করে লিখুন। Admin final courier booking-এর আগে যাচাই করবেন।</small></div>
+          <small class="tracking-help">Courier-এর বাইরে অন্য কোনো delivery option এখানে দেখানো হবে না। Final delivery decision ও booking Admin নিশ্চিত করবেন।</small>
         </section>
         <button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div><div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
       <div class="checkout-step" data-checkout-step="4" hidden><h3>Step 4 — Payment & Order Summary</h3>
@@ -705,6 +737,13 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
 </div>
 
 <div class="modal-backdrop" id="receiptModal"><div class="modal receipt-modal"><div class="modal-head"><h2>Order Receipt</h2><button class="close-btn" type="button" data-close="receiptModal">×</button></div><div id="receiptContent"></div><div class="detail-actions"><button type="button" class="btn btn-primary" id="printReceipt">Print Receipt</button><button type="button" class="btn btn-outline" data-close="receiptModal">Close</button></div></div></div>
+<div class="modal-backdrop gift-reader-backdrop" id="giftReaderModal">
+  <div class="modal gift-reader-modal">
+    <div class="modal-head"><h2>Your Fish Care Gift Book</h2><button class="close-btn" type="button" data-close="giftReaderModal">×</button></div>
+    <div class="gift-reader-toolbar"><button type="button" class="btn btn-outline" id="giftPrevPage">Previous</button><span id="giftPageCount">Page 1</span><button type="button" class="btn btn-outline" id="giftNextPage">Next</button><button type="button" class="btn btn-primary" id="giftPrintPdf">Download / Print PDF</button></div>
+    <div id="giftBookPage" class="gift-book-page"></div>
+  </div>
+</div>
 
 <script>
 /*
@@ -723,7 +762,7 @@ const checkoutItems = () => checkoutItemsOverride || cart;
 const checkoutSubtotal = () => checkoutItems().reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
 let selectedPaymentMethod = 'bkash';
 let appliedCoupon = null;
-let fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};
+let fishDeliveryRates={insideBase:70,outsideBase:110,insideExtra:10,outsideExtra:12.5};
 
 // JIHAD AQUATICS fish-count delivery rule (authoritative display calculation).
 function countFish(items){
@@ -741,8 +780,8 @@ function calculateFishDelivery(items,district){
  if(!district)return {fish,fee:0,base:0,extra:0,perFish:0,zone:''};
  if(fish===0)return {fish,fee:0,base:0,extra:0,perFish:0,zone:district==='Dhaka'?'inside':'outside'};
  const inside=String(district).trim().toLowerCase()==='dhaka';
- const base=safeRate(inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,inside?70:120);
- const perFish=safeRate(inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra,inside?7.5:10);
+ const base=safeRate(inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,inside?70:110);
+ const perFish=safeRate(inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra,inside?10:12.5);
  const extra=Math.max(0,fish-2)*perFish;
  return {fish,fee:base+extra,base,extra,perFish,zone:inside?'inside':'outside'};
 }
@@ -763,9 +802,9 @@ function renderCheckoutSummary(showCustomer=false){
   const total=Math.max(0,subtotal-discount)+fee;
   const advance=Math.ceil(total*.6),due=total-advance;
   const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
-  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div>`:''}</div>`:'';
+  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div><div><small>Courier Branch</small><strong>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</strong></div>`:''}</div>`:'';
   const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
-  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair (২টি মাছ): ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০। প্রতি অতিরিক্ত Pair: ভিতরে ৳১৫, বাইরে ৳২০। ১টি Male/Female = অর্ধেক Pair।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
+  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair (২টি মাছ): ঢাকার ভিতরে ৳৭০, বাইরে ৳১১০। প্রতি অতিরিক্ত Pair: ভিতরে ৳২০, বাইরে ৳২৫। ১টি Male/Female = অর্ধেক Pair।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -1172,7 +1211,8 @@ let bdLocations=[];
 function hasLiveDeliveryItems(items=checkoutItems()){
  return (items||[]).some(item=>item?.is_live_fish===true||['fish','plant'].includes(String(item?.product_type||'').toLowerCase()));
 }
-$('preferredCourier').addEventListener('change',()=>{});
+$('preferredCourier').addEventListener('change',()=>{document.querySelectorAll('[data-courier-choice]').forEach(b=>b.classList.toggle('active',b.dataset.courierChoice===$('preferredCourier').value));});
+document.querySelectorAll('[data-courier-choice]').forEach(button=>button.addEventListener('click',()=>{$('preferredCourier').value=button.dataset.courierChoice;$('preferredCourier').dispatchEvent(new Event('change',{bubbles:true}));}));
 function refreshLiveDeliveryPreference(){
  const box=$('liveDeliveryPreference');if(!box)return;
  const needed=hasLiveDeliveryItems();box.hidden=!needed;
@@ -1254,7 +1294,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
         address:$('customerAddress').value.trim()
       },
       coupon_code:appliedCoupon?.code||null,
-      delivery_preference:hasLiveDeliveryItems()?{courier_code:$('preferredCourier').value}:null,
+      delivery_preference:hasLiveDeliveryItems()?{courier_code:$('preferredCourier').value,branch_name:$('preferredCourierBranch').value.trim()}:null,
       payment:{
         method:selectedPaymentMethod,
         transaction_id:transactionId,
@@ -1273,7 +1313,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
     await attachOrderFishGuides(order,$('customerPhone').value.trim().replace(/[\s-]/g,''));
     if(!checkoutItemsOverride){cart.splice(0,cart.length);updateCartCount();renderCart();}
     checkoutItemsOverride=null;
-    $('checkoutForm').reset(); appliedCoupon=null; $('couponMessage').textContent=''; const firstEnabledMethod=customerPaymentMethods.find(m=>m.is_enabled);selectedPaymentMethod=firstEnabledMethod?.method_name||'bKash';renderCustomerPaymentMethods();
+    $('checkoutForm').reset(); $('preferredCourierBranch').value=''; appliedCoupon=null; $('couponMessage').textContent=''; const firstEnabledMethod=customerPaymentMethods.find(m=>m.is_enabled);selectedPaymentMethod=firstEnabledMethod?.method_name||'bKash';renderCustomerPaymentMethods();
     hideModal('checkoutModal');showModal('receiptModal');
   }catch(err){
     console.error('Order submission failed:',err);
@@ -1283,16 +1323,52 @@ $('checkoutForm').addEventListener('submit', async e=>{
   }
 });
 
+let customerFishGiftGuides=[];
+let activeGiftGuideIndex=0;
+let activeGiftGuidePages=[];
+let giftCurrentPage=0;
+
 async function attachOrderFishGuides(order,phone){
  try{
   const {data,error}=await db.rpc('get_customer_order_guides',{p_order_number:order.order_number,p_phone:phone});
-  if(error)throw error;const guides=Array.isArray(data)?data:[];if(!guides.length)return;
-  const host=$('receiptContent');if(!host)return;
-  const html=guides.map((g,i)=>`<article class="order-details-card" style="margin-top:14px"><h3>🐟 ${escapeHTML(g.title_bn||g.product_name+' পরিচর্যা গাইড')}</h3><p style="font-size:12px;color:var(--muted)">${escapeHTML(g.product_name)} · ${escapeHTML(g.product_code||'')}</p><div style="white-space:pre-wrap;line-height:1.9;font-size:13px">${escapeHTML(g.content_bn)}</div><button type="button" class="btn btn-outline" data-download-guide="${i}">গাইড শিট প্রিন্ট / PDF</button></article>`).join('');
-  const wrap=document.createElement('section');wrap.innerHTML='<h3 style="margin-top:18px">আপনার মাছের বাংলা পরিচর্যা গাইড</h3>'+html;host.appendChild(wrap);
-  wrap.querySelectorAll('[data-download-guide]').forEach(btn=>btn.addEventListener('click',()=>{const g=guides[Number(btn.dataset.downloadGuide)];const w=window.open('','_blank');if(!w){alert('PDF তৈরি করতে Popup অনুমতি দিন।');return;}w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${escapeHTML(g.title_bn)}</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;max-width:800px;margin:35px auto;padding:20px;color:#173b45;line-height:1.9}h1{color:#087f83}button{padding:10px 18px}</style><h1>${escapeHTML(g.title_bn)}</h1><p>${escapeHTML(g.product_name)} · ${escapeHTML(g.product_code||'')}</p><hr><div style="white-space:pre-wrap">${escapeHTML(g.content_bn)}</div><button onclick="window.print()">Print / Save as PDF</button></html>`);w.document.close();}));
- }catch(e){console.warn('Fish guide attachment unavailable:',e.message);}
+  if(error)throw error;
+  customerFishGiftGuides=Array.isArray(data)?data:[];
+  const btn=$('openFishCareGift');
+  if(!btn)return;
+  if(!customerFishGiftGuides.length){
+    btn.disabled=true;btn.textContent='Guide Coming Soon';return;
+  }
+  btn.disabled=false;
+ }catch(e){
+  console.warn('Fish guide attachment unavailable:',e.message);
+  const btn=$('openFishCareGift');if(btn){btn.disabled=true;btn.textContent='Guide Temporarily Unavailable';}
+ }
 }
+
+function openFishCareGiftBook(){
+ if(!customerFishGiftGuides.length)return;
+ activeGiftGuideIndex=0;giftCurrentPage=0;renderFishCareGiftPage();showModal('giftReaderModal');
+}
+function renderFishCareGiftPage(){
+ const guide=customerFishGiftGuides[activeGiftGuideIndex];if(!guide)return;
+ const raw=String(guide.content_bn||guide.content||'');
+ const sections=raw.split(/\n(?=\s*(?:অধ্যায়|অধ্যায়|Chapter|পর্ব|[১-৬][।.)]))/i).filter(Boolean);
+ activeGiftGuidePages=[`${guide.title_bn||guide.product_name+' Care Guide'}\n\n${guide.product_name||''}\nJIHAD AQUATICS — FISH CARE GIFT BOOK\n\nআপনার মাছের সুস্থতা ও সুন্দর Aquarium-এর জন্য বিশেষ পরিচর্যা নির্দেশিকা।`,...(sections.length?sections:[raw])];
+ if(activeGiftGuidePages.length===1)activeGiftGuidePages.push(raw);
+ const page=activeGiftGuidePages[giftCurrentPage]||'';
+ $('giftBookPage').innerHTML=`<div class="gift-book-kicker">JIHAD AQUATICS PRESENTS · ${escapeHTML(guide.product_name||'FISH CARE')}</div><h2>${giftCurrentPage===0?'CARE GUIDE BOOK':escapeHTML(guide.title_bn||guide.product_name||'Care Guide')}</h2><div>${escapeHTML(page)}</div>`;
+ $('giftPageCount').textContent=`Book ${activeGiftGuideIndex+1}/${customerFishGiftGuides.length} · Page ${giftCurrentPage+1}/${activeGiftGuidePages.length}`;
+ $('giftPrevPage').disabled=giftCurrentPage<=0;$('giftNextPage').disabled=giftCurrentPage>=activeGiftGuidePages.length-1;
+}
+$('openFishCareGift')?.addEventListener('click',()=>{const card=$('fishCareGiftCard');if(!card||!customerFishGiftGuides.length)return;card.classList.add('gift-opening');setTimeout(()=>{card.classList.remove('gift-opening');openFishCareGiftBook();},620);});
+$('giftPrevPage').addEventListener('click',()=>{giftCurrentPage=Math.max(0,giftCurrentPage-1);renderFishCareGiftPage();});
+$('giftNextPage').addEventListener('click',()=>{giftCurrentPage=Math.min(activeGiftGuidePages.length-1,giftCurrentPage+1);renderFishCareGiftPage();});
+$('giftPrintPdf').addEventListener('click',()=>{
+ const guide=customerFishGiftGuides[activeGiftGuideIndex];if(!guide)return;
+ const w=window.open('','_blank');if(!w){alert('PDF তৈরি করতে Popup অনুমতি দিন।');return;}
+ w.document.write(`<!doctype html><html lang="bn"><meta charset="utf-8"><title>${escapeHTML(guide.title_bn||guide.product_name+' Care Guide')}</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;max-width:800px;margin:30px auto;padding:30px;color:#12384d;line-height:1.9}h1{color:#087f91;border-bottom:3px solid #45cbd0;padding-bottom:12px}.cover{text-align:center;padding:80px 20px;background:#06243d;color:#fff;margin-bottom:30px}.cover h1{color:#fff;border:0}</style><section class="cover"><h1>JIHAD AQUATICS</h1><h2>${escapeHTML(guide.title_bn||guide.product_name+' Care Guide')}</h2><p>FISH CARE GIFT BOOK</p></section><h1>${escapeHTML(guide.product_name||'Fish Care Guide')}</h1><div style="white-space:pre-wrap">${escapeHTML(guide.content_bn||guide.content||'')}</div><script>window.onload=()=>window.print()<\/script></html>`);
+ w.document.close();
+});
 
 /* CUSTOMER ORDER TRACKING + CANCELLATION */
 let lastTrackingSearch = null;
@@ -1317,9 +1393,12 @@ function renderTrackingOrder(order){
  }).join('')||'<p>Order history is not available yet.</p>';
 
  const address=[order.shipping_address,order.delivery_address,order.area,order.thana,order.district,order.division].filter(Boolean).join(', ');
+ const orderAgeHours=order.created_at?(Date.now()-new Date(order.created_at).getTime())/36e5:Infinity;
+ const eligibleStatus=['pending','new','placed','order placed'].includes(String(order.order_status||'').toLowerCase());
+ const canRequestCancellation=order.can_cancel===true||(order.can_cancel==null&&orderAgeHours<=4&&eligibleStatus);
  const cancelInfo=order.cancellation_requested
    ? `<div class="notice">Cancellation request received. Admin will review it.${order.cancellation_note?' Reason: '+escapeHTML(order.cancellation_note):''}</div>`
-   : (order.can_cancel
+   : (canRequestCancellation
       ? `<button type="button" class="btn btn-outline" data-cancel-order="${escapeHTML(order.order_number)}" data-cancel-phone="${escapeHTML(order.customer_phone||'')}">Request Cancellation</button><p class="tracking-help">Cancellation requests are available within 4 hours of placing an eligible pending order and require admin review.</p>`
       : `<p class="tracking-help">Cancellation request is currently unavailable for this order.</p>`);
 
@@ -1455,7 +1534,7 @@ function showOrderReceipt(order,items){
      <div class="receipt-lower">
        <section class="receipt-order-info"><h4>Order Information</h4>
          <p><span>Delivery Type</span><b>${escapeHTML(deliveryType)}</b></p>
-         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম Pair-এর পর প্রতি অতিরিক্ত Pair-এর চার্জ যোগ হয়েছে (অর্ধেক Pair হলে অর্ধেক চার্জ)।</p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম Pair-এর পর প্রতি অতিরিক্ত Pair-এর চার্জ যোগ হয়েছে (Inside ৳২০ / Outside ৳২৫; অর্ধেক Pair হলে অর্ধেক চার্জ)।</p>
          <p><span>Payment Method</span><b>${escapeHTML(paymentLabel)}</b></p>
          <p><span>Payment Status</span><b>Pending Verification</b></p>
          <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
@@ -1471,6 +1550,16 @@ function showOrderReceipt(order,items){
        <div><small>Advance Paid / Submitted</small><b>${money(order.advance_amount)}</b></div>
        <div><small>Due Amount</small><b>${money(order.due_amount)}</b></div>
      </div>
+     ${hasLiveDeliveryItems()?`<section class="receipt-order-info courier-receipt-info" style="margin-top:12px">
+       <h4>Courier Information</h4>
+       <p><span>Selected Courier</span><b><span class="courier-logo-mark">${$('preferredCourier')?.value==='AJR'?'AJR':$('preferredCourier')?.value==='SUNDARBAN'?'SC':''}</span> ${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</b></p>
+       <p><span>Branch</span><b>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</b></p>
+     </section>`:''}
+     ${appliedCoupon?.code?`<section class="receipt-order-info" style="margin-top:12px"><p><span>Coupon Code</span><b>${escapeHTML(appliedCoupon.code)}</b></p></section>`:''}
+     <section class="gift-box-card" id="fishCareGiftCard">
+       <div><h3>A Special Gift For You!</h3><p>Your Fish Care Gift — Explore Your Guide Book</p><button type="button" class="btn" id="openFishCareGift">📖 Open Your Gift</button></div>
+       <div class="gift-box-visual" aria-hidden="true"><span class="gift-box-lid"></span><span class="gift-box-base"></span><span class="gift-box-ribbon"></span><span class="gift-box-bow">✦</span></div>
+     </section>
      <section class="receipt-policy"><h4>Order Tracking and Canceling Policy</h4><ul>
        <li>Track your order using your Order Number and order phone number.</li>
        <li>Cancellation requests can be submitted within 4 hours of placing the order.</li>
@@ -1495,7 +1584,7 @@ if($('contactForm'))$('contactForm').addEventListener('submit',e=>{
   );
 });
 
-async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,70),outsideBase:safeRate(data.outside_first_fish_1_2,120),insideExtra:safeRate(data.inside_each_extra_fish,7.5),outsideExtra:safeRate(data.outside_each_extra_fish,10)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
+async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:70,outsideBase:110,insideExtra:10,outsideExtra:12.5};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,70),outsideBase:safeRate(data.outside_first_fish_1_2,110),insideExtra:safeRate(data.inside_each_extra_fish,10),outsideExtra:safeRate(data.outside_each_extra_fish,12.5)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
 
 async function loadStoreProducts(){
   const grid=$('productGrid');
