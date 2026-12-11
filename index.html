@@ -1360,7 +1360,22 @@ function renderFishCareGiftPage(){
  $('giftPageCount').textContent=`Book ${activeGiftGuideIndex+1}/${customerFishGiftGuides.length} · Page ${giftCurrentPage+1}/${activeGiftGuidePages.length}`;
  $('giftPrevPage').disabled=giftCurrentPage<=0;$('giftNextPage').disabled=giftCurrentPage>=activeGiftGuidePages.length-1;
 }
-$('openFishCareGift')?.addEventListener('click',()=>{const card=$('fishCareGiftCard');if(!card||!customerFishGiftGuides.length)return;card.classList.add('gift-opening');setTimeout(()=>{card.classList.remove('gift-opening');openFishCareGiftBook();},620);});
+document.addEventListener('click',(event)=>{
+ const button=event.target.closest('#openFishCareGift');
+ if(!button)return;
+ if(button.disabled)return;
+ if(!customerFishGiftGuides.length){
+  alert('Fish Care Guide এখনো লোড হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।');
+  return;
+ }
+ const card=document.getElementById('fishCareGiftCard');
+ if(!card)return;
+ card.classList.add('gift-opening');
+ setTimeout(()=>{
+  card.classList.remove('gift-opening');
+  openFishCareGiftBook();
+ },620);
+});
 $('giftPrevPage').addEventListener('click',()=>{giftCurrentPage=Math.max(0,giftCurrentPage-1);renderFishCareGiftPage();});
 $('giftNextPage').addEventListener('click',()=>{giftCurrentPage=Math.min(activeGiftGuidePages.length-1,giftCurrentPage+1);renderFishCareGiftPage();});
 $('giftPrintPdf').addEventListener('click',()=>{
