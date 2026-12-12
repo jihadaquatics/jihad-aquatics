@@ -483,6 +483,54 @@ header,.site-header,.navbar{background:linear-gradient(120deg,#063f49,#087f83)!i
 button,.btn{border-radius:12px;transition:transform .18s ease,box-shadow .18s ease}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #32b8b0;outline-offset:2px}
 input,select,textarea{color:#15343a;background:#fff}
+
+
+/* Page-like navigation surfaces: full viewport, no dimmed popup treatment. */
+.modal-backdrop{background:#f7fbfa!important;backdrop-filter:none!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+.modal-backdrop .modal{border-radius:0!important;box-shadow:none!important;border:0!important}
+.modal-backdrop .close-btn{min-width:42px;min-height:42px}
+.modal-backdrop .modal-head{display:flex;align-items:center;justify-content:space-between}
+
+/* FINAL CUSTOMER EXPERIENCE OVERRIDES — premium ocean green + white */
+:root{--bg:#f4faf8;--bg2:#eaf5f1;--panel:#fff;--panel2:#edf7f4;--cyan:#087f83;--cyan2:#0a777a;--green:#16845d;--white:#17383b;--muted:#607b7b;--line:#d7e8e3;--radius:18px;--ja-ocean:#064b50;--ja-teal:#087f83;--ja-mint:#e8f5f2;--ja-paper:#f7fbfa}
+html,body{background:var(--ja-paper);color:#17383b}
+body{font-family:'Manrope','Hind Siliguri',sans-serif}
+.header{background:rgba(6,75,80,.97)!important;color:#fff;border-bottom:1px solid rgba(255,255,255,.14)}
+.brand-name,.brand-tag{color:#fff}.brand-mark{color:#9ff0e2;border-color:#8adfd2}
+.hero{background:linear-gradient(90deg,rgba(3,55,58,.90),rgba(3,55,58,.48) 58%,rgba(3,55,58,.10)),linear-gradient(0deg,rgba(3,55,58,.35),transparent 45%),url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=2000&q=85') center/cover}
+.section{color:#17383b}.section-title{color:#153b3e}.section-sub,.product-info p,.feature-card p,.about-copy p{color:#617b7b}
+.category-card,.product-card,.feature-card,.contact-panel{background:#fff;border-color:#d7e8e3;color:#17383b;box-shadow:0 8px 26px rgba(6,63,73,.06)}
+.product-category,.eyebrow{color:#087f83}.product-price{color:#087f83}.product-info h3,.category-card h3,.feature-card h3{color:#17383b}
+.search-box input,.filter-select select,.field input,.field select,.field textarea{background:#fff;color:#17383b;border-color:#d1e3df}
+.add-btn{border-color:#087f83;color:#087f83}.add-btn:hover,.btn-primary{background:#087f83;color:#fff}
+.btn-outline{border-color:#087f83;color:#087f83}.btn-outline:hover{background:#e5f5f1}
+.drawer{background:#fff;color:#17383b}.drawer-links a{color:#24484a}.drawer-note{background:#edf7f4;color:#55716f}
+.footer{background:#063f49;color:#fff}.footer p,.footer a{color:#d1e5e2}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:1200;background:#f7fbfa;overflow-y:auto;padding:0;align-items:stretch;justify-content:stretch}
+.modal-backdrop.show{display:block!important}
+.modal-backdrop .modal{width:100%;max-width:none;min-height:100dvh;max-height:none;overflow:visible;margin:0;padding:24px max(4vw,16px) 48px;background:#f7fbfa;color:#17383b;border:0;border-radius:0;box-shadow:none}
+.modal-backdrop .modal>*{max-width:1100px;margin-left:auto;margin-right:auto}
+.modal-head{position:sticky;top:0;z-index:2;background:#f7fbfa;padding:10px 0 16px;border-bottom:1px solid #dcebe6}
+.modal-head h2{color:#123f42}
+.close-btn{background:#e5f3ef;color:#14585a}
+.cart-items .cart-item,.payment-box,.payment-method{background:#fff;color:#17383b;border-color:#d7e8e3}
+.cart-item small,.tracking-help{color:#607b7b}
+.cart-total{border-color:#d7e8e3}.total-line strong{color:#087f83}
+.checkout-progress-step{background:#fff;border-color:#d7e8e3;color:#607b7b}
+.checkout-progress-step.active{background:#e5f5f1;color:#087f83;border-color:#087f83}
+.checkout-progress-step.done{color:#16845d}
+.payment-box h3,.payment-account-number{color:#087f83}
+.payment-instruction{color:#45676a}.notice{background:#e8f5f2;color:#24595a}
+.status-message{background:#edf7f4;color:#45676a}
+.receipt-paper{background:#fff;color:#17383b}
+.gift-book-page{background:#fff;color:#17383b}
+body.customer-page-open{overflow:hidden}
+#productDetailPage{background:#f7fbfa}
+#productDetailPage .product-detail-info h2{color:#17383b}
+#productDetailPage .product-detail-price{color:#087f83}
+#productDetailPage .product-detail-main-image{background:#eaf5f1}
+@media(max-width:650px){.modal-backdrop .modal{padding:15px 14px 35px}.modal-head{padding-top:8px}.checkout-progress{grid-template-columns:repeat(5,minmax(0,1fr))}.checkout-progress-step{font-size:9px;padding:7px 2px}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -564,6 +612,18 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
 #productDetailsContent .detail-qty button{pointer-events:auto;touch-action:manipulation}
 #productDetailsContent .detail-actions{position:static}
 @media(max-width:650px){.product-detail-page{padding:24px 0 50px}#productDetailsContent .product-detail-layout{grid-template-columns:1fr}#productDetailsContent .product-detail-main-image{height:auto;max-height:300px;aspect-ratio:1.15/1}}
+</style>
+
+<style id="ja-final-full-page-navigation">
+/* These are full-screen customer pages, not centered popup dialogs. */
+.modal-backdrop{display:none!important;position:fixed!important;inset:0!important;z-index:1200!important;background:#f7fbfa!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important;overflow-y:auto!important;backdrop-filter:none!important}
+.modal-backdrop.show{display:block!important}
+.modal-backdrop .modal{display:block!important;width:100%!important;max-width:none!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:20px max(4vw,16px) 48px!important;overflow:visible!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#f7fbfa!important;color:#17383b!important}
+.modal-backdrop .modal-head{position:sticky!important;top:0!important;z-index:8!important;background:#f7fbfa!important;padding:10px 0 14px!important;border-bottom:1px solid #dcebe6!important}
+.modal-backdrop .modal-head h2{color:#123f42!important}
+.modal-backdrop .close-btn{background:#e5f3ef!important;color:#14585a!important;min-width:42px!important;min-height:42px!important}
+body.customer-page-open{overflow:hidden!important}
+@media(max-width:650px){.modal-backdrop .modal{padding:14px 13px 38px!important}.modal-backdrop .modal-head{padding-top:8px!important}}
 </style>
 </head>
 
@@ -682,20 +742,23 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
     <div class="modal-head"><h2>Checkout</h2><button class="close-btn" data-close="checkoutModal">×</button></div>
     <div class="checkout-progress" aria-label="Checkout progress">
       <div class="checkout-progress-step active" data-progress-step="1">1. Customer</div>
-      <div class="checkout-progress-step" data-progress-step="2">2. Location</div>
-      <div class="checkout-progress-step" data-progress-step="3">3. Address</div>
-      <div class="checkout-progress-step" data-progress-step="4">4. Payment</div>
+      <div class="checkout-progress-step" data-progress-step="2">2. District</div>
+      <div class="checkout-progress-step" data-progress-step="3">3. Thana</div>
+      <div class="checkout-progress-step" data-progress-step="4">4. Address</div>
+      <div class="checkout-progress-step" data-progress-step="5">5. Payment</div>
     </div>
     <form id="checkoutForm" class="checkout-form">
 
       <div class="checkout-step" data-checkout-step="1"><h3>Step 1 — Customer Information</h3><div class="field"><label for="customerName">Full Name</label><input id="customerName" required placeholder="Enter your full name"></div><div class="field"><label for="customerPhone">Phone Number</label><input id="customerPhone" required inputmode="tel" placeholder="01XXXXXXXXX"></div><button type="button" class="btn btn-primary" id="checkoutNext1">Continue</button></div>
-      <div class="checkout-step" data-checkout-step="2" hidden><h3>Step 2 — Delivery Location</h3>
+      <div class="checkout-step" data-checkout-step="2" hidden><h3>Step 2 — Select District / জেলা</h3>
         <div class="field"><label for="customerDistrict">District / জেলা</label><select id="customerDistrict" required disabled><option value="">Select District</option></select></div>
+        <div class="field"><label for="deliveryChargeDisplay">Estimated Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select district first"></div>
+        <button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div>
+      <div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Select Thana / Upazila</h3>
         <div class="field"><label for="customerThana">Thana / Upazila</label><select id="customerThana" required disabled><option value="">Select Thana / Upazila</option></select></div>
-        <div class="field"><label for="deliveryChargeDisplay">Delivery Charge</label><input id="deliveryChargeDisplay" readonly value="Select location first"></div>
         <section id="liveDeliveryPreference" class="live-delivery-preference" hidden>
           <h4>Live Fish / Plant Courier Selection</h4>
-          <p>আপনার পছন্দের Courier Logo-সহ নির্বাচন করুন এবং নিচে আপনার পছন্দের Branch-এর নাম লিখুন। Final booking Admin নিশ্চিত করবেন।</p>
+          <p>আপনার পছন্দের Courier নির্বাচন করুন এবং নিচে পছন্দের Branch-এর নাম লিখুন। Final booking Admin নিশ্চিত করবেন।</p>
           <div class="field courier-choice-field"><label>Select Courier</label>
             <div class="courier-choice-cards" role="group" aria-label="Select Courier">
               <button type="button" class="courier-choice-card" data-courier-choice="AJR"><span class="courier-choice-logo ajr-logo"><strong>AJR</strong><small>COURIER</small></span><span><b>A.J.R. Courier</b><small>Live Fish & Plants</small></span><span class="courier-choice-check">✓</span></button>
@@ -703,11 +766,10 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
             </div>
             <select id="preferredCourier" aria-label="Selected courier" required><option value="">Select Courier</option><option value="AJR">A.J.R. Courier</option><option value="SUNDARBAN">Sundarban Courier</option></select>
           </div>
-          <div class="field courier-branch-field"><label for="preferredCourierBranch">Your Preferred Branch Name <span style="font-weight:400;color:#68818c">(Optional)</span></label><input id="preferredCourierBranch" type="text" maxlength="120" autocomplete="off" placeholder="যেমন: Mirpur Branch / আপনার পছন্দের Branch-এর নাম লিখুন"><small class="tracking-help">Branch-এর নাম নিজের মতো করে লিখুন। Admin final courier booking-এর আগে যাচাই করবেন।</small></div>
-          <small class="tracking-help">Courier-এর বাইরে অন্য কোনো delivery option এখানে দেখানো হবে না। Final delivery decision ও booking Admin নিশ্চিত করবেন।</small>
+          <div class="field courier-branch-field"><label for="preferredCourierBranch">Your Preferred Branch Name <span style="font-weight:400;color:#68818c">(Optional)</span></label><input id="preferredCourierBranch" type="text" maxlength="120" autocomplete="off" placeholder="যেমন: Mirpur Branch / আপনার পছন্দের Branch-এর নাম লিখুন"><small class="tracking-help">Branch-এর নাম নিজের মতো করে লিখুন। Admin final booking-এর আগে যাচাই করবেন।</small></div>
         </section>
-        <button type="button" class="btn btn-outline" id="checkoutBack2">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext2">Continue</button></div><div class="checkout-step" data-checkout-step="3" hidden><h3>Step 3 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
-      <div class="checkout-step" data-checkout-step="4" hidden><h3>Step 4 — Payment & Order Summary</h3>
+        <button type="button" class="btn btn-outline" id="checkoutBackThana">Back</button> <button type="button" class="btn btn-primary" id="checkoutNextThana">Continue</button></div><div class="checkout-step" data-checkout-step="4" hidden><h3>Step 4 — Full Delivery Address</h3><div class="field"><label for="customerAddress">House, Road, Area & Landmark</label><textarea id="customerAddress" required placeholder="বাসা/রোড, এলাকা, পরিচিত স্থান"></textarea></div><button type="button" class="btn btn-outline" id="checkoutBack3">Back</button> <button type="button" class="btn btn-primary" id="checkoutNext3">Continue to Payment</button></div>
+      <div class="checkout-step" data-checkout-step="5" hidden><h3>Step 5 — Payment & Order Summary</h3>
       <div class="field"><label for="couponCode">Coupon Code (Optional)</label><div class="coupon-apply-row"><input id="couponCode" placeholder="Enter coupon code"><button type="button" class="btn btn-outline" id="applyCouponBtn">Apply</button></div><small id="couponMessage" class="tracking-help" aria-live="polite"></small></div>
 
       <div class="payment-box">
@@ -756,13 +818,14 @@ const SUPABASE_URL = "https://qfuiaswbpmiwsjdxcscm.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_-1zP_H633S_FlfELgtT3yg_xF41NaRK";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let products = [];
-const cart = [];
+const cart = (()=>{try{const saved=JSON.parse(localStorage.getItem('jaCart')||'[]');return Array.isArray(saved)?saved:[];}catch(_){return [];}})();
+let customerPageStack=[];
 let checkoutItemsOverride = null;
 const checkoutItems = () => checkoutItemsOverride || cart;
 const checkoutSubtotal = () => checkoutItems().reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
 let selectedPaymentMethod = 'bkash';
 let appliedCoupon = null;
-let fishDeliveryRates={insideBase:70,outsideBase:110,insideExtra:10,outsideExtra:12.5};
+let fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};
 
 // JIHAD AQUATICS fish-count delivery rule (authoritative display calculation).
 function countFish(items){
@@ -774,14 +837,19 @@ function countFish(items){
   return total+qty*(label.includes('pair')?2:1);
  },0);
 }
+function countFishUnits(items){
+ const result={single:0,pair:0};
+ (items||[]).forEach(item=>{const isFish=String(item.product_type||'').toLowerCase()==='fish'||item.is_live_fish===true;if(!isFish)return;const qty=Math.max(0,Number(item.quantity)||0);const label=String(item.variantLabel||item.option_value||'').toLowerCase();if(label.includes('pair'))result.pair+=qty;else result.single+=qty;});
+ return result;
+}
 function safeRate(value,fallback){const n=Number(value);return Number.isFinite(n)&&n>=0?n:fallback;}
 function calculateFishDelivery(items,district){
  const fish=countFish(items);
  if(!district)return {fish,fee:0,base:0,extra:0,perFish:0,zone:''};
  if(fish===0)return {fish,fee:0,base:0,extra:0,perFish:0,zone:district==='Dhaka'?'inside':'outside'};
  const inside=String(district).trim().toLowerCase()==='dhaka';
- const base=safeRate(inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,inside?70:110);
- const perFish=safeRate(inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra,inside?10:12.5);
+ const base=safeRate(inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,inside?70:120);
+ const perFish=safeRate(inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra,inside?7.5:10);
  const extra=Math.max(0,fish-2)*perFish;
  return {fish,fee:base+extra,base,extra,perFish,zone:inside?'inside':'outside'};
 }
@@ -789,7 +857,7 @@ function deliveryExplanation(d){
  if(!d.zone)return 'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।';
  if(d.fish===0)return 'এই অর্ডারে লাইভ ফিশ নেই।';
  const place=d.zone==='inside'?'ঢাকার ভিতরে':'ঢাকার বাইরে';
- const extraPairs=Math.max(0,d.fish-2)/2; const perPair=d.perFish*2; return `প্রথম Pair (২টি মাছ) ৳${d.base} (${place}) + অতিরিক্ত ${extraPairs.toLocaleString('en-BD')} Pair × ৳${perPair} = ৳${Number(d.fee).toLocaleString('en-BD')}। ১টি Male/Female = ০.৫ Pair।`;
+ const extraPairs=Math.max(0,d.fish-2)/2; const perPair=d.perFish*2; return `প্রথম Fish অথবা Pair ৳${d.base} (${place}) + অতিরিক্ত মাছের চার্জ ৳${Number(d.extra).toLocaleString('en-BD')} = ৳${Number(d.fee).toLocaleString('en-BD')}। অতিরিক্ত Pair: ৳${perPair}; অতিরিক্ত Single Fish: ৳${d.perFish}।`;
 }
 
 function renderCheckoutSummary(showCustomer=false){
@@ -804,7 +872,7 @@ function renderCheckoutSummary(showCustomer=false){
   const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
   const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div><div><small>Courier Branch</small><strong>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</strong></div>`:''}</div>`:'';
   const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
-  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Pair (২টি মাছ): ঢাকার ভিতরে ৳৭০, বাইরে ৳১১০। প্রতি অতিরিক্ত Pair: ভিতরে ৳২০, বাইরে ৳২৫। ১টি Male/Female = অর্ধেক Pair।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
+  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div><p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}<br>প্রথম Fish অথবা Pair: ঢাকার ভিতরে ৳৭০, বাইরে ৳১২০। অতিরিক্ত Pair: ভিতরে ৳১৫, বাইরে ৳২০। অতিরিক্ত Single Fish: ভিতরে ৳৭.৫০, বাইরে ৳১০।</p><div class="total-line grand-total"><span>Total</span><strong>৳${(district?total:Math.max(0,subtotal-discount)).toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>60% Advance</span><strong>৳${Math.ceil((district?total:Math.max(0,subtotal-discount))*.6).toLocaleString('en-BD')}</strong></div><div class="total-line"><span>40% Due on Delivery</span><strong>৳${(district?total-Math.ceil(total*.6):Math.max(0,subtotal-discount)-Math.ceil(Math.max(0,subtotal-discount)*.6)).toLocaleString('en-BD')}</strong></div></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -844,16 +912,30 @@ document.querySelectorAll('a[href^="#"]').forEach(link=>{
   });
 });
 
-/* MODALS */
-function showModal(id){$(id).classList.add('show')}
-function hideModal(id){$(id).classList.remove('show')}
-
+/* FULL-PAGE CUSTOMER VIEWS — no popup/modal interactions */
+function showModal(id){
+  const target=$(id); if(!target)return;
+  const current=document.querySelector('.modal-backdrop.show');
+  if(current && current.id!==id) customerPageStack.push(current.id);
+  else if(!current) customerPageStack=[];
+  document.querySelectorAll('.modal-backdrop').forEach(x=>x.classList.remove('show'));
+  target.classList.add('show');
+  document.body.classList.add('customer-page-open');
+  try{history.pushState({jaPage:id},'',`#${id}`);}catch(_){}
+  window.scrollTo({top:0,behavior:'instant'});
+  try{localStorage.setItem('jaCurrentPage',id);}catch(_){}
+}
+function hideModal(id){
+  const target=$(id); if(target)target.classList.remove('show');
+  const previous=customerPageStack.pop();
+  if(previous && $(previous)){ $(previous).classList.add('show'); try{localStorage.setItem('jaCurrentPage',previous);}catch(_){} }
+  else { document.body.classList.remove('customer-page-open'); try{localStorage.setItem('jaCurrentPage','home');}catch(_){} }
+  window.scrollTo({top:0,behavior:'instant'});
+}
 document.querySelectorAll('[data-close]').forEach(btn=>{
-  btn.addEventListener('click',()=>{hideModal(btn.dataset.close);if(btn.dataset.close==='checkoutModal'){checkoutItemsOverride=null;appliedCoupon=null;}});
-});
-document.querySelectorAll('.modal-backdrop').forEach(modal=>{
-  modal.addEventListener('click',e=>{
-    if(e.target===modal){hideModal(modal.id);if(modal.id==='checkoutModal'){checkoutItemsOverride=null;appliedCoupon=null;}}
+  btn.addEventListener('click',()=>{
+    hideModal(btn.dataset.close);
+    if(btn.dataset.close==='checkoutModal'){checkoutItemsOverride=null;appliedCoupon=null;}
   });
 });
 
@@ -1015,12 +1097,14 @@ function renderProductDetails(){
 }
 
 function closeProductDetailsPage(){
+  try{localStorage.removeItem('jaActiveProduct');}catch(_){}
   $('productDetailPage').hidden=true;
   $('menuPage').hidden=true;
   $('products').hidden=false;
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function openProductDetails(productId){
+  try{localStorage.setItem('jaActiveProduct',String(productId));}catch(_){}
   activeDetailProduct=products.find(p=>String(p.id)===String(productId));
   if(!activeDetailProduct)return;
   detailQuantity=1;detailImageIndex=0;
@@ -1097,6 +1181,7 @@ function addToCart(productId,variantId=null){
 }
 
 function updateCartCount(){
+  try{localStorage.setItem('jaCart',JSON.stringify(cart));}catch(_){}
   $('cartCount').textContent=cart.reduce((sum,item)=>sum+item.quantity,0);
 }
 
@@ -1202,11 +1287,12 @@ $('checkoutOpen').addEventListener('click',()=>{
 });
 
 /* CHECKOUT STEPS & BANGLADESH-WIDE DISTRICT -> THANA CASCADE (NO DIVISION FIELD) */
-function checkoutStep(n){document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=Number(x.dataset.checkoutStep)!==n);document.querySelectorAll('[data-progress-step]').forEach(x=>{const step=Number(x.dataset.progressStep);x.classList.toggle('active',step===n);x.classList.toggle('done',step<n);});const modal=$('checkoutModal');modal.scrollTop=0;}
+function checkoutStep(n){document.querySelectorAll('.checkout-step').forEach(x=>x.hidden=Number(x.dataset.checkoutStep)!==n);document.querySelectorAll('[data-progress-step]').forEach(x=>{const step=Number(x.dataset.progressStep);x.classList.toggle('active',step===n);x.classList.toggle('done',step<n);});const modal=$('checkoutModal');modal.scrollTop=0;window.scrollTo({top:0,behavior:'instant'});}
 $('checkoutNext1').onclick=()=>{if(!$('customerName').value.trim()||!/^01[3-9]\d{8}$/.test($('customerPhone').value.trim().replace(/[\s-]/g,''))){alert('সঠিক Name ও ১১ সংখ্যার Phone Number দিন।');return;}checkoutStep(2);};
 $('checkoutBack2').onclick=()=>checkoutStep(1);
-$('checkoutBack3').onclick=()=>checkoutStep(2);
-$('checkoutBack4').onclick=()=>checkoutStep(3);
+$('checkoutBackThana').onclick=()=>checkoutStep(2);
+$('checkoutBack3').onclick=()=>checkoutStep(3);
+$('checkoutBack4').onclick=()=>checkoutStep(4);
 let bdLocations=[];
 function hasLiveDeliveryItems(items=checkoutItems()){
  return (items||[]).some(item=>item?.is_live_fish===true||['fish','plant'].includes(String(item?.product_type||'').toLowerCase()));
@@ -1229,13 +1315,26 @@ async function loadBangladeshLocations(){
 $('customerDistrict').addEventListener('change',()=>{const d=bdLocations.find(x=>x.name===$('customerDistrict').value);fillLocationSelect($('customerThana'),[...(d?.upazilas||[]),...(d?.thanas||[])].filter((x,i,a)=>a.findIndex(y=>String(y.id)===String(x.id))===i),'Select Thana / Upazila');if(appliedCoupon){appliedCoupon=null;$('couponMessage').textContent='District changed. Please apply the coupon again.';}updateDeliveryDisplay();});
 $('customerThana').addEventListener('change',()=>updateDeliveryDisplay());
 function updateDeliveryDisplay(){const d=calculateFishDelivery(checkoutItems(),$('customerDistrict').value);$('deliveryChargeDisplay').value=!$('customerDistrict').value?'Select district first':`৳${d.fee.toLocaleString('en-BD')} — ${deliveryExplanation(d)}`;renderCheckoutSummary(false);}
-$('checkoutNext2').onclick=()=>{if(!$('customerDistrict').value||!$('customerThana').value){alert('District ও Thana / Upazila নির্বাচন করুন।');return;}if(hasLiveDeliveryItems()&&!$('preferredCourier').value){alert('Live Fish/Plant order-এর জন্য একটি Courier নির্বাচন করুন।');return;}checkoutStep(3);};
-$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}renderCheckoutSummary(true);checkoutStep(4);};
+$('checkoutNext2').onclick=()=>{if(!$('customerDistrict').value){alert('District নির্বাচন করুন।');return;}checkoutStep(3);};
+$('checkoutNextThana').onclick=()=>{if(!$('customerThana').value){alert('Thana / Upazila নির্বাচন করুন।');return;}if(hasLiveDeliveryItems()&&!$('preferredCourier').value){alert('Live Fish/Plant order-এর জন্য একটি Courier নির্বাচন করুন।');return;}checkoutStep(4);};
+$('checkoutNext3').onclick=()=>{if(!$('customerAddress').value.trim()){alert('Full Address লিখুন।');return;}renderCheckoutSummary(true);checkoutStep(5);};
 loadBangladeshLocations();
+
+/* Persist checkout draft across page changes and browser refresh. */
+function saveCheckoutDraft(){
+ try{const draft={};['customerName','customerPhone','customerDistrict','customerThana','customerAddress','preferredCourier','preferredCourierBranch','couponCode','transactionId','paymentNumber'].forEach(id=>{const el=$(id);if(el)draft[id]=el.value;});draft.step=Number(document.querySelector('.checkout-step:not([hidden])')?.dataset.checkoutStep||1);localStorage.setItem('jaCheckoutDraft',JSON.stringify(draft));}catch(_){}
+}
+function restoreCheckoutDraft(){
+ try{const d=JSON.parse(localStorage.getItem('jaCheckoutDraft')||'{}');Object.entries(d).forEach(([id,value])=>{const el=$(id);if(el&&id!=='customerThana'&&id!=='customerDistrict')el.value=value;});if(d.customerDistrict&&$('customerDistrict'))$('customerDistrict').dataset.restoreValue=d.customerDistrict;if(d.customerThana&&$('customerThana'))$('customerThana').dataset.restoreValue=d.customerThana;if(d.preferredCourier){$('preferredCourier').value=d.preferredCourier;$('preferredCourier').dispatchEvent(new Event('change'));}}catch(_){}
+}
+document.getElementById('checkoutForm')?.addEventListener('input',saveCheckoutDraft);
+document.getElementById('checkoutForm')?.addEventListener('change',saveCheckoutDraft);
+restoreCheckoutDraft();
+
 
 /* COUPON VALIDATION: applying only previews; redemption happens atomically with order creation. */
 $('couponCode').addEventListener('input',()=>{appliedCoupon=null;$('couponMessage').textContent='';renderCheckoutSummary(false);});
-$('applyCouponBtn').addEventListener('click',async()=>{const code=$('couponCode').value.trim().toUpperCase();if(!$('customerDistrict').value){$('couponMessage').textContent='Select your district before applying a coupon.';return;}if(!code){appliedCoupon=null;$('couponMessage').textContent='Enter a coupon code first.';renderCheckoutSummary(false);return;}const subtotal=checkoutSubtotal(),fish=countFish(checkoutItems()),district=$('customerDistrict').value;try{$('applyCouponBtn').disabled=true;$('couponMessage').textContent='Validating coupon...';const {data,error}=await db.rpc('validate_coupon_code',{p_code:code,p_district:district,p_fish_count:fish,p_subtotal:subtotal});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Coupon is not valid.');appliedCoupon={code,discount:Number(data.discount_amount||0),discount_type:data.discount_type};$('couponMessage').textContent=`Coupon applied — ৳${appliedCoupon.discount.toLocaleString('en-BD')} discount.`;renderCheckoutSummary(false);}catch(err){appliedCoupon=null;$('couponMessage').textContent=err.message||'Coupon validation failed.';renderCheckoutSummary(false);}finally{$('applyCouponBtn').disabled=false;}});
+$('applyCouponBtn').addEventListener('click',async()=>{const code=$('couponCode').value.trim().toUpperCase();if(!$('customerDistrict').value){$('couponMessage').textContent='Select your district before applying a coupon.';return;}if(!code){appliedCoupon=null;$('couponMessage').textContent='Enter a coupon code first.';renderCheckoutSummary(false);return;}const subtotal=checkoutSubtotal(),units=countFishUnits(checkoutItems()),district=$('customerDistrict').value;try{$('applyCouponBtn').disabled=true;$('couponMessage').textContent='Validating coupon...';const {data,error}=await db.rpc('validate_coupon_code',{p_code:code,p_district:district,p_single_fish_count:units.single,p_pair_count:units.pair,p_subtotal:subtotal});if(error)throw error;if(!data?.success)throw new Error(data?.error||'Coupon is not valid.');appliedCoupon={code,discount:Number(data.discount_amount||0),discount_type:data.discount_type};$('couponMessage').textContent=`Coupon applied — ৳${appliedCoupon.discount.toLocaleString('en-BD')} discount.`;renderCheckoutSummary(false);}catch(err){appliedCoupon=null;$('couponMessage').textContent=err.message||'Coupon validation failed.';renderCheckoutSummary(false);}finally{$('applyCouponBtn').disabled=false;}});
 
 let customerPaymentMethods=[];
 function renderCustomerPaymentMethods(){
@@ -1314,7 +1413,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
     if(!checkoutItemsOverride){cart.splice(0,cart.length);updateCartCount();renderCart();}
     checkoutItemsOverride=null;
     $('checkoutForm').reset(); $('preferredCourierBranch').value=''; appliedCoupon=null; $('couponMessage').textContent=''; const firstEnabledMethod=customerPaymentMethods.find(m=>m.is_enabled);selectedPaymentMethod=firstEnabledMethod?.method_name||'bKash';renderCustomerPaymentMethods();
-    hideModal('checkoutModal');showModal('receiptModal');
+    hideModal('checkoutModal');customerPageStack=[];showModal('receiptModal');try{localStorage.removeItem('jaCheckoutDraft');}catch(_){}
   }catch(err){
     console.error('Order submission failed:',err);
     alert(err?.message||'অর্ডার জমা দেওয়া যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।');
@@ -1549,7 +1648,7 @@ function showOrderReceipt(order,items){
      <div class="receipt-lower">
        <section class="receipt-order-info"><h4>Order Information</h4>
          <p><span>Delivery Type</span><b>${escapeHTML(deliveryType)}</b></p>
-         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম Pair-এর পর প্রতি অতিরিক্ত Pair-এর চার্জ যোগ হয়েছে (Inside ৳২০ / Outside ৳২৫; অর্ধেক Pair হলে অর্ধেক চার্জ)।</p>
+         <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p><p style="font-size:11px;line-height:1.55;color:#526b70">${escapeHTML(receiptDeliveryText)} প্রথম Fish বা Pair-এর পর অতিরিক্ত Pair: Inside ৳১৫ / Outside ৳২০; অতিরিক্ত Single Fish: Inside ৳৭.৫০ / Outside ৳১০।</p>
          <p><span>Payment Method</span><b>${escapeHTML(paymentLabel)}</b></p>
          <p><span>Payment Status</span><b>Pending Verification</b></p>
          <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
@@ -1599,7 +1698,7 @@ if($('contactForm'))$('contactForm').addEventListener('submit',e=>{
   );
 });
 
-async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:70,outsideBase:110,insideExtra:10,outsideExtra:12.5};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,70),outsideBase:safeRate(data.outside_first_fish_1_2,110),insideExtra:safeRate(data.inside_each_extra_fish,10),outsideExtra:safeRate(data.outside_each_extra_fish,12.5)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
+async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:70,outsideBase:120,insideExtra:7.5,outsideExtra:10};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,70),outsideBase:safeRate(data.outside_first_fish_1_2,120),insideExtra:safeRate(data.inside_each_extra_fish,7.5),outsideExtra:safeRate(data.outside_each_extra_fish,10)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
 
 async function loadStoreProducts(){
   const grid=$('productGrid');
@@ -1660,7 +1759,7 @@ async function loadStoreProducts(){
 }
 updateCartCount();
 loadCustomerPaymentInfo();
-loadFishDeliveryRates().then(loadStoreProducts);
+loadFishDeliveryRates().then(async()=>{await loadStoreProducts();try{const savedProduct=localStorage.getItem('jaActiveProduct');if(savedProduct)openProductDetails(savedProduct);else if(localStorage.getItem('jaCurrentPage')==='cartModal'&&cart.length){renderCart();showModal('cartModal');}}catch(_){}});
 </script>
 
 </body>
