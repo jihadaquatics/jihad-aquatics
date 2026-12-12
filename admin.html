@@ -174,7 +174,38 @@ body{background:#f4f9f8;color:var(--admin-ink)}
 input,select,textarea{color:#15343a;background:#fff}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #32b8b0;outline-offset:2px}
 
-.admin-courier-mark{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:center;min-width:42px;height:34px;padding:2px 5px;border-radius:8px;background:linear-gradient(145deg,#e8f8fc,#c8e9f1);border:1px solid #8bcbd8;color:#07566a;margin:2px 5px 2px 0;line-height:1}.admin-courier-mark b{font:900 12px Arial,sans-serif}.admin-courier-mark small{font:800 6px Arial,sans-serif;letter-spacing:1px;margin-top:2px}.admin-sundarban-mark{background:linear-gradient(145deg,#eff9ee,#d2e9ce);border-color:#a9d0a0;color:#24703e}
+.admin-courier-name{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #d7e8e3;border-radius:8px;background:#f5faf8;color:#315b5d;font-weight:700;font-size:12px}.admin-courier-mark{display:inline-flex;vertical-align:middle;flex-direction:column;align-items:center;justify-content:center;min-width:42px;height:34px;padding:2px 5px;border-radius:8px;background:linear-gradient(145deg,#e8f8fc,#c8e9f1);border:1px solid #8bcbd8;color:#07566a;margin:2px 5px 2px 0;line-height:1}.admin-courier-mark b{font:900 12px Arial,sans-serif}.admin-courier-mark small{font:800 6px Arial,sans-serif;letter-spacing:1px;margin-top:2px}.admin-sundarban-mark{background:linear-gradient(145deg,#eff9ee,#d2e9ce);border-color:#a9d0a0;color:#24703e}
+
+
+/* FINAL ADMIN EXPERIENCE — premium, calm, official operations workspace */
+:root{--admin-ocean:#063f49;--admin-teal:#087f83;--admin-mint:#e8f5f2;--admin-ink:#15343a}
+body{background:radial-gradient(ellipse at 90% 0%,rgba(8,127,131,.07),transparent 32%),#f4f9f8!important;color:var(--admin-ink)!important}
+header{background:linear-gradient(100deg,#063f49,#075b63)!important;box-shadow:0 8px 28px rgba(6,63,73,.14)!important}
+#sidebar,aside{background:linear-gradient(180deg,#063f49,#075b63)!important}
+#navigation button{width:100%;text-align:left;min-height:42px;border-radius:10px;margin:3px 0;padding:10px 13px;background:transparent;color:#eaf8f6;box-shadow:none;border:1px solid transparent}
+#navigation button.active,#navigation button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.18);color:#fff;transform:translateX(2px)}
+.page{animation:adminPageIn .18s ease-out}
+@keyframes adminPageIn{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+.stat,.panel,.table-wrap{border:1px solid #d9e8e4!important;box-shadow:0 8px 26px rgba(6,63,73,.055)!important}
+.stat strong{color:#087f83!important}
+.page h2{color:#123f42!important;font-weight:800;letter-spacing:-.5px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #32b8b0!important;outline-offset:2px}
+.order-detail-backdrop{position:fixed!important;inset:0!important;z-index:500!important;display:none!important;background:#f5faf8!important;padding:0!important;overflow:auto!important;backdrop-filter:none!important}
+.order-detail-backdrop.open{display:block!important}
+.order-detail-card{width:100%!important;max-width:none!important;min-height:100dvh!important;margin:0!important;padding:24px max(3vw,18px) 48px!important;border-radius:0!important;box-shadow:none!important;background:#f7fbfa!important;color:#17383b!important}
+.order-detail-head{position:sticky!important;top:0!important;background:#f7fbfa!important;z-index:3!important;padding:10px 0 14px!important;border-bottom:1px solid #dcebe6!important}
+.order-detail-box,.admin-cash-memo{background:#fff!important}
+@media(max-width:760px){main{padding:18px 13px!important}header{padding:0 12px!important}.order-detail-card{padding:16px 12px 36px!important}}
+@media(prefers-reduced-motion:reduce){.page{animation:none!important}}
+
+/* Admin detail workflows are full-page views, never centered popups. */
+.order-detail-backdrop{position:fixed!important;inset:0!important;z-index:100!important;display:none;background:#f5faf8!important;padding:0!important;overflow:auto!important;backdrop-filter:none!important}
+.order-detail-backdrop.open{display:block!important}
+.order-detail-card{width:100%!important;max-width:none!important;min-height:100dvh;margin:0!important;padding:24px max(3vw,16px)!important;border-radius:0!important;box-shadow:none!important;background:#f7fbfa!important;color:#17383b}
+.order-detail-head{position:sticky;top:0;background:#f7fbfa;z-index:2;padding:10px 0 14px}
+.order-detail-box{background:#fff}
+@media print{#orderDetailModal .order-detail-card{min-height:0!important;padding:0!important}}
+
 </style>
 </head>
 <body>
@@ -1067,7 +1098,7 @@ let deliveryJobsCache=[];
 let logisticsOrdersCache=[];
 const courierNames={AJR:'A.J.R. Courier',SUNDARBAN:'Sundarban Courier',STEADFAST:'Steadfast Courier',OWN:'Own Delivery'};
 function courierLabel(code){return courierNames[code]||code||'—';}
-function courierLogoHTML(code){const c=String(code||'').toUpperCase();if(c==='AJR')return '<span class="admin-courier-mark admin-ajr-mark"><b>AJR</b><small>COURIER</small></span>';if(c==='SUNDARBAN')return '<span class="admin-courier-mark admin-sundarban-mark"><b>SC</b><small>COURIER</small></span>';return '<span class="admin-courier-mark"><b>'+esc(c||'—')+'</b></span>'; }
+function courierLogoHTML(code){const c=String(code||'').toUpperCase();return '<span class="admin-courier-name">'+esc(c==='AJR'?'A.J.R. Courier':c==='SUNDARBAN'?'Sundarban Courier':c||'—')+'</span>'; }
 function renderCourierBranchSelects(){}
 async function loadLogistics(){
  const [branches,orders]=await Promise.all([
