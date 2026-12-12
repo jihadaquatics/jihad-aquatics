@@ -532,6 +532,48 @@ body.customer-page-open{overflow:hidden}
 @media(max-width:650px){.modal-backdrop .modal{padding:15px 14px 35px}.modal-head{padding-top:8px}.checkout-progress{grid-template-columns:repeat(5,minmax(0,1fr))}.checkout-progress-step{font-size:9px;padding:7px 2px}}
 
 </style>
+
+<style id="ja-homepage-category-refresh">
+/* Homepage-only visual refresh and category navigation. Store workflows remain untouched. */
+.home-categories{padding:68px 0 74px;background:linear-gradient(180deg,#f5fbf8 0%,#eaf5f0 100%);border-bottom:1px solid #dcebe4}
+.home-category-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:25px}
+.home-category-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#087f83}
+.home-category-heading h2{font-size:clamp(27px,4vw,38px);line-height:1.15;color:#123f42;margin:7px 0}
+.home-category-heading p{font-size:14px;color:#617b78}
+.home-category-all{border:1px solid #b9d9ce;background:#fff;color:#087f83;border-radius:30px;padding:11px 17px;font-weight:800;white-space:nowrap}
+.home-category-all span{font-size:18px;margin-left:5px}
+.home-category-main{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.home-category-card{height:230px;position:relative;overflow:hidden;border:0;border-radius:19px;padding:0;text-align:left;background:#0b4b50;box-shadow:0 10px 25px rgba(13,65,59,.12);isolation:isolate}
+.home-category-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.home-category-card:hover img{transform:scale(1.07)}
+.home-category-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,35,39,.02) 15%,rgba(3,36,39,.82) 100%);z-index:1}
+.home-category-card-copy{position:absolute;z-index:2;left:17px;right:14px;bottom:17px;display:grid;gap:5px;color:#fff}
+.home-category-card-copy small{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#baf0df}
+.home-category-card-copy strong{font-size:19px;line-height:1.2;color:#fff}
+.home-category-card-copy em{font-style:normal;font-size:11px;color:#e2f3ed}
+.home-category-card-copy em b{font-size:17px;margin-left:5px;color:#9ff0d7}
+.home-subcategory-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.home-subcategory-group{padding:17px;background:#fff;border:1px solid #d9e9e2;border-radius:16px;box-shadow:0 7px 20px rgba(13,67,58,.045)}
+.home-subcategory-title{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.home-subcategory-title>span{width:38px;height:38px;display:grid;place-items:center;background:#e8f6ef;border-radius:12px;font-size:20px}
+.home-subcategory-title strong{display:block;color:#174b49;font-size:14px}
+.home-subcategory-title small{display:block;color:#78908a;font-size:10px;margin-top:1px}
+.home-subcategory-chips{display:flex;flex-wrap:wrap;gap:7px}
+.home-subcategory-chips button{border:1px solid #d5e8df;border-radius:30px;padding:7px 11px;background:#f7fbf8;color:#315e56;font-size:11px;font-weight:700;transition:.18s}
+.home-subcategory-chips button:hover{background:#087f83;border-color:#087f83;color:#fff;transform:translateY(-1px)}
+.hero{min-height:610px;background-image:linear-gradient(90deg,rgba(3,43,45,.86) 0%,rgba(3,58,55,.58) 53%,rgba(3,58,55,.12) 100%),linear-gradient(0deg,rgba(3,43,45,.25),transparent 50%),url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=2000&q=90');background-position:center;background-size:cover}
+.hero-label{background:rgba(4,64,61,.48);border-color:rgba(166,239,217,.48);color:#d5fff0}
+.hero h1 span{color:#8ce8c8}
+.hero .btn-primary{background:#a4efd2;color:#064b47}
+.hero .btn-outline{border-color:#b7eadb;color:#fff;background:rgba(4,65,61,.2)}
+.hero .btn-outline:hover{background:rgba(164,239,210,.18)}
+.hero-stats .stat{background:rgba(5,55,52,.48);border:1px solid rgba(197,239,222,.25);border-radius:13px;padding:11px 14px;backdrop-filter:blur(8px)}
+.hero-stats .stat strong{color:#a4efd2}
+@media(max-width:950px){.home-category-main{grid-template-columns:repeat(2,minmax(0,1fr))}.home-subcategory-groups{grid-template-columns:1fr 1fr}.home-category-card{height:210px}}
+@media(max-width:620px){.home-categories{padding:47px 0 52px}.home-category-heading{align-items:flex-start;flex-direction:column;gap:12px}.home-category-heading p{font-size:12px}.home-category-main{gap:10px}.home-category-card{height:170px;border-radius:15px}.home-category-card-copy{left:11px;right:9px;bottom:12px}.home-category-card-copy strong{font-size:15px}.home-category-card-copy small{font-size:8px;letter-spacing:1px}.home-category-card-copy em{font-size:10px}.home-subcategory-groups{grid-template-columns:1fr;gap:10px;margin-top:12px}.home-subcategory-group{padding:14px}.home-subcategory-chips button{font-size:10px;padding:7px 10px}.hero{min-height:535px;background-position:58% center}}
+@media(prefers-reduced-motion:reduce){.home-category-card img{transition:none}}
+</style>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -662,6 +704,77 @@ body.customer-page-open{overflow:hidden!important}
       <div class="stat"><strong>Live Fish</strong><span>Carefully selected</span></div>
       <div class="stat"><strong>Aquarium</strong><span>Quality essentials</span></div>
       <div class="stat"><strong>JIHAD</strong><span>A world under water</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOMEPAGE CATEGORY NAVIGATION: visual/catalogue navigation only -->
+<section class="home-categories" id="homeCategories">
+  <div class="container">
+    <div class="home-category-heading">
+      <div>
+        <span class="home-category-kicker">EXPLORE OUR AQUATIC WORLD</span>
+        <h2>Shop by Category</h2>
+        <p>মাছ, মাছের খাবার, অ্যাকুরিয়াম ও প্রয়োজনীয় সব এক জায়গায়।</p>
+      </div>
+      <button type="button" class="home-category-all" data-ja-category="all">সব পণ্য দেখুন <span>→</span></button>
+    </div>
+
+    <div class="home-category-main">
+      <button type="button" class="home-category-card fish-category" data-ja-category="fish">
+        <img src="https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=900&q=85" alt="Ornamental tropical fish" loading="lazy">
+        <span class="home-category-shade"></span><span class="home-category-card-copy"><small>COLOURFUL AQUATIC LIFE</small><strong>Ornamental Fish</strong><em>Guppy, Molly, Betta & more <b>→</b></em></span>
+      </button>
+      <button type="button" class="home-category-card food-category" data-ja-category="food">
+        <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?auto=format&fit=crop&w=900&q=85" alt="Fish food and nutrition" loading="lazy">
+        <span class="home-category-shade"></span><span class="home-category-card-copy"><small>HEALTHY FISH, EVERY DAY</small><strong>Fish Food</strong><em>Nutrition for every fish <b>→</b></em></span>
+      </button>
+      <button type="button" class="home-category-card accessories-category" data-ja-category="accessories">
+        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=85" alt="Aquarium and accessories" loading="lazy">
+        <span class="home-category-shade"></span><span class="home-category-card-copy"><small>BUILD YOUR AQUARIUM</small><strong>Aquarium & Accessories</strong><em>Tanks, filters, lights & more <b>→</b></em></span>
+      </button>
+      <button type="button" class="home-category-card plants-category" data-ja-category="plants">
+        <img src="https://images.unsplash.com/photo-1530053969600-caed2596d242?auto=format&fit=crop&w=900&q=85" alt="Aquatic plants" loading="lazy">
+        <span class="home-category-shade"></span><span class="home-category-card-copy"><small>BRING NATURE UNDERWATER</small><strong>Aquatic Plants</strong><em>Live plants & aquascaping <b>→</b></em></span>
+      </button>
+    </div>
+
+    <div class="home-subcategory-groups">
+      <div class="home-subcategory-group">
+        <div class="home-subcategory-title"><span>🐠</span><div><strong>Popular Fish</strong><small>পছন্দের মাছ খুঁজে নিন</small></div></div>
+        <div class="home-subcategory-chips">
+          <button type="button" data-ja-category="fish" data-ja-search="guppy">Guppy</button>
+          <button type="button" data-ja-category="fish" data-ja-search="molly">Molly</button>
+          <button type="button" data-ja-category="fish" data-ja-search="betta">Betta</button>
+          <button type="button" data-ja-category="fish" data-ja-search="platy">Platy</button>
+          <button type="button" data-ja-category="fish" data-ja-search="goldfish">Goldfish</button>
+          <button type="button" data-ja-category="fish" data-ja-search="tetra">Tetra</button>
+          <button type="button" data-ja-category="fish" data-ja-search="">Other Ornamental Fish</button>
+        </div>
+      </div>
+      <div class="home-subcategory-group">
+        <div class="home-subcategory-title"><span>🥣</span><div><strong>Fish Food & Care</strong><small>খাবার ও যত্নের পণ্য</small></div></div>
+        <div class="home-subcategory-chips">
+          <button type="button" data-ja-category="food" data-ja-search="flake">Flakes</button>
+          <button type="button" data-ja-category="food" data-ja-search="pellet">Pellets</button>
+          <button type="button" data-ja-category="food" data-ja-search="frozen">Frozen Food</button>
+          <button type="button" data-ja-category="food" data-ja-search="live food">Live Food</button>
+          <button type="button" data-ja-category="food" data-ja-search="conditioner">Water Conditioner</button>
+          <button type="button" data-ja-category="food" data-ja-search="">All Fish Food & Care</button>
+        </div>
+      </div>
+      <div class="home-subcategory-group">
+        <div class="home-subcategory-title"><span>🫧</span><div><strong>Aquarium Essentials</strong><small>অ্যাকুরিয়ামের প্রয়োজনীয় সরঞ্জাম</small></div></div>
+        <div class="home-subcategory-chips">
+          <button type="button" data-ja-category="accessories" data-ja-search="tank">Aquarium Tank</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="filter">Filter</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="air pump">Air Pump</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="light">Aquarium Light</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="heater">Heater</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="cleaning">Cleaning Tools</button>
+          <button type="button" data-ja-category="accessories" data-ja-search="">All Accessories</button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -879,7 +992,7 @@ const $ = id => document.getElementById(id);
 
 if($('year')) $('year').textContent = new Date().getFullYear();
 if($('heroShopBtn'))$('heroShopBtn').addEventListener('click',()=>showPage('shop'));
-if($('heroMenuBtn'))$('heroMenuBtn').addEventListener('click',openDrawer);
+if($('heroMenuBtn'))$('heroMenuBtn').addEventListener('click',()=>$('homeCategories').scrollIntoView({behavior:'smooth',block:'start'}));
 
 /* MENU */
 const drawer = $('drawer');
@@ -1120,7 +1233,8 @@ function filterProducts(){
   const category=$('categoryFilter').value;
 
   const filtered=products.filter(p=>{
-    const matchesName=(p.name || '').toLowerCase().includes(search);
+    const searchable=[p.name,p.categoryName,p.product_type,p.description,p.brand,p.category].filter(Boolean).join(' ').toLowerCase();
+    const matchesName=!search||searchable.includes(search);
     const matchesCategory=category==='all'||p.category===category;
     return matchesName&&matchesCategory;
   });
@@ -1136,6 +1250,19 @@ document.querySelectorAll('.category-card').forEach(card=>{
     $('categoryFilter').value=card.dataset.category;
     filterProducts();
     $('products').scrollIntoView({behavior:'smooth'});
+  });
+});
+
+document.querySelectorAll('[data-ja-category]').forEach(control=>{
+  control.addEventListener('click',()=>{
+    const category=control.dataset.jaCategory||'all';
+    $('categoryFilter').value=category;
+    $('productSearch').value=control.dataset.jaSearch||'';
+    $('products').querySelector('.section-title').textContent=control.dataset.jaSearch
+      ? `${control.textContent.trim()} Collection`
+      : category==='all'?'All Products':category==='fish'?'Ornamental Fish':category==='food'?'Fish Food & Care':category==='accessories'?'Aquarium & Accessories':'Aquatic Plants';
+    filterProducts();
+    $('products').scrollIntoView({behavior:'smooth',block:'start'});
   });
 });
 
