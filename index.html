@@ -670,6 +670,11 @@ body{background:radial-gradient(ellipse at 82% 0%,rgba(8,127,131,.08),transparen
 body.customer-page-open{overflow:hidden!important}
 @media(max-width:650px){.modal-backdrop .modal{padding:14px 13px 38px!important}.modal-backdrop .modal-head{padding-top:8px!important}}
 </style>
+
+<style id="ja-category-product-detail-fixes">
+.product-card{cursor:pointer;position:relative;transition:transform .2s ease,box-shadow .2s ease}.product-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(6,63,73,.13)}.product-card:focus-visible{outline:3px solid #19a79b;outline-offset:3px}.product-image{position:relative}.product-sale-badge{position:absolute;z-index:2;top:11px;left:11px;border-radius:30px;padding:6px 10px;background:#d94e54;color:#fff;font-size:11px;font-weight:900}.product-image.image-unavailable{display:grid;place-items:center;min-height:170px;background:linear-gradient(135deg,#e6f3ee,#d8ebe5)}.product-image.image-unavailable:after{content:'Image unavailable';font-size:12px;color:#54746c}.related-products-section{margin-top:42px;padding-top:25px;border-top:1px solid #dcebe6}.related-products-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}.related-products-heading h2{font-size:23px;color:#173b3a;margin:5px 0}.related-products-heading>span{font-size:12px;color:#66827a}.related-products-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.related-product-card{display:flex;flex-direction:column;overflow:hidden;text-align:left;border:1px solid #dcebe4;border-radius:13px;background:#fff;padding:0;cursor:pointer}.related-product-card img{width:100%;height:135px;object-fit:cover;background:#eaf4ef}.related-product-card span{display:grid;gap:5px;padding:11px}.related-product-card b{font-size:13px;color:#174b49}.related-product-card small{font-weight:800;color:#087f83}.related-empty{color:#6b817b;font-size:13px}@media(max-width:700px){.related-products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.related-product-card img{height:112px}.related-products-heading h2{font-size:19px}}
+</style>
+
 </head>
 
 <body>
@@ -1063,7 +1068,10 @@ function renderProducts(list){
     const prices=male&&female?`<div class="card-variant-prices"><span>Male <b>৳${Number(male.sale_price??male.price).toLocaleString('en-BD')}</b></span><span>Female <b>৳${Number(female.sale_price??female.price).toLocaleString('en-BD')}</b></span><span>Pair <b>৳${pairPrice.toLocaleString('en-BD')}</b></span></div>`:`<div class="product-price">৳${Number(product.sale_price??product.price??0).toLocaleString('en-BD')}</div>`;
     const stock=male&&female?`Male: ${Number(male.stock_quantity||0)} · Female: ${Number(female.stock_quantity||0)} · Pair: ${pairStock}`:((product.variants||[]).length?`Stock: ${(product.variants||[]).reduce((n,v)=>n+Number(v.stock_quantity||0),0)}`:`Stock: ${Number(product.stock_quantity||0)}`);
     const cardSelect=male&&female?`<select class="product-card-quick-select" data-card-variant="${escapeHTML(product.id)}" aria-label="Choose fish type"><option value="">Choose Male / Female / Pair</option><option value="${escapeHTML(male.id)}">Male — ৳${Number(male.sale_price??male.price).toLocaleString('en-BD')}</option><option value="${escapeHTML(female.id)}">Female — ৳${Number(female.sale_price??female.price).toLocaleString('en-BD')}</option>${pairVariant?`<option value="${escapeHTML(pairVariant.id)}">Pair — ৳${Number(pairVariant.sale_price??pairVariant.price).toLocaleString('en-BD')}</option>`:`<option value="__pair__">Pair (legacy: Male + Female)</option>`}</select>`:product.variants?.length?`<select class="product-card-quick-select" data-card-variant="${escapeHTML(product.id)}" aria-label="Choose product option"><option value="">Choose option</option>${allVariants.map(v=>`<option value="${escapeHTML(v.id)}">${escapeHTML(v.option_name||'Option')}: ${escapeHTML(v.option_value||'')}${v.fish_gender?' · '+escapeHTML(v.fish_gender):''} — ৳${Number(v.sale_price??v.price??0).toLocaleString('en-BD')}</option>`).join('')}</select>`:'';
-    return `<article class="product-card" data-product-open="${escapeHTML(product.id)}"><div class="product-image"><img src="${escapeHTML(product.image||'')}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.style.display='none'"></div><div class="product-info"><div class="product-category">${escapeHTML(product.categoryName||'')}</div><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.description||'')}</p>${prices}<small class="product-card-stock">${escapeHTML(stock)}</small>${cardSelect}<div class="product-card-actions"><button type="button" class="btn btn-primary" data-card-buy="${escapeHTML(product.id)}">Buy Now</button><button type="button" class="btn btn-outline" data-card-add="${escapeHTML(product.id)}">Add to Cart</button></div><div class="card-added-feedback" data-card-feedback="${escapeHTML(product.id)}" aria-live="polite"></div></div></article>`;
+    const basePrice=Number(product.price??product.sale_price??0), salePrice=Number(product.sale_price??basePrice);
+    const discount=basePrice>salePrice&&basePrice>0?Math.round((basePrice-salePrice)/basePrice*100):0;
+    const saleBadge=discount?`<span class="product-sale-badge">-${discount}%</span>`:'';
+    return `<article class="product-card" data-product-open="${escapeHTML(product.id)}" role="button" tabindex="0" aria-label="View details for ${escapeHTML(product.name)}"><div class="product-image">${saleBadge}<img src="${escapeHTML(product.image||'')}" alt="${escapeHTML(product.name)}" loading="lazy" onerror="this.closest('.product-image').classList.add('image-unavailable');this.remove()"></div><div class="product-info"><div class="product-category">${escapeHTML(product.categoryName||'')}</div><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(product.description||'')}</p>${prices}<small class="product-card-stock">${escapeHTML(stock)}</small>${cardSelect}<div class="product-card-actions"><button type="button" class="btn btn-primary" data-card-buy="${escapeHTML(product.id)}">View Details</button><button type="button" class="btn btn-outline" data-card-add="${escapeHTML(product.id)}">Add to Cart</button></div><div class="card-added-feedback" data-card-feedback="${escapeHTML(product.id)}" aria-live="polite"></div></div></article>`;
   }).join('');
 }
 
@@ -1127,7 +1135,8 @@ function renderProductDetails(){
         <div style="margin-top:18px"><strong>Description</strong><p style="margin-top:7px;color:var(--muted);white-space:pre-line">${escapeHTML(p.description||'No description available.')}</p></div>
         ${p.compatibility_info?`<div style="margin-top:14px"><strong>Compatibility / Care Notes</strong><p style="margin-top:7px;color:var(--muted);white-space:pre-line">${escapeHTML(p.compatibility_info)}</p></div>`:''}
       </div>
-    </div>`;
+    </div>
+    <section class="related-products-section"><div class="related-products-heading"><div><span class="eyebrow">KEEP EXPLORING</span><h2>More from this category</h2></div><span>Related Products</span></div><div class="related-products-grid">${products.filter(item=>String(item.id)!==String(p.id)&&item.category===p.category).slice(0,8).map(item=>`<button type="button" class="related-product-card" data-related-product="${escapeHTML(item.id)}"><img src="${escapeHTML(item.image||'')}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.remove()"><span><b>${escapeHTML(item.name)}</b><small>৳${Number(item.sale_price??item.price??0).toLocaleString('en-BD')}</small></span></button>`).join('')||'<p class="related-empty">এই ক্যাটাগরিতে আপাতত আর কোনো পণ্য নেই।</p>'}</div></section>`;
   const select=$('detailVariantSelect');
   if(select){if(![...select.options].some(o=>o.value===detailVariantSelection))detailVariantSelection=select.options[0]?.value||'';select.value=detailVariantSelection;select.addEventListener('change',()=>{detailVariantSelection=select.value;detailQuantity=1;renderProductDetails();});}
   $('detailQtyMinus').addEventListener('click',()=>{detailQuantity=Math.max(1,detailQuantity-1);$('detailQtyValue').textContent=detailQuantity;});
@@ -1160,6 +1169,7 @@ function renderProductDetails(){
     showModal('checkoutModal');
   });
   $('productDetailsContent').querySelectorAll('[data-detail-image]').forEach(btn=>btn.addEventListener('click',()=>{detailImageIndex=Number(btn.dataset.detailImage);renderProductDetails();}));
+  $('productDetailsContent').querySelectorAll('[data-related-product]').forEach(btn=>btn.addEventListener('click',()=>openProductDetails(btn.dataset.relatedProduct)));
 }
 
 function closeProductDetailsPage(){
@@ -1315,6 +1325,14 @@ function renderCart(){
 }
 
 function toastCartAdded(){const b=$('cartOpen');if(!b)return;const old=b.getAttribute('aria-label');b.setAttribute('aria-label','Product added to cart');setTimeout(()=>{if(old)b.setAttribute('aria-label',old);},1600);}
+
+document.querySelectorAll('[data-ja-category]').forEach(card=>card.addEventListener('click',()=>{
+  const value=card.dataset.jaCategory;
+  const filter=$('categoryFilter');
+  if(filter){filter.value=value;filter.dispatchEvent(new Event('change',{bubbles:true}));}
+  $('products').hidden=false;$('menuPage').hidden=true;$('productDetailPage').hidden=true;
+  window.scrollTo({top:$('products').offsetTop-12,behavior:'smooth'});
+}));
 
 $('productGrid').addEventListener('click',e=>{
   const buy=e.target.closest('[data-card-buy]');
@@ -1852,7 +1870,7 @@ async function loadStoreProducts(){
  const root=document.getElementById('jaCataloguePage');if(!root)return;
  const home=document.getElementById('jaCatalogueHome'),itemsView=document.getElementById('jaCatalogueItemsView');
  const categories=document.getElementById('jaCatalogueCategories'),items=document.getElementById('jaCatalogueItems');
- const makeImage=(file,alt)=>{const im=document.createElement('img');im.src=img(file);im.alt=alt;im.loading='lazy';im.onerror=()=>{im.onerror=null;im.src='https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=700&q=75';};return im;};
+ const makeImage=(file,alt)=>{const im=document.createElement('img');im.src=img(file);im.alt=alt;im.loading='lazy';im.onerror=()=>{im.onerror=null;im.style.display='none';im.parentElement.classList.add('image-unavailable');};return im;};
  catalogue.forEach((cat,i)=>{const b=document.createElement('button');b.type='button';b.className='ja-cat-card';b.append(makeImage(cat.cover,cat.name));const t=document.createElement('strong');t.textContent=cat.icon+'  '+cat.name;b.append(t);b.addEventListener('click',()=>showItems(i));categories.append(b);});
  function showItems(i){const c=catalogue[i];document.getElementById('jaCatalogueItemsTitle').textContent=c.name;document.getElementById('jaCatalogueItemsSub').textContent=c.items.length+' পরিচিত আইটেম';items.replaceChildren();c.items.forEach(([name,file])=>{const card=document.createElement('article');card.className='ja-item-card';card.append(makeImage(file,name));const title=document.createElement('strong');title.textContent=name;card.append(title);items.append(card);});home.hidden=true;itemsView.hidden=false;root.scrollTop=0;}
  function showHome(){itemsView.hidden=true;home.hidden=false;root.scrollTop=0;}
