@@ -311,6 +311,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div><label>Cost Price (৳)</label><input id="pCost" type="number" min="0" step=".01" value="0"></div>
     <div><label>Stock (when no options)</label><input id="pStock" type="number" min="0" value="0"></div>
     <div><label>Low Stock Alert</label><input id="pLow" type="number" min="0" value="5"></div>
+    <div><label>Measurement / Selling Unit</label><select id="pMeasureUnit"><option value="">Select Unit</option><option value="piece">Piece</option><option value="pot">Pot</option><option value="gram">Gram (g)</option><option value="kg">Kilogram (kg)</option><option value="box">Box</option><option value="set">Set</option><option value="sqft">Square Feet</option><option value="dimension">Length × Width × Height</option></select></div>
+    <div><label>Amount per Sale Unit</label><input id="pMeasureValue" type="number" min="0" step=".001" value="1" placeholder="যেমন 200g হলে 200"><small class="muted" id="pMeasureHelp">Category অনুযায়ী Unit দিন।</small></div>
+    <div id="tankLengthWrap"><label>Tank Length</label><input id="pLength" type="number" min="0" step=".01" placeholder="Length"></div>
+    <div id="tankWidthWrap"><label>Tank Width</label><input id="pWidth" type="number" min="0" step=".01" placeholder="Width"></div>
+    <div id="tankHeightWrap"><label>Tank Height</label><input id="pHeight" type="number" min="0" step=".01" placeholder="Height"></div><div id="tankDimensionUnitWrap"><label>Tank Dimension Unit</label><select id="pTankDimensionUnit"><option value="inch">Inch</option><option value="cm">Centimetre</option><option value="feet">Feet</option></select></div>
+    <div><label>Custom Delivery Rate (৳ per unit)</label><input id="pDeliveryRate" type="number" min="0" step=".01" placeholder="Blank = use category default"></div>
+
     <div><label>Delivery Charge Type</label><select id="pDeliveryType"><option value="fish">Live Fish (Fish Formula)</option><option value="plant_piece">Live Plant — Per Pot / Piece</option><option value="food_200g">Fish Food — Per 200g</option><option value="accessory_piece">Filter / Accessories — Per Piece</option><option value="substrate_kg">Soil / Sand / Gravel / Pebbles — Per KG</option><option value="tank_sqft">Aquarium Tank — Per Square Feet</option><option value="standard">Standard / No Extra Unit Rate</option></select></div>
     <div><label id="pDeliveryUnitLabel">Unit Amount (default 1)</label><input id="pDeliveryUnit" type="number" min="0" step=".001" value="1"><small class="muted" id="pDeliveryUnitHelp">Food হলে প্রতি প্যাকেটে গ্রাম; Substrate হলে প্রতি প্যাকেটে KG; Tank হলে Square Feet লিখুন।</small></div>
     <div id="fishFields"><label>Fish Species / Breed</label><input id="pSpecies" placeholder="Guppy, Betta, Goldfish..."></div>
@@ -412,6 +419,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  <h2>Delivery Charge Settings</h2>
  <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Confirmed Live Fish Delivery Formula</b><br>প্রথম ১টি Single Fish অথবা ১ Pair: Inside Dhaka ৳৭০, Outside Dhaka ৳১২০।<br>প্রতি অতিরিক্ত Pair: Inside ৳১৫, Outside ৳২০। অতিরিক্ত Single Fish: Inside ৳৭.৫০, Outside ৳১০।<br>একটি Pair = ১ Male + ১ Female। Checkout, Order ও Cash Memo-তে একই হিসাব হবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First Fish / Pair (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="70"></div><div><label>Outside Dhaka — First Fish / Pair (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="120"></div><div><label>Inside Dhaka — Each Additional Pair (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="15"></div><div><label>Outside Dhaka — Each Additional Pair (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="20"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
  <div class="panel"><h3>Other Product Delivery Rates</h3><p class="muted">১ বা ২ ধরনের পণ্য হলে Flat Base ৳৭০/৳১২০। ৩ বা তার বেশি আলাদা Product হলে প্রথম Product Base Charge, পরের Product-গুলোর জন্য নিচের Unit Rate যোগ হবে। Live Fish থাকলে Fish Formula Base হবে এবং ৩ বা তার বেশি Product হলে অন্য পণ্যের Rate যোগ হবে।</p><form id="otherDeliverySettingsForm"><div class="form-grid"><div><label>Base Inside Dhaka (৳)</label><input id="baseInsideOther" type="number" min="0" step=".01" value="70"></div><div><label>Base Outside Dhaka (৳)</label><input id="baseOutsideOther" type="number" min="0" step=".01" value="120"></div><div><label>Live Plants — Per Pot / Piece (৳)</label><input id="ratePlantPiece" type="number" min="0" step=".01" value="5"></div><div><label>Fish Food — Per 200g (৳)</label><input id="rateFood200g" type="number" min="0" step=".01" value="10"></div><div><label>Filter / Accessories — Per Piece (৳)</label><input id="rateAccessoryPiece" type="number" min="0" step=".01" value="15"></div><div><label>Soil / Sand / Gravel / Pebbles — Per KG (৳)</label><input id="rateSubstrateKg" type="number" min="0" step=".01" value="40"></div><div><label>Aquarium Tank — Per Square Feet (৳)</label><input id="rateTankSqft" type="number" min="0" step=".01" value="20"></div></div><br><button type="submit">Save Other Delivery Rates</button></form></div>
+ <div class="panel">
+  <h3>Product-wise Delivery Rule</h3>
+  <p class="muted">যে Product-এর আলাদা Delivery Charge হবে সেটি বেছে Unit এবং প্রতি Unit Charge সেট করুন। পরে এখানে পরিবর্তন করলে Checkout-এ নতুন Rate ব্যবহার হবে।</p>
+  <form id="productDeliveryRuleForm">
+   <div class="form-grid">
+    <div><label>Product</label><select id="ruleProduct" required><option value="">Select Product</option></select></div>
+    <div><label>Charge per Unit (৳)</label><input id="ruleRate" type="number" min="0" step=".01" required></div>
+    <div><label>Unit Label</label><select id="ruleUnit"><option value="piece">Piece</option><option value="pot">Pot</option><option value="gram">Gram</option><option value="kg">KG</option><option value="box">Box</option><option value="set">Set</option><option value="sqft">Square Feet</option><option value="dimension">Size / Dimension</option></select></div>
+    <div><label>Amount per Product Unit</label><input id="ruleUnitAmount" type="number" min="0" step=".001" value="1"></div>
+   </div><br><button type="submit">Save Product Delivery Rule</button>
+  </form>
+  <div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Product</th><th>Delivery Rate</th><th>Unit</th><th>Amount</th><th>Action</th></tr></thead><tbody id="productDeliveryRulesTable"></tbody></table></div>
+ </div>
  <div class="panel">
   <form id="deliveryForm">
    <div class="form-grid">
@@ -600,7 +620,7 @@ function showPage(name){
   coupons:loadCoupons,delivery:loadDelivery,logistics:loadLogistics,paymentSettings:loadPaymentSettings,
   website:loadWebsite,staff:loadStaff,logs:loadLogs
  };
- if(loaders[name])loaders[name]().catch(fail);if(name==='delivery')loadFishDeliverySettings();
+ if(loaders[name])loaders[name]().catch(fail);if(name==='delivery'){loadFishDeliverySettings();loadProductDeliveryRules();}
 }
 window.showPage=showPage;
 
@@ -693,14 +713,50 @@ function addVariantRow(v={}){
 }
 function updateProductTypeFields(){
  const fish=$('pType').value==='fish';
- const suggested={fish:'fish',plant:'plant_piece',food:'food_200g',accessory:'accessory_piece',care:'standard',other:'standard'}[$('pType').value]||'standard';
+ const categoryName=$('pCategory').selectedOptions?.[0]?.textContent||'';
+ const categoryLower=categoryName.toLowerCase();
+ let suggested={fish:'fish',plant:'plant_piece',food:'food_200g',accessory:'accessory_piece',care:'standard',other:'standard'}[$('pType').value]||'standard';
+ if(/sand|rock|soil|gravel|pebble|substrate/.test(categoryLower))suggested='substrate_kg';
+ else if(/tank|aquarium glass/.test(categoryLower))suggested='tank_sqft';
  if(!$('productId').value||!$('pDeliveryType').dataset.userEdited){$('pDeliveryType').value=suggested;if(suggested==='food_200g'&&Number($('pDeliveryUnit').value||0)<=1)$('pDeliveryUnit').value=200;}
  const dt=$('pDeliveryType').value;
  $('pDeliveryUnitLabel').textContent=dt==='food_200g'?'Weight per sold pack (grams)':dt==='substrate_kg'?'Weight per sold pack (KG)':dt==='tank_sqft'?'Tank size per unit (Square Feet)':'Unit Amount (usually 1)';
- $('pDeliveryUnitHelp').textContent=dt==='food_200g'?'উদাহরণ: 200g pack হলে 200, 500g হলে 500 লিখুন।':dt==='substrate_kg'?'উদাহরণ: 1kg pack হলে 1, 500g হলে 0.5 লিখুন।':dt==='tank_sqft'?'Tank-এর প্রতি Piece-এর Square Feet লিখুন।':'Plant / Accessory / Fish-এর ক্ষেত্রে সাধারণত 1 রাখুন।';
+ $('pDeliveryUnitHelp').textContent=dt==='food_200g'?'উদাহরণ: 200g pack হলে 200, 500g হলে 500 লিখুন।':dt==='substrate_kg'?'উদাহরণ: 1kg pack হলে 1, 500g হলে 0.5 লিখুন।':dt==='tank_sqft'?'Tank-এর প্রতি Piece-এর Square Feet লিখুন।':'Plant / Accessory / Fish-এর ক্ষেত্রে সাধারণত 1 রাখুন। Tank-এর sqft অথবা KG/Gram pack amount দিন।';
  ['fishFields','fishExtra','tempMinWrap','tempMaxWrap'].forEach(id=>$(id).classList.toggle('hidden',!fish));
+ const isTank=/tank|aquarium glass/i.test(categoryName);
+ ['tankLengthWrap','tankWidthWrap','tankHeightWrap','tankDimensionUnitWrap'].forEach(id=>$(id)?.classList.toggle('hidden',!isTank));
  document.querySelectorAll('.fish-gender-wrap').forEach(el=>el.classList.toggle('hidden',!fish));
 }
+
+function categoryTypeFromName(name){
+ const n=String(name||'').toLowerCase();
+ if(/fish food|live food|food/.test(n))return 'food';
+ if(/plant/.test(n))return 'plant';
+ if(/fish|ornamental|guppy|betta|molly|goldfish/.test(n))return 'fish';
+ if(/sand|rock|soil|gravel|pebble|substrate/.test(n))return 'accessory';
+ if(/accessor|tank|filter|heater|pump|equipment/.test(n))return 'accessory';
+ return $('pType').value||'other';
+}
+function updateCategoryProductForm(){
+ const category=$('pCategory').selectedOptions?.[0]?.textContent||'';
+ if(category && category!=='No category')$('pType').value=categoryTypeFromName(category);
+ updateProductTypeFields();
+ const type=$('pType').value,unit=$('pMeasureUnit');
+ if(!unit.dataset.userEdited){
+  unit.value=/tank|aquarium glass/i.test(category)?'dimension':/sand|rock|soil|gravel|pebble|substrate/i.test(category)?'kg':type==='fish'?'piece':type==='plant'?'pot':type==='food'?'gram':'piece';
+  if(type==='food'){$('pMeasureValue').value=200;$('pDeliveryUnit').value=200;}
+  else if(/sand|rock|soil|gravel|pebble|substrate/i.test(category)){$('pMeasureValue').value=1;$('pDeliveryUnit').value=1;}
+ }
+ const labels={fish:'Fish options: Male, Female, Pair with separate price and stock.',plant:'Plants: Pot / Piece and quantity per pot.',food:'Food: Gram, KG or Box; enter pack weight.',accessory:'Accessories: Piece, Box, Set or Tank dimensions.'};
+ const help=document.getElementById('pMeasureHelp');if(help)help.textContent=labels[type]||'Select the appropriate selling unit.';
+}
+$('pCategory').addEventListener('change',()=>{ $('pType').dataset.categorySet='1';$('pDeliveryType').dataset.userEdited=''; updateCategoryProductForm(); });
+$('pMeasureUnit').addEventListener('change',()=>{$('pMeasureUnit').dataset.userEdited='1';});
+$('pMeasureValue').addEventListener('input',()=>{
+ const dt=$('pDeliveryType').value;
+ if(dt==='food_200g'||dt==='substrate_kg')$('pDeliveryUnit').value=$('pMeasureValue').value||1;
+});
+
 $('pType').addEventListener('change',()=>{ $('pDeliveryType').dataset.userEdited=''; updateProductTypeFields();});
 $('pDeliveryType').addEventListener('change',()=>{$('pDeliveryType').dataset.userEdited='1';if($('pDeliveryType').value==='food_200g'&&Number($('pDeliveryUnit').value||0)<=1)$('pDeliveryUnit').value=200;updateProductTypeFields();});
 $('addVariant').onclick=()=>addVariantRow({option_name:$('pType').value==='fish'?'Quantity':'Measure',option_value:$('pType').value==='fish'?'Single':''});
@@ -713,14 +769,14 @@ function collectVariants(){
 }
 function clearProduct(){
  $('productForm').reset();$('productId').value='';$('pCode').value='';$('pLow').value=5;$('pStock').value=0;$('pActive').checked=true;
- $('variantRows').innerHTML='';$('pDeliveryUnit').value=1;$('pDeliveryType').dataset.userEdited='';$('productFormTitle').textContent='Add New Product';updateProductTypeFields();
+ $('variantRows').innerHTML='';$('pDeliveryUnit').value=1;$('pDeliveryType').dataset.userEdited='';$('pMeasureUnit').dataset.userEdited='';$('pMeasureUnit').value='';$('pMeasureValue').value=1;$('pDeliveryRate').value='';$('pLength').value='';$('pWidth').value='';$('pHeight').value='';if($('pTankDimensionUnit'))$('pTankDimensionUnit').value='inch';$('productFormTitle').textContent='Add New Product';updateProductTypeFields();
 }
 $('cancelProduct').onclick=clearProduct;
 window.editProduct=async id=>{
  const p=productsCache.find(x=>x.id===id);if(!p)return;
  $('productId').value=p.id;$('pName').value=p.name;$('pCode').value=p.product_code||'';$('pCategory').value=p.category_id||'';$('pType').value=p.product_type;
  $('pPrice').value=p.price;$('pSale').value=p.sale_price??'';$('pCost').value=p.cost_price;$('pStock').value=p.stock_quantity;$('pLow').value=p.low_stock_limit;
- $('pDeliveryType').value=p.delivery_charge_type||({fish:'fish',plant:'plant_piece',food:'food_200g',accessory:'accessory_piece'}[p.product_type]||'standard');$('pDeliveryUnit').value=p.delivery_unit_value??(p.product_type==='food'?200:1);$('pDeliveryType').dataset.userEdited='1';$('pSpecies').value=p.fish_species||'';$('pWater').value=p.water_type||'';$('pTempMin').value=p.temperature_min??'';$('pTempMax').value=p.temperature_max??'';
+ $('pDeliveryType').value=p.delivery_charge_type||({fish:'fish',plant:'plant_piece',food:'food_200g',accessory:'accessory_piece'}[p.product_type]||'standard');$('pDeliveryUnit').value=p.delivery_unit_value??(p.product_type==='food'?200:1);$('pDeliveryType').dataset.userEdited='1';$('pMeasureUnit').value=p.measurement_unit||'';$('pMeasureUnit').dataset.userEdited='1';$('pMeasureValue').value=p.measurement_value??1;$('pDeliveryRate').value=p.delivery_unit_rate??'';$('pLength').value=p.tank_length??'';$('pWidth').value=p.tank_width??'';$('pHeight').value=p.tank_height??'';$('pTankDimensionUnit').value=p.tank_dimension_unit||'inch';$('pSpecies').value=p.fish_species||'';$('pWater').value=p.water_type||'';$('pTempMin').value=p.temperature_min??'';$('pTempMax').value=p.temperature_max??'';
  $('pDescription').value=p.description||'';$('pCompatibility').value=p.compatibility_info||'';$('pFeatured').checked=p.is_featured;$('pActive').checked=p.is_active&&p.is_available;
  $('variantRows').innerHTML='';(p.product_variants||[]).sort((x,y)=>x.sort_order-y.sort_order).forEach(addVariantRow);updateProductTypeFields();
  $('productFormTitle').textContent='Edit Product';$('productForm').scrollIntoView({behavior:'smooth',block:'start'});
@@ -778,9 +834,14 @@ $('productForm').addEventListener('submit',async e=>{
  try{
   setProductSaveStatus('ধাপ ১/৪: Product তথ্য সংরক্ষণ হচ্ছে…');
   const id=$('productId').value,stock=variants.length?variants.reduce((n,v)=>n+v.stock_quantity,0):Number($('pStock').value||0);
+  const selectedCategory=$('pCategory').selectedOptions?.[0]?.textContent||'';
+  if(/tank|aquarium glass/i.test(selectedCategory)&&Number($('pLength').value)>0&&Number($('pWidth').value)>0){
+   const factor=$('pTankDimensionUnit').value==='feet'?1:$('pTankDimensionUnit').value==='cm'?1/929.0304:1/144;
+   $('pDeliveryUnit').value=(Number($('pLength').value)*Number($('pWidth').value)*factor).toFixed(4);
+  }
   // is_live_fish and fish_gender are not sent to products; fish_gender belongs to product_variants.
   const payload={name,product_code:$('pCode').value.trim()||null,category_id:$('pCategory').value||null,product_type:$('pType').value,
-   price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),cost_price:Number($('pCost').value||0),stock_quantity:stock,delivery_charge_type:$('pDeliveryType').value,delivery_unit_value:Number($('pDeliveryUnit').value||1),
+   price:Number($('pPrice').value),sale_price:$('pSale').value===''?null:Number($('pSale').value),cost_price:Number($('pCost').value||0),stock_quantity:stock,delivery_charge_type:$('pDeliveryType').value,delivery_unit_value:Number($('pDeliveryUnit').value||1),delivery_unit_rate:$('pDeliveryRate').value===''?null:Number($('pDeliveryRate').value),measurement_unit:$('pMeasureUnit').value||null,measurement_value:Number($('pMeasureValue').value||1),tank_length:$('pLength').value===''?null:Number($('pLength').value),tank_width:$('pWidth').value===''?null:Number($('pWidth').value),tank_height:$('pHeight').value===''?null:Number($('pHeight').value),tank_dimension_unit:$('pTankDimensionUnit')?.value||'inch',
    low_stock_limit:Number($('pLow').value||5),fish_species:$('pSpecies').value||null,water_type:$('pWater').value||null,
    temperature_min:$('pTempMin').value===''?null:Number($('pTempMin').value),temperature_max:$('pTempMax').value===''?null:Number($('pTempMax').value),
    description:$('pDescription').value,compatibility_info:$('pCompatibility').value,care_instructions:$('pCompatibility').value,
@@ -1085,7 +1146,30 @@ async function loadFishDeliverySettings(){try{const row=await run(db.from('deliv
 $('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishExtra').value)/2,outside_each_extra_fish:Number($('outsideFishExtra').value)/2};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
 $('otherDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,base_inside_nonfish:Number($('baseInsideOther').value),base_outside_nonfish:Number($('baseOutsideOther').value),plant_piece_rate:Number($('ratePlantPiece').value),food_200g_rate:Number($('rateFood200g').value),accessory_piece_rate:Number($('rateAccessoryPiece').value),substrate_kg_rate:Number($('rateSubstrateKg').value),tank_sqft_rate:Number($('rateTankSqft').value)};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_other_delivery_rates','settings','delivery',p);toast('Other product delivery rates saved');}catch(err){fail(err)}};
 
+
+async function loadProductDeliveryRules(){
+ try{
+  const products=await run(db.from('products').select('id,name,product_code,delivery_unit_rate,measurement_unit,measurement_value').order('name'));
+  $('ruleProduct').innerHTML='<option value="">Select Product</option>'+products.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.product_code||'')}</option>`).join('');
+  $('productDeliveryRulesTable').innerHTML=products.filter(p=>p.delivery_unit_rate!==null&&p.delivery_unit_rate!==undefined).map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.delivery_unit_rate)}</td><td>${esc(p.measurement_unit||'unit')}</td><td>${Number(p.measurement_value||1)}</td><td><button class="small danger" onclick="clearProductDeliveryRule('${p.id}')">Remove</button></td></tr>`).join('')||'<tr><td colspan="5">No product-specific delivery rules saved.</td></tr>';
+ }catch(e){console.warn('Product delivery rules:',e.message);}
+}
+$('ruleProduct').addEventListener('change',async()=>{
+ const id=$('ruleProduct').value;if(!id)return;
+ try{const p=await run(db.from('products').select('delivery_unit_rate,measurement_unit,measurement_value').eq('id',id).single());$('ruleRate').value=p.delivery_unit_rate??'';$('ruleUnit').value=p.measurement_unit||'piece';$('ruleUnitAmount').value=p.measurement_value??1;}catch(e){}
+});
+$('productDeliveryRuleForm').onsubmit=async e=>{
+ e.preventDefault();try{
+  const id=$('ruleProduct').value;if(!id)throw new Error('একটি Product নির্বাচন করুন।');
+  const unitAmount=Number($('ruleUnitAmount').value||1);const p={delivery_unit_rate:Number($('ruleRate').value),measurement_unit:$('ruleUnit').value,measurement_value:unitAmount,delivery_unit_value:unitAmount};
+  await run(db.from('products').update(p).eq('id',id));await logAction('update_product_delivery_rule','product',id,p);
+  await loadProductDeliveryRules();await loadProducts();toast('Product delivery rule saved');
+ }catch(err){fail(err)}
+};
+window.clearProductDeliveryRule=async id=>{if(!confirm('এই Product-এর custom delivery rate সরাবেন?'))return;try{await run(db.from('products').update({delivery_unit_rate:null}).eq('id',id));await loadProductDeliveryRules();await loadProducts();toast('Custom delivery rate removed');}catch(e){fail(e)}};
+
 async function loadDelivery(){
+ loadProductDeliveryRules();
  const rows=await run(db.from("delivery_zones").select("*").order("created_at"));
  $("deliveryTable").innerHTML=rows.map(d=>`<tr><td>${esc(d.zone_name)}</td><td>${esc(d.zone_type)}</td><td>${money(d.charge)}</td><td>${d.live_fish_available?"Yes":"No"}</td><td>${d.is_active?"Active":"Inactive"}</td><td><button class="small danger" onclick="deleteDelivery('${d.id}')">Delete</button></td></tr>`).join("")||'<tr><td colspan="6">No delivery zones</td></tr>';
 }
