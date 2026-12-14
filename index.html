@@ -249,8 +249,11 @@ img{display:block;max-width:100%}
 }
 .payment-method.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(69,217,220,.08)}
 .payment-method:disabled{opacity:.35;cursor:not-allowed}
-.payment-method{min-height:62px;font-weight:800;font-size:14px;border-radius:14px;box-shadow:0 5px 16px rgba(18,70,70,.06);transition:.2s}
+.payment-method{min-height:72px;font-weight:800;font-size:14px;border-radius:14px;box-shadow:0 5px 16px rgba(18,70,70,.06);transition:.2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.payment-method img{display:block;width:88px;height:34px;object-fit:contain;max-width:100%}
+.payment-method .payment-method-name{font-size:12px;color:#35535a;line-height:1.1}
 .payment-method.selected{background:linear-gradient(135deg,#e2f8f5,#fff);border:2px solid var(--cyan);box-shadow:0 8px 22px rgba(8,127,131,.12);transform:translateY(-1px)}
+.payment-method.selected .payment-method-name{color:#087f83}
 .payment-account-card{background:linear-gradient(145deg,#f7fffd,#eaf6f4);border:1px solid #cfe7e2;border-radius:16px;padding:17px;margin-top:12px}
 .payment-account-number{font-size:23px;font-weight:900;letter-spacing:1px;color:#087f83;overflow-wrap:anywhere}
 .payment-copy{border:1px solid #a8d8d0;background:#fff;color:#087f83;border-radius:9px;padding:8px 12px;font-weight:800}
@@ -920,10 +923,10 @@ body.customer-page-open{overflow:hidden!important}
       <div class="payment-box" id="paymentBox">
         <h3>Payment Instructions</h3>
         <p id="paymentRuleNotice" class="notice" aria-live="polite">পণ্যের ধরন অনুযায়ী Payment হিসাব হবে।</p>
-        <p>১। Checkout Summary-তে আপনার পণ্যের ধরন অনুযায়ী সঠিক Advance Amount দেখানো হবে।</p>
-        <p>২। প্রয়োজনীয় Advance bKash অথবা Nagad Send Money করে পরিশোধ করুন।</p>
-        <p>৩। Advance প্রয়োজন হলে Transaction ID এবং Sender Number দিন।</p>
-        <p>৪। Admin Payment যাচাই করার পর অর্ডার Confirm করবেন। Cash on Delivery অর্ডারে অগ্রিম পেমেন্ট লাগবে না।</p>
+        <p>১। উপরে দেখানো Advance Amount-টাই এখন পরিশোধ করুন।</p>
+        <p>২। নিচে আপনার পছন্দের Payment Method-এর লোগোতে চাপ দিয়ে নির্বাচন করুন। নির্বাচিত মাধ্যমের নম্বরে Send Money করুন।</p>
+        <p>৩। পেমেন্ট সম্পন্ন হলে Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।</p>
+        <p>৪। Admin পেমেন্ট যাচাই করার পর আপনার অর্ডার নিশ্চিত করবেন।</p>
 
         <div class="payment-methods" id="paymentMethodsList" aria-label="Payment methods"><div class="notice">পেমেন্ট অপশন লোড হচ্ছে...</div></div>
         <div class="payment-box payment-account-card" id="paymentAccountsInfo" aria-live="polite">পেমেন্ট নম্বর ও নির্দেশনা লোড হচ্ছে...</div>
@@ -1568,7 +1571,12 @@ function renderCustomerPaymentMethods(){
  const enabled=customerPaymentMethods.filter(m=>m.is_enabled);
  if(!enabled.length){host.innerHTML='<div class="notice">এই মুহূর্তে কোনো Online Payment Method চালু নেই। অর্ডার দেওয়ার আগে Admin-এর সঙ্গে যোগাযোগ করুন।</div>';$("paymentAccountsInfo").innerHTML='';return;}
  if(!enabled.some(m=>String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase()))selectedPaymentMethod=enabled[0].method_name;
- host.innerHTML=enabled.map(m=>`<button type="button" class="payment-method ${String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase()?'selected':''}" data-method="${escapeHTML(m.method_name)}">${escapeHTML(m.method_name)}</button>`).join('');
+ const paymentLogoUrls={
+  bkash:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/bkash.png',
+  nagad:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/nagad.png',
+  rocket:'https://raw.githubusercontent.com/mdmubarokhosin/Bd-MFS-Logo/refs/heads/main/logos/png/rocket.png'
+ };
+ host.innerHTML=enabled.map(m=>{const key=String(m.method_name).trim().toLowerCase();const logo=paymentLogoUrls[key];return `<button type="button" class="payment-method ${key===String(selectedPaymentMethod).toLowerCase()?'selected':''}" data-method="${escapeHTML(m.method_name)}">${logo?`<img src="${logo}" alt="${escapeHTML(m.method_name)} logo" loading="lazy" onerror="this.style.display='none'">`:''}<span class="payment-method-name">${escapeHTML(m.method_name)}</span></button>`;}).join('');
  renderSelectedPaymentAccount();
 }
 function renderSelectedPaymentAccount(){
