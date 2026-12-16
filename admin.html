@@ -1013,12 +1013,59 @@ window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
 window.__jaCurrentOrder=null;
 window.openOrderWhatsApp=()=>{
- const o=window.__jaCurrentOrder;if(!o||!o.customer_phone){toast('Customer phone number not available');return;}
- let phone=String(o.customer_phone).replace(/\D/g,'');if(phone.startsWith('0'))phone='88'+phone;else if(!phone.startsWith('880'))phone='880'+phone;
+ const o=window.__jaCurrentOrder;
+ if(!o||!o.customer_phone){toast('Customer phone number not available');return;}
+
+ let phone=String(o.customer_phone).replace(/\D/g,'');
+ if(phone.startsWith('0'))phone='88'+phone;
+ else if(!phone.startsWith('880'))phone='880'+phone;
+
  const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
- const address=[o.shipping_address,o.thana,o.district].filter(Boolean).join(', ');
- const message=`🌊 *JIHAD AQUATICS*\n*A WORLD UNDER WATER*\n\n━━━━━━━━━━━━━━━━━━\n\nDear Valued Customer,\n\nআপনাকে আনন্দের সঙ্গে জানাচ্ছি যে, আপনার অর্ডারটি সফলভাবে Confirm করা হয়েছে! ❤️\n\n*📦 ORDER CONFIRMATION*\n\n🆔 Order ID: ${o.order_number||o.id||'—'}\n\n🛍️ Product Total: ${money(o.subtotal)}\n\n🚚 Delivery Charge: ${money(o.delivery_charge)}\n\n💳 *Grand Total: ${money(o.total_amount)}*\n\n📍 Delivery Address:\n${address||'—'}\n\n━━━━━━━━━━━━━━━━━━\n\nআপনার অর্ডারটি আমরা সর্বোচ্চ যত্নসহকারে প্রস্তুত করছি, যাতে নিরাপদে আপনার কাছে পৌঁছে যায়।\n\n📢 *IMPORTANT DELIVERY NOTICE*\n\nআপনার পার্সেলটি আপনার এলাকায় পৌঁছালে অথবা পার্সেল সংগ্রহের জন্য আপনাকে ফোন বা SMS-এর মাধ্যমে জানানো হলে, অনুগ্রহ করে যত দ্রুত সম্ভব পার্সেলটি গ্রহণ করার চেষ্টা করবেন।\n\nআপনার সহযোগিতা আমাদের জন্য অত্যন্ত গুরুত্বপূর্ণ। ❤️\n\nআমাদের প্রতি আস্থা রাখার জন্য আন্তরিক ধন্যবাদ।\n\n*Warm Regards,*\n*TEAM JIHAD AQUATICS* 🐠`;
- window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
+ const customerName=o.customer_name||'প্রিয় Customer';
+ const orderNumber=o.order_number||o.id||'—';
+
+ // Match the same address fields used in the Order Details screen.
+ const address=[
+   o.division,
+   o.district,
+   o.thana||o.area,
+   o.shipping_address||o.delivery_address||o.address
+ ].filter(Boolean).join(', ')||'—';
+
+ const message=`🌊 *JIHAD AQUATICS*
+*A WORLD UNDER WATER*
+
+আসসালামু আলাইকুম, ${customerName}! ❤️
+
+আপনাকে আনন্দের সঙ্গে জানাচ্ছি যে, আপনার অর্ডারটি সফলভাবে Confirm করা হয়েছে!
+
+📦 *ORDER CONFIRMATION*
+
+🆔 *Order ID:* ${orderNumber}
+🛍️ *Product Total:* ${money(o.subtotal)}
+🚚 *Delivery Charge:* ${money(o.delivery_charge)}
+💳 *Grand Total:* ${money(o.total_amount)}
+✅ *Advance Paid / Submitted:* ${money(o.advance_amount)}
+💰 *Due Amount:* ${money(o.due_amount)}
+
+📍 *Delivery Address:*
+${address}
+
+📢 *IMPORTANT DELIVERY NOTICE*
+
+আপনার পার্সেলটি আপনার এলাকায় পৌঁছালে অথবা কুরিয়ার থেকে ফোন/SMS-এর মাধ্যমে জানানো হলে, অনুগ্রহ করে যত দ্রুত সম্ভব পার্সেলটি সংগ্রহ করবেন।
+
+আপনার অর্ডারটি আমাদের কাছে অত্যন্ত গুরুত্বপূর্ণ। JIHAD AQUATICS-এর ওপর আস্থা রাখার জন্য আন্তরিক ধন্যবাদ। ❤️
+
+*Warm Regards,*
+*TEAM JIHAD AQUATICS* 🐠`;
+
+ const whatsappUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ // Open directly from the admin's button click; admin reviews and presses Send in WhatsApp.
+ const opened=window.open(whatsappUrl,'_blank');
+ if(!opened){
+   window.location.href=whatsappUrl;
+ }
 };
 window.viewOrderDetails=async id=>{
  const modal=$("orderDetailModal"),body=$("orderDetailBody");
