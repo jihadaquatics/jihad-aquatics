@@ -308,7 +308,17 @@ body{background:var(--bg);color:var(--white)}
 .icon-btn{background:#fff;color:#087f83}.hero{background-image:linear-gradient(90deg,rgba(7,34,39,.78),rgba(7,34,39,.48) 48%,rgba(7,34,39,.12)),linear-gradient(0deg,rgba(7,34,39,.28),transparent 45%),url('https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=2000&q=85')}
 .hero h1,.hero p,.hero-stats span{color:#fff}.hero-label{color:#d7ffff}.category-card,.product-card,.feature-card,.contact-panel{background:#fff;border-color:var(--line);box-shadow:0 7px 22px #153f3f08}
 .product-image{background:#eaf3f2}.product-info p,.section-sub,.about-copy p{color:#60777d}.search-box input,.field input,.field select,.field textarea,.filter-select select{background:#fff;color:#17323a;border-color:#cbdede}
-.modal{background:#fff;color:#17323a}.cart-item{border-color:var(--line)}.cart-item small{color:#60777d}.qty-controls button{background:#edf5f4;color:#17323a}.payment-box{background:#f0f7f6;color:#17323a}.payment-box p{color:#486267}.payment-method{background:#fff;color:#35535a}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
+.modal{background:#fff;color:#17323a}.cart-item{border-color:var(--line)}.cart-item small{color:#60777d}.qty-controls button{background:#edf5f4;color:#17323a}.payment-box{background:#f0f7f6;color:#17323a}.payment-box p{color:#486267}.payment-method{background:#fff;color:#35535a}
+.payment-breakdown-highlight{margin:18px 0 16px;padding:18px;border:2px solid #087f83;border-radius:18px;background:linear-gradient(145deg,#f0fffb,#e4f5f1);box-shadow:0 9px 26px rgba(8,127,131,.13);color:#17323a}
+.payment-breakdown-highlight h4{font-size:18px;font-weight:900;color:#075f61;margin:0 0 13px}
+.payment-breakdown-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.payment-breakdown-grid>div{min-width:0;padding:14px 13px;border-radius:13px;display:flex;flex-direction:column;gap:5px}
+.payment-breakdown-grid span{font-size:13px;font-weight:800;line-height:1.45}
+.payment-breakdown-grid strong{font-size:clamp(25px,6vw,34px);font-weight:900;line-height:1.15;letter-spacing:-.5px;overflow-wrap:anywhere}
+.payment-breakdown-advance{background:#d9f4e9;border:1px solid #a8ddc7;color:#075d46}
+.payment-breakdown-due{background:#e7f0f3;border:1px solid #c8dce1;color:#244e5a}
+.payment-breakdown-message{margin:12px 0 0!important;padding:10px 12px;border-radius:10px;background:#fff;color:#315b5c!important;font-size:13px!important;font-weight:700;line-height:1.65}
+@media(max-width:420px){.payment-breakdown-highlight{padding:14px}.payment-breakdown-grid{grid-template-columns:1fr}.payment-breakdown-grid>div{padding:12px}.payment-breakdown-grid strong{font-size:30px}}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
 
 [hidden]{display:none!important}
 .receipt-modal{max-width:780px}.receipt-paper{position:relative;overflow:hidden;border:1px solid #d4e4e2;padding:26px;border-radius:16px;color:#17323a;background:linear-gradient(180deg,#fff 0%,#fbfefd 100%);box-shadow:0 12px 36px #17323a12}.receipt-paper:before{content:"";display:block;height:6px;background:linear-gradient(90deg,#087f83 0 68%,#75c69b 68%);position:absolute;top:0;left:0;right:0}.receipt-brand{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px dashed #b9cecb}.receipt-brand h3{text-align:left;margin:0;color:#087f83;font-size:24px;letter-spacing:.5px}.receipt-kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:#658084}.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.receipt-meta>div{background:#f1f7f6;border:1px solid #e1ecea;border-radius:9px;padding:9px 11px;overflow-wrap:anywhere}.receipt-meta small{display:block;color:#6c8588;font-size:10px;text-transform:uppercase;letter-spacing:.7px}.receipt-meta b{font-size:13px}.receipt-paper table{width:100%;border-collapse:collapse;margin:14px 0}.receipt-paper th{background:#eaf5f3;color:#17686a;font-size:11px;text-transform:uppercase;letter-spacing:.4px}.receipt-paper th,.receipt-paper td{padding:10px 8px;border-bottom:1px solid #dce8e6;text-align:left}.receipt-paper td{font-size:12px}.receipt-totals{margin-left:auto;max-width:320px}.receipt-totals p{display:flex;justify-content:space-between;gap:16px;margin:5px 0;font-size:13px}.receipt-totals .grand-total{border-top:2px solid #087f83;padding-top:9px;margin-top:9px;font-size:17px}.receipt-policy{font-size:11px;background:#edf6f5;color:#42666a;padding:12px;border-radius:9px;margin-top:16px}.receipt-thanks{text-align:center;color:#087f83;font-weight:800;margin:18px 0 0;font-size:12px}@media(max-width:560px){.receipt-paper{padding:18px 13px}.receipt-meta{grid-template-columns:1fr}.receipt-paper th,.receipt-paper td{padding:7px 5px;font-size:10px}}@media print{body *{visibility:hidden!important}#receiptModal,#receiptModal *{visibility:visible!important}#receiptModal{display:block!important;position:static!important;background:white!important}#receiptModal .modal{box-shadow:none!important;max-width:none!important;width:100%!important}#receiptModal .modal-head,#receiptModal .detail-actions{display:none!important}.receipt-paper{border:0!important}}
@@ -923,16 +933,28 @@ body.customer-page-open{overflow:hidden!important}
       <div class="payment-box" id="paymentBox">
         <h3>Payment Instructions</h3>
         <p id="paymentRuleNotice" class="notice" aria-live="polite">পণ্যের ধরন অনুযায়ী Payment হিসাব হবে।</p>
-        <p>১। উপরে দেখানো Advance Amount-টাই এখন পরিশোধ করুন।</p>
-        <p>২। নিচে আপনার পছন্দের Payment Method-এর লোগোতে চাপ দিয়ে নির্বাচন করুন। নির্বাচিত মাধ্যমের নম্বরে Send Money করুন।</p>
-        <p>৩। পেমেন্ট সম্পন্ন হলে Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।</p>
-        <p>৪। Admin পেমেন্ট যাচাই করার পর আপনার অর্ডার নিশ্চিত করবেন।</p>
+        <div id="paymentAdvanceInstructions">
+          <p>১। উপরে দেখানো Advance Amount-টাই এখন পরিশোধ করুন।</p>
+          <p>২। নিচে আপনার পছন্দের Payment Method-এর লোগোতে চাপ দিয়ে নির্বাচন করুন। নির্বাচিত মাধ্যমের নম্বরে Send Money করুন।</p>
+          <p>৩। পেমেন্ট সম্পন্ন হলে Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।</p>
+          <p>৪। Admin পেমেন্ট যাচাই করার পর আপনার অর্ডার নিশ্চিত করবেন।</p>
+        </div>
 
-        <div class="payment-methods" id="paymentMethodsList" aria-label="Payment methods"><div class="notice">পেমেন্ট অপশন লোড হচ্ছে...</div></div>
-        <div class="payment-box payment-account-card" id="paymentAccountsInfo" aria-live="polite">পেমেন্ট নম্বর ও নির্দেশনা লোড হচ্ছে...</div>
+        <section id="paymentBreakdownHighlight" class="payment-breakdown-highlight" aria-live="polite" aria-atomic="true">
+          <h4>আপনার পেমেন্টের হিসাব</h4>
+          <div class="payment-breakdown-grid">
+            <div class="payment-breakdown-advance"><span>এখন অগ্রিম পরিশোধ করুন</span><strong>৳0</strong></div>
+            <div class="payment-breakdown-due"><span>ডেলিভারির সময় পরিশোধ করুন</span><strong>৳0</strong></div>
+          </div>
+          <p class="payment-breakdown-message">অর্ডারের হিসাব আপডেট হচ্ছে...</p>
+        </section>
 
-        <div class="field"><label for="transactionId">Transaction ID</label><input id="transactionId" placeholder="পেমেন্টের Transaction ID লিখুন"></div>
-        <div class="field"><label for="paymentNumber">Payment Sender Number</label><input id="paymentNumber" inputmode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন"></div>
+        <div id="paymentCollectionFields">
+          <div class="payment-methods" id="paymentMethodsList" aria-label="Payment methods"><div class="notice">পেমেন্ট অপশন লোড হচ্ছে...</div></div>
+          <div class="payment-box payment-account-card" id="paymentAccountsInfo" aria-live="polite">পেমেন্ট নম্বর ও নির্দেশনা লোড হচ্ছে...</div>
+          <div class="field"><label for="transactionId">Transaction ID</label><input id="transactionId" placeholder="পেমেন্টের Transaction ID লিখুন"></div>
+          <div class="field"><label for="paymentNumber">Payment Sender Number</label><input id="paymentNumber" inputmode="tel" placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন"></div>
+        </div>
 
         <p class="warning">বিঃদ্রঃ শুধু Transaction ID দিলেই পেমেন্ট নিশ্চিত হবে না। অ্যাডমিন আপনার পেমেন্ট যাচাই করবেন।</p>
       </div>
@@ -1118,8 +1140,17 @@ function renderCheckoutSummary(showCustomer=false){
  const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div><div><small>Courier Branch</small><strong>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</strong></div>`:''}</div>`:'';
  const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
- const paymentBox=$('paymentBox');if(paymentBox){paymentBox.hidden=advance<=0;}
- const payNotice=$('paymentRuleNotice');if(payNotice){payNotice.textContent=advance>0?`${payment.rules.join('। ')}। এই অর্ডারের জন্য এখন ৳${advance.toLocaleString('en-BD')} অগ্রিম Send Money করুন।`:'এই অর্ডারের সব পণ্যের জন্য Cash on Delivery প্রযোজ্য।';}
+ const paymentBox=$('paymentBox');if(paymentBox){paymentBox.hidden=false;}
+ const collectionFields=$('paymentCollectionFields');if(collectionFields){collectionFields.hidden=advance<=0;}
+ const advanceInstructions=$('paymentAdvanceInstructions');if(advanceInstructions){advanceInstructions.hidden=advance<=0;}
+ const payNotice=$('paymentRuleNotice');if(payNotice){payNotice.textContent=advance>0?`${payment.rules.join('। ')}। এই অর্ডারের জন্য এখন ৳${advance.toLocaleString('en-BD')} অগ্রিম Send Money করুন।`:'এই অর্ডারের সম্পূর্ণ টাকা Cash on Delivery-তে ডেলিভারির সময় পরিশোধ করবেন। এখন কোনো অগ্রিম লাগবে না।';}
+ const paymentHighlight=$('paymentBreakdownHighlight');
+ if(paymentHighlight){
+  const advanceLabel=advance>0?(due>0?'এখন অগ্রিম পরিশোধ করুন':'সম্পূর্ণ টাকা এখন অগ্রিম পরিশোধ করুন'):'এখন অগ্রিম পরিশোধ করতে হবে না';
+  const dueLabel=due>0?'ডেলিভারির সময় Cash on Delivery':'ডেলিভারির সময় বাকি টাকা';
+  const message=advance>0?(due>0?`এখন ৳${advance.toLocaleString('en-BD')} Send Money করুন। বাকি ৳${due.toLocaleString('en-BD')} পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।`:'এই অর্ডারের সম্পূর্ণ টাকা অগ্রিম পরিশোধ করতে হবে। ডেলিভারির সময় আর কোনো টাকা দিতে হবে না।'):'আপনার অর্ডারের সম্পূর্ণ টাকা পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।';
+  paymentHighlight.innerHTML=`<h4>আপনার পেমেন্টের হিসাব</h4><div class="payment-breakdown-grid"><div class="payment-breakdown-advance"><span>${advanceLabel}</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="payment-breakdown-due"><span>${dueLabel}</span><strong>৳${due.toLocaleString('en-BD')}</strong></div></div><p class="payment-breakdown-message">${message}</p>`;
+ }
  if($('transactionId'))$('transactionId').required=advance>0;
  if($('paymentNumber'))$('paymentNumber').required=advance>0;
  $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div>${(delivery.breakdown||[]).map(x=>`<div class="total-line" style="font-size:12px"><span>${escapeHTML(x.label)}</span><strong>৳${Number(x.amount||0).toLocaleString('en-BD')}</strong></div>`).join('')}<p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}</p><div class="total-line grand-total"><span>Total</span><strong>৳${total.toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>Advance Required</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Due / Cash on Delivery</span><strong>৳${due.toLocaleString('en-BD')}</strong></div><p class="muted" style="font-size:12px;margin-top:8px">${escapeHTML(payment.rule)}</p></div></section>`;
