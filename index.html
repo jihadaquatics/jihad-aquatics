@@ -316,6 +316,17 @@ body{background:var(--bg);color:var(--white)}
 .payment-breakdown-grid span{font-size:13px;font-weight:800;line-height:1.45}
 .payment-breakdown-grid strong{font-size:clamp(25px,6vw,34px);font-weight:900;line-height:1.15;letter-spacing:-.5px;overflow-wrap:anywhere}
 .payment-breakdown-advance{background:#d9f4e9;border:1px solid #a8ddc7;color:#075d46}
+.payment-instruction-panel{margin:12px 0 16px;padding:17px;border:1px solid #d3e7e1;border-radius:15px;background:linear-gradient(145deg,#fff,#f0f8f5);color:#17383b}
+.payment-instruction-panel h4{margin:0 0 7px;color:#087f83;font-size:16px;font-weight:900}
+.payment-instruction-panel>p{font-size:13px;color:#526e6d;line-height:1.7;margin:5px 0 12px}
+.payment-rule-list{display:grid;gap:9px;margin:10px 0 17px}
+.payment-rule-list>div{display:grid;gap:3px;padding:11px 12px;border:1px solid #dfede8;border-radius:10px;background:#f8fcfa}
+.payment-rule-list b{font-size:13px;color:#075f61}
+.payment-rule-list span{font-size:12px;line-height:1.65;color:#4d6867}
+.payment-instruction-note{padding:10px 12px!important;border-radius:10px;background:#e8f5f1;color:#285e59!important;font-weight:700}
+.payment-rounding-discount{margin-top:10px;padding:11px 13px;border-radius:11px;background:#e9f7ed;border:1px solid #b9dfc4;color:#17623d;font-size:13px;line-height:1.65;font-weight:800}
+.payment-rounding-discount strong{display:block;font-size:17px;color:#12633d}
+
 .payment-breakdown-due{background:#e7f0f3;border:1px solid #c8dce1;color:#244e5a}
 .payment-breakdown-message{margin:12px 0 0!important;padding:10px 12px;border-radius:10px;background:#fff;color:#315b5c!important;font-size:13px!important;font-weight:700;line-height:1.65}
 @media(max-width:420px){.payment-breakdown-highlight{padding:14px}.payment-breakdown-grid{grid-template-columns:1fr}.payment-breakdown-grid>div{padding:12px}.payment-breakdown-grid strong{font-size:30px}}.footer{background:#eaf3f2;color:#17323a}.footer p,.footer a{color:#536d72}.copyright{color:#60777d}.status-message{background:#edf5f4;color:#526b70}.notice{background:#e5f4f2;color:#28565a}
@@ -932,13 +943,25 @@ body.customer-page-open{overflow:hidden!important}
 
       <div class="payment-box" id="paymentBox">
         <h3>Payment Instructions</h3>
-        <p id="paymentRuleNotice" class="notice" aria-live="polite">পণ্যের ধরন অনুযায়ী Payment হিসাব হবে।</p>
-        <div id="paymentAdvanceInstructions">
-          <p>১। উপরে দেখানো Advance Amount-টাই এখন পরিশোধ করুন।</p>
-          <p>২। নিচে আপনার পছন্দের Payment Method-এর লোগোতে চাপ দিয়ে নির্বাচন করুন। নির্বাচিত মাধ্যমের নম্বরে Send Money করুন।</p>
-          <p>৩। পেমেন্ট সম্পন্ন হলে Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।</p>
-          <p>৪। Admin পেমেন্ট যাচাই করার পর আপনার অর্ডার নিশ্চিত করবেন।</p>
+        <div class="payment-instruction-panel">
+          <h4>পেমেন্ট করার নিয়ম</h4>
+          <p>আপনার অর্ডারের পণ্যের ধরন অনুযায়ী পেমেন্টের নিয়ম নির্ধারিত হবে।</p>
+          <div class="payment-rule-list">
+            <div><b>১. লাইভ মাছ (Live Fish)</b><span>মাছের সম্পূর্ণ মূল্য অর্ডার করার সময় অগ্রিম পরিশোধ করতে হবে।</span></div>
+            <div><b>২. লাইভ গাছ (Live Plants)</b><span>মোট মূল্যের ৪০% অগ্রিম এবং বাকি ৬০% পণ্য হাতে পাওয়ার সময় পরিশোধ করবেন।</span></div>
+            <div><b>৩. মাছের সঙ্গে অন্যান্য পণ্য</b><span>মাছের সম্পূর্ণ মূল্য এবং অন্যান্য পণ্যের ৫০% অগ্রিম দিতে হবে। বাকি টাকা পণ্য হাতে পাওয়ার সময় পরিশোধ করবেন।</span></div>
+            <div><b>৪. শুধু সাধারণ পণ্য</b><span>কোনো অগ্রিম দিতে হবে না। পণ্য হাতে পাওয়ার পর সম্পূর্ণ টাকা Cash on Delivery-তে পরিশোধ করবেন।</span></div>
+          </div>
+          <h4>পেমেন্ট যেভাবে করবেন</h4>
+          <div id="paymentAdvanceInstructions">
+            <p>১। নিচে দেখানো অগ্রিমের টাকা হিসাব করুন।</p>
+            <p>২। bKash, Nagad অথবা Rocket থেকে Send Money করুন।</p>
+            <p>৩। Transaction ID এবং যে নম্বর থেকে টাকা পাঠিয়েছেন সেটি লিখুন।</p>
+            <p>৪। Admin পেমেন্ট যাচাই করার পর আপনার অর্ডার Confirm করবেন।</p>
+          </div>
+          <p class="payment-instruction-note">বিশেষ দ্রষ্টব্য: আপনার অগ্রিম ও বাকি টাকা নিচের পেমেন্ট হিসাব অংশে আলাদাভাবে দেখানো হবে।</p>
         </div>
+        <p id="paymentRuleNotice" class="notice" aria-live="polite">পণ্যের ধরন অনুযায়ী Payment হিসাব হবে।</p>
 
         <section id="paymentBreakdownHighlight" class="payment-breakdown-highlight" aria-live="polite" aria-atomic="true">
           <h4>আপনার পেমেন্টের হিসাব</h4>
@@ -1105,6 +1128,10 @@ function calculateOrderDelivery(items,district){
 }
 function deliveryExplanation(d){return d?.explanation||'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।';}
 
+function roundPaymentDownToTen(value){
+ const n=Math.max(0,Number(value)||0);
+ return Math.floor((n+1e-9)/10)*10;
+}
 function getPaymentBreakdown(items,discount=0,deliveryFee=0){
  let fish=0,plants=0,other=0;
  (items||[]).forEach(item=>{
@@ -1118,8 +1145,13 @@ function getPaymentBreakdown(items,discount=0,deliveryFee=0){
  const ratio=subtotal>0?(subtotal-discountValue)/subtotal:1;
  const fishNet=fish*ratio,plantNet=plants*ratio,otherNet=other*ratio,hasFish=fish>0,hasPlants=plants>0;
  const fishPay=fishNet,plantPay=plantNet*.4,otherPay=hasFish?otherNet*.5:0,deliveryPay=hasFish?Math.max(0,Number(deliveryFee)||0):0;
- const required=Math.min(Math.max(0,subtotal-discountValue+Number(deliveryFee||0)),Math.ceil(fishPay+plantPay+otherPay+deliveryPay));
- const due=Math.max(0,subtotal-discountValue+Number(deliveryFee||0)-required);
+ const grossTotal=Math.max(0,subtotal-discountValue+Number(deliveryFee||0));
+ const rawRequired=Math.min(grossTotal,fishPay+plantPay+otherPay+deliveryPay);
+ const rawDue=Math.max(0,grossTotal-rawRequired);
+ const required=roundPaymentDownToTen(rawRequired);
+ const due=roundPaymentDownToTen(rawDue);
+ const roundingDiscount=Math.max(0,grossTotal-required-due);
+ const payableTotal=required+due;
  const rules=[];
  if(hasFish)rules.push('Live Fish: 100% advance');
  if(hasPlants)rules.push('Live Plants: 40% advance, 60% due');
@@ -1127,7 +1159,7 @@ function getPaymentBreakdown(items,discount=0,deliveryFee=0){
  if(hasFish)rules.push('Delivery Charge: 100% advance');
  else if(hasPlants)rules.push('Delivery Charge: due at delivery');
  else rules.push('Cash on Delivery');
- return {fish:fishNet,plants:plantNet,other:otherNet,fishPay,plantPay,otherPay,deliveryPay,required,due,hasFish,hasPlants,rule:rules.join(' · '),rules};
+ return {fish:fishNet,plants:plantNet,other:otherNet,fishPay,plantPay,otherPay,deliveryPay,rawRequired,rawDue,required,due,grossTotal,payableTotal,roundingDiscount,hasFish,hasPlants,rule:rules.join(' · '),rules};
 }
 
 function renderCheckoutSummary(showCustomer=false){
@@ -1136,7 +1168,7 @@ function renderCheckoutSummary(showCustomer=false){
  const district=$('customerDistrict')?.value||'';
  const delivery=calculateOrderDelivery(items,district),fee=delivery.fee??0;
  const discount=Number(appliedCoupon?.discount||0),total=Math.max(0,subtotal-discount)+fee;
- const payment=getPaymentBreakdown(items,discount,fee),advance=payment.required,due=payment.due;
+ const payment=getPaymentBreakdown(items,discount,fee),advance=payment.required,due=payment.due,finalTotal=payment.payableTotal,roundingDiscount=payment.roundingDiscount;
  const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div><div><small>Courier Branch</small><strong>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</strong></div>`:''}</div>`:'';
  const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
@@ -1149,11 +1181,11 @@ function renderCheckoutSummary(showCustomer=false){
   const advanceLabel=advance>0?(due>0?'এখন অগ্রিম পরিশোধ করুন':'সম্পূর্ণ টাকা এখন অগ্রিম পরিশোধ করুন'):'এখন অগ্রিম পরিশোধ করতে হবে না';
   const dueLabel=due>0?'ডেলিভারির সময় Cash on Delivery':'ডেলিভারির সময় বাকি টাকা';
   const message=advance>0?(due>0?`এখন ৳${advance.toLocaleString('en-BD')} Send Money করুন। বাকি ৳${due.toLocaleString('en-BD')} পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।`:'এই অর্ডারের সম্পূর্ণ টাকা অগ্রিম পরিশোধ করতে হবে। ডেলিভারির সময় আর কোনো টাকা দিতে হবে না।'):'আপনার অর্ডারের সম্পূর্ণ টাকা পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।';
-  paymentHighlight.innerHTML=`<h4>আপনার পেমেন্টের হিসাব</h4><div class="payment-breakdown-grid"><div class="payment-breakdown-advance"><span>${advanceLabel}</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="payment-breakdown-due"><span>${dueLabel}</span><strong>৳${due.toLocaleString('en-BD')}</strong></div></div><p class="payment-breakdown-message">${message}</p>`;
+  paymentHighlight.innerHTML=`<h4>আপনার পেমেন্টের হিসাব</h4><div class="payment-breakdown-grid"><div class="payment-breakdown-advance"><span>${advanceLabel}</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="payment-breakdown-due"><span>${dueLabel}</span><strong>৳${due.toLocaleString('en-BD')}</strong></div></div><div class="total-line" style="margin-top:13px;font-size:15px;font-weight:900"><span>সর্বমোট পরিশোধযোগ্য</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><p class="payment-breakdown-message">${message}</p>${roundingDiscount>0?`<p class="payment-rounding-discount"><strong>JIHAD AQUATICS-এর পক্ষ থেকে ছাড়: ৳${roundingDiscount.toLocaleString('en-BD')}</strong>হিসাবের সমন্বয়ে ৳${roundingDiscount.toLocaleString('en-BD')} টাকা JIHAD AQUATICS-এর পক্ষ থেকে ছাড় দেওয়া হয়েছে।</p>`:''}`;
  }
  if($('transactionId'))$('transactionId').required=advance>0;
  if($('paymentNumber'))$('paymentNumber').required=advance>0;
- $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div>${(delivery.breakdown||[]).map(x=>`<div class="total-line" style="font-size:12px"><span>${escapeHTML(x.label)}</span><strong>৳${Number(x.amount||0).toLocaleString('en-BD')}</strong></div>`).join('')}<p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}</p><div class="total-line grand-total"><span>Total</span><strong>৳${total.toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>Advance Required</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Due / Cash on Delivery</span><strong>৳${due.toLocaleString('en-BD')}</strong></div><p class="muted" style="font-size:12px;margin-top:8px">${escapeHTML(payment.rule)}</p></div></section>`;
+ $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div>${(delivery.breakdown||[]).map(x=>`<div class="total-line" style="font-size:12px"><span>${escapeHTML(x.label)}</span><strong>৳${Number(x.amount||0).toLocaleString('en-BD')}</strong></div>`).join('')}<p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}</p><div class="total-line"><span>হিসাবের আগের Total</span><strong>৳${total.toLocaleString('en-BD')}</strong></div>${roundingDiscount>0?`<div class="total-line"><span>JIHAD AQUATICS Discount</span><strong>− ৳${roundingDiscount.toLocaleString('en-BD')}</strong></div>`:''}<div class="total-line grand-total"><span>Total Payable</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>Advance Required</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Due / Cash on Delivery</span><strong>৳${due.toLocaleString('en-BD')}</strong></div><p class="muted" style="font-size:12px;margin-top:8px">${escapeHTML(payment.rule)}</p></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
