@@ -1018,8 +1018,8 @@ const checkoutItems = () => checkoutItemsOverride || cart;
 const checkoutSubtotal = () => checkoutItems().reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
 let selectedPaymentMethod = 'bkash';
 let appliedCoupon = null;
-let fishDeliveryRates={insideBase:80,outsideBase:130,insideExtra:7.5,outsideExtra:10};
-let deliveryRates={baseInside:80,baseOutside:130,plant:5,food200g:10,accessory:15,substrateKg:40,tankSqft:20,tankSmallInside:100,tankSmallOutside:150,tankMediumInside:200,tankMediumOutside:300,tankLargeInside:300,tankLargeOutside:350};
+let fishDeliveryRates={insideBase:80,outsideBase:130,insideExtra:7.5,outsideExtra:10,insidePairExtra:15,outsidePairExtra:20};
+let deliveryRates={baseInside:80,baseOutside:130,plant:5,food200g:10,accessory:15,substrateKg:40,tankSqft:20,tankSmallInside:100,tankSmallOutside:150,tankMediumInside:200,tankMediumOutside:300,tankLargeInside:300,tankLargeOutside:350,tankPerFootInside:150,tankPerFootOutside:250};
 
 // JIHAD AQUATICS delivery + payment rules. Product rates are also enforced server-side.
 function countFish(items){
@@ -1033,7 +1033,7 @@ function countFish(items){
 }
 function countFishUnits(items){
  const result={single:0,pair:0};
- (items||[]).forEach(item=>{const isFish=String(item.product_type||'').toLowerCase()==='fish'||item.is_live_fish===true;if(!isFish)return;const qty=Math.max(0,Number(item.quantity)||0);const label=String(item.variantLabel||item.option_value||'').toLowerCase();if(label.includes('pair'))result.pair+=qty;else result.single+=qty;});
+ (items||[]).forEach(item=>{const isFish=String(item.product_type||'').toLowerCase()==='fish'||item.is_live_fish===true;if(!isFish)return;const qty=Math.max(0,Number(item.quantity)||0);const label=String(item.variantLabel||item.option_value||'').toLowerCase();if(/pair|male.*female|female.*male/.test(label))result.pair+=qty;else result.single+=qty;});
  return result;
 }
 function safeRate(value,fallback){const n=Number(value);return Number.isFinite(n)&&n>=0?n:fallback;}
@@ -1043,11 +1043,11 @@ function deliveryTypeOf(item){
  return type==='fish'?'fish':type==='plant'?'plant_piece':type==='food'?'food_200g':type==='accessory'?'accessory_piece':'standard';
 }
 function deliveryLineRate(item,quantity){
- const type=deliveryTypeOf(item),unit=Math.max(0,Number(item.delivery_unit_value??item.measurement_value)||((type==='food_200g')?200:1)),qty=Math.max(1,Number(quantity)||1);
+ const type=deliveryTypeOf(item),unit=Math.max(0,Number(item.delivery_unit_value??item.measurement_value)||((type==='food_200g'||type==='live_food_200g')?200:1)),qty=Math.max(1,Number(quantity)||1);
  const custom=item.delivery_unit_rate===null||item.delivery_unit_rate===undefined||item.delivery_unit_rate===''?NaN:Number(item.delivery_unit_rate);
  if(Number.isFinite(custom)&&custom>=0)return custom*unit*qty;
  if(type==='plant_piece')return deliveryRates.plant*unit*qty;
- if(type==='food_200g')return Math.ceil((unit*qty)/200)*deliveryRates.food200g;
+ if(type==='food_200g'||type==='live_food_200g')return Math.ceil((unit*qty)/200)*deliveryRates.food200g;
  if(type==='accessory_piece')return deliveryRates.accessory*unit*qty;
  if(type==='substrate_kg')return deliveryRates.substrateKg*unit*qty;
  if(type==='tank_sqft')return deliveryRates.tankSqft*unit*qty;
@@ -1061,28 +1061,30 @@ function uniqueCartProducts(items){
 function roundDeliveryToTen(value){const n=Math.max(0,Number(value)||0),r=n%10;return Math.floor(n/10)*10+(r<=5?0:10);}
 function isFishItem(item){return !!item&&(String(item.product_type||'').toLowerCase()==='fish'||item.is_live_fish===true);}
 function isTankItem(item){return !!item&&(deliveryTypeOf(item)==='tank_sqft'||/tank|aquarium glass/i.test(String(item.name||item.category_name||'')));}
-function categoryDeliveryExtra(item,qty,inside){
- const type=deliveryTypeOf(item),unit=Math.max(0,Number(item.delivery_unit_value??item.measurement_value)||((type==='food_200g')?200:1));
- if(type==='plant_piece')return deliveryRates.plant*unit*qty;
- if(type==='food_200g')return Math.ceil((unit*qty)/200)*deliveryRates.food200g;
- if(type==='accessory_piece')return deliveryRates.accessory*unit*qty;
- if(type==='substrate_kg')return deliveryRates.substrateKg*unit*qty;
- const custom=Number(item.delivery_unit_rate);return Number.isFinite(custom)&&custom>=0?custom*unit*qty:0;
+function categoryDeliveryExtras(items,inside){
+ let plants=0,foodGrams=0,accessories=0,substrateKg=0,custom=0;
+ (items||[]).forEach(item=>{
+  const type=deliveryTypeOf(item),unit=Math.max(0,Number(item.delivery_unit_value??item.measurement_value)||((type==='food_200g'||type==='live_food_200g')?200:1)),qty=Math.max(1,Number(item.quantity)||1);
+  if(type==='plant_piece')plants+=unit*qty;
+  else if(type==='food_200g'||type==='live_food_200g')foodGrams+=unit*qty;
+  else if(type==='accessory_piece')accessories+=unit*qty;
+  else if(type==='substrate_kg')substrateKg+=unit*qty;
+  else {const rate=Number(item.delivery_unit_rate);if(Number.isFinite(rate)&&rate>=0)custom+=rate*unit*qty;}
+ });
+ return plants*deliveryRates.plant+Math.ceil(foodGrams/200)*deliveryRates.food200g+
+   accessories*deliveryRates.accessory+substrateKg*deliveryRates.substrateKg+custom;
 }
 function tankCharge(item,qty,inside){
- let length=Number(item.tank_length||0),u=String(item.tank_dimension_unit||'inch').toLowerCase();
- if(u==='feet')length*=12;else if(u==='cm')length/=2.54;
- const small=inside?deliveryRates.tankSmallInside:deliveryRates.tankSmallOutside;
- const medium=inside?deliveryRates.tankMediumInside:deliveryRates.tankMediumOutside;
- const large=inside?deliveryRates.tankLargeInside:deliveryRates.tankLargeOutside;
- let rate=length>0?(length<=18?small:length<=24?medium:length<=36?large:(Number(item.delivery_unit_rate)>0?Number(item.delivery_unit_rate):0)): (Number(item.delivery_unit_rate)>0?Number(item.delivery_unit_rate):0);
- return rate*Math.max(1,Number(qty)||1);
+ let length=Number(item.tank_length??item.delivery_unit_value??item.measurement_value??0),u=String(item.tank_dimension_unit||'feet').toLowerCase();
+ if(u==='inch'||u==='inches'||u==='in')length/=12;
+ else if(u==='cm')length/=30.48;
+ else if(u==='mm')length/=304.8;
+ return Math.max(0,length)* (inside?deliveryRates.tankPerFootInside:deliveryRates.tankPerFootOutside)*Math.max(1,Number(qty)||1);
 }
 function calculateFishDelivery(items,district){
- const fish=countFish(items),inside=String(district||'').trim().toLowerCase()==='dhaka';
- if(!district||!fish)return {fish,fee:0,base:0,extra:0,perFish:0};
- const units=countFishUnits(items),base=inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase;
- const pairExtra=inside?15:20,singleExtra=inside?7.5:10;
+ const units=countFishUnits(items),fish=units.single+units.pair,inside=String(district||'').trim().toLowerCase()==='dhaka';
+ if(!district||!fish)return {fish,fee:0,base:0,extra:0,perFish:inside?7.5:10};
+ const base=inside?fishDeliveryRates.insideBase:fishDeliveryRates.outsideBase,pairExtra=inside?fishDeliveryRates.insidePairExtra:fishDeliveryRates.outsidePairExtra,singleExtra=inside?fishDeliveryRates.insideExtra:fishDeliveryRates.outsideExtra;
  const firstPair=units.pair>0,firstSingle=!firstPair&&units.single>0;
  const extra=Math.max(0,units.pair-(firstPair?1:0))*pairExtra+Math.max(0,units.single-(firstSingle?1:0))*singleExtra;
  return {fish,fee:base+extra,base,extra,perFish:singleExtra};
@@ -1091,75 +1093,73 @@ function calculateOrderDelivery(items,district){
  const list=uniqueCartProducts(items),inside=String(district||'').trim().toLowerCase()==='dhaka';
  if(!district)return {fee:0,base:0,extra:0,fish:countFish(items),distinctProducts:list.length,zone:'',breakdown:[],explanation:'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।'};
  if(!list.length)return {fee:0,base:0,extra:0,fish:0,distinctProducts:0,zone:inside?'inside':'outside',breakdown:[],explanation:'Cart খালি।'};
- const tanks=list.filter(isTankItem),nonTank=list.filter(x=>!isTankItem(x)),fishItems=nonTank.filter(isFishItem),otherItems=nonTank.filter(x=>!isFishItem(x));
- const zone=inside?'ঢাকার ভিতরে':'ঢাকার বাইরে',breakdown=[];let raw=0,base=0,extra=0;
+ const tanks=list.filter(isTankItem),fishItems=list.filter(isFishItem),otherItems=list.filter(x=>!isFishItem(x)&&!isTankItem(x));
+ const zone=inside?'ঢাকার ভিতরে':'ঢাকার বাইরে',breakdown=[];let fee=0,base=0,extra=0;
  if(tanks.length){
    let tankTotal=0;tanks.forEach(x=>tankTotal+=tankCharge(x,x.quantity,inside));
-   breakdown.push({label:'Aquarium Tank',amount:tankTotal});raw+=tankTotal;
-   // For tank + other products, the complete non-tank portion is charged at 50%.
-   if(nonTank.length){
-     let fishMixed=0,otherMixed=0;
-     if(fishItems.length){const f=countFishUnits(fishItems),pairExtra=inside?15:20,singleExtra=inside?7.5:10;fishMixed=Math.max(0,f.pair-1)*pairExtra+Math.max(0,f.single-(f.pair?0:1))*singleExtra;}
-     if(otherItems.length){
-       const distinct=new Set(otherItems.map(x=>deliveryTypeOf(x))).size;
-       if(distinct===1&&!fishItems.length){otherMixed=inside?deliveryRates.baseInside:deliveryRates.baseOutside;}
-       else {otherMixed=(inside?deliveryRates.baseInside:deliveryRates.baseOutside);otherItems.forEach(x=>otherMixed+=categoryDeliveryExtra(x,x.quantity,inside));}
-     }
-     if(fishMixed)breakdown.push({label:'Live Fish (50% mixed delivery)',amount:fishMixed/2});
-     if(otherMixed)breakdown.push({label:'Other Products (50% mixed delivery)',amount:otherMixed/2});
-     raw+=(fishMixed+otherMixed)/2;
+   fee+=tankTotal;base=tankTotal;
+   if(tankTotal)breakdown.push({label:'Aquarium Tank (feet × rate)',amount:tankTotal});
+   if(fishItems.length){
+     const units=countFishUnits(fishItems),pairRate=inside?15:20,singleRate=inside?7.5:10;
+     const additional=Math.max(0,units.pair-(units.pair>0?1:0))*pairRate+
+       Math.max(0,units.single-(units.pair>0?0:1))*singleRate;
+     if(additional){fee+=additional;extra+=additional;breakdown.push({label:'Additional Live Fish Units',amount:additional});}
    }
-   const fee=roundDeliveryToTen(raw);
-   return {fee,raw,base:tankTotal,extra:raw-tankTotal,fish:countFish(items),distinctProducts:list.length,zone:inside?'inside':'outside',breakdown,explanation:`Tank size charge${nonTank.length?' + mixed products delivery (৫০%)':''}: ৳${raw.toLocaleString('en-BD')} → final charge ৳${fee.toLocaleString('en-BD')} (${zone})`};
+   let other=categoryDeliveryExtras(otherItems,inside);
+   if(other){fee+=other;extra+=other;breakdown.push({label:'Other Product Category Charges',amount:other});}
+   return {fee,raw:fee,base,extra,fish:countFish(items),distinctProducts:list.length,zone:inside?'inside':'outside',breakdown,explanation:`Tank size × ৳${inside?150:250}/ft${fishItems.length?' + additional fish units':''}${otherItems.length?' + category charges':''} = ৳${fee.toLocaleString('en-BD')} (${zone})`};
  }
- if(fishItems.length){
-   const f=calculateFishDelivery(fishItems,district);base=f.base;extra=f.extra;raw=f.fee;
-   breakdown.push({label:'Live Fish',amount:f.fee});
-   if(otherItems.length){let other=0;otherItems.forEach(x=>other+=categoryDeliveryExtra(x,x.quantity,inside));if(other){breakdown.push({label:'Other Products',amount:other});raw+=other;extra+=other;}}
+ const units=countFishUnits(fishItems),hasFish=fishItems.length>0;
+ if(hasFish){
+   const f=calculateFishDelivery(fishItems,district);fee=f.fee;base=f.base;extra=f.extra;
+   breakdown.push({label:'Live Fish Base + Additional Units',amount:f.fee});
  }else{
-   const types=new Set(list.map(x=>deliveryTypeOf(x)));
-   base=inside?deliveryRates.baseInside:deliveryRates.baseOutside;raw=base;
-   if(types.size>1){let add=0;list.forEach(x=>add+=categoryDeliveryExtra(x,x.quantity,inside));extra=add;raw+=add;}
-   breakdown.push({label:types.size>1?'Base Delivery':'Standard Delivery',amount:base});
-   if(extra)breakdown.push({label:'Mixed Product Extra',amount:extra});
+   base=inside?80:130;fee=base;
+   breakdown.push({label:'General Base Delivery Charge',amount:base});
  }
- const fee=raw;
- return {fee,raw,base,extra,fish:countFish(items),distinctProducts:list.length,zone:inside?'inside':'outside',breakdown,explanation:`${breakdown.map(x=>`${x.label} ৳${x.amount.toLocaleString('en-BD')}`).join(' + ')} = ৳${raw.toLocaleString('en-BD')} (${zone})`};
+ let other=categoryDeliveryExtras(otherItems,inside);
+ if(other){fee+=other;extra+=other;breakdown.push({label:'Other Product Category Charges',amount:other});}
+ return {fee,raw:fee,base,extra,fish:countFish(items),distinctProducts:list.length,zone:inside?'inside':'outside',breakdown,explanation:`${breakdown.map(x=>`${x.label} ৳${x.amount.toLocaleString('en-BD')}`).join(' + ')} = ৳${fee.toLocaleString('en-BD')} (${zone})`};
 }
 function deliveryExplanation(d){return d?.explanation||'জেলা নির্বাচন করলে Delivery Charge হিসাব দেখানো হবে।';}
 
-function roundPaymentDownToTen(value){
- const n=Math.max(0,Number(value)||0);
- return Math.floor((n+1e-9)/10)*10;
-}
-function getPaymentBreakdown(items,discount=0,deliveryFee=0){
+function roundPaymentDownToTen(value){return Math.floor((Math.max(0,Number(value)||0)+1e-9)/10)*10;}
+function getPaymentBreakdown(items,couponDiscount=0,deliveryFee=0,couponType=''){
  let fish=0,plants=0,other=0;
  (items||[]).forEach(item=>{
   const amount=(Number(item.price)||0)*(Number(item.quantity)||0);
   const type=String(item.product_type||'').toLowerCase();
   if(type==='fish'||item.is_live_fish===true)fish+=amount;
-  else if(type==='plant')plants+=amount;
+  else if(type==='plant'||type==='live_plant')plants+=amount;
   else other+=amount;
  });
- const subtotal=fish+plants+other,discountValue=Math.min(Math.max(0,Number(discount)||0),subtotal);
- const ratio=subtotal>0?(subtotal-discountValue)/subtotal:1;
- const fishNet=fish*ratio,plantNet=plants*ratio,otherNet=other*ratio,hasFish=fish>0,hasPlants=plants>0;
- const fishPay=fishNet,plantPay=plantNet*.4,otherPay=hasFish?otherNet*.5:0,deliveryPay=hasFish?Math.max(0,Number(deliveryFee)||0):0;
- const grossTotal=Math.max(0,subtotal-discountValue+Number(deliveryFee||0));
- const rawRequired=Math.min(grossTotal,fishPay+plantPay+otherPay+deliveryPay);
- const rawDue=Math.max(0,grossTotal-rawRequired);
- const required=roundPaymentDownToTen(rawRequired);
- const due=roundPaymentDownToTen(rawDue);
- const roundingDiscount=Math.max(0,grossTotal-required-due);
- const payableTotal=required+due;
+ const subtotal=fish+plants+other,delivery=Math.max(0,Number(deliveryFee)||0);
+ const originalTotal=subtotal+delivery;
+ const jaDiscount=originalTotal-roundPaymentDownToTen(originalTotal);
+ const coupon=Math.min(Math.max(0,Number(couponDiscount)||0),Math.max(0,originalTotal-jaDiscount));
+ const finalTotal=Math.max(0,originalTotal-jaDiscount-coupon);
+ const productDiscount=Math.min(subtotal,(String(couponType).toLowerCase()==='free_delivery'?0:coupon)+Math.min(jaDiscount,subtotal));
+ const ratio=subtotal>0?(subtotal-productDiscount)/subtotal:1;
+ const fishNet=fish*ratio,plantNet=plants*ratio,otherNet=other*ratio;
+ const hasFish=fish>0,hasPlants=plants>0;
+ let rawRequired=0;
+ if(hasFish){
+   rawRequired=fishNet+(hasPlants?plantNet*.4:0)+(other>0?otherNet*.5:0)+delivery;
+ }else if(hasPlants){
+   rawRequired=plantNet*.4+delivery*.4;
+ }else{
+   rawRequired=0;
+ }
+ const required=Math.min(finalTotal,Math.max(0,rawRequired));
+ const due=Math.max(0,finalTotal-required);
  const rules=[];
  if(hasFish)rules.push('Live Fish: 100% advance');
  if(hasPlants)rules.push('Live Plants: 40% advance, 60% due');
- if(other>0)rules.push(hasFish?'Other products in mixed order: 50% advance':'Other products: Cash on Delivery');
+ if(other>0)rules.push(hasFish?'Non-Live Products: 50% advance in mixed order':'Non-Live Only: Cash on Delivery');
  if(hasFish)rules.push('Delivery Charge: 100% advance');
- else if(hasPlants)rules.push('Delivery Charge: due at delivery');
+ else if(hasPlants)rules.push('Live Plants delivery: 40% advance');
  else rules.push('Cash on Delivery');
- return {fish:fishNet,plants:plantNet,other:otherNet,fishPay,plantPay,otherPay,deliveryPay,rawRequired,rawDue,required,due,grossTotal,payableTotal,roundingDiscount,hasFish,hasPlants,rule:rules.join(' · '),rules};
+ return {fish:fishNet,plants:plantNet,other:otherNet,rawRequired,required,due,grossTotal:originalTotal,payableTotal:finalTotal,jaDiscount,couponDiscount:coupon,hasFish,hasPlants,rule:rules.join(' · '),rules};
 }
 
 function renderCheckoutSummary(showCustomer=false){
@@ -1167,8 +1167,8 @@ function renderCheckoutSummary(showCustomer=false){
  const subtotal=items.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.quantity||0),0);
  const district=$('customerDistrict')?.value||'';
  const delivery=calculateOrderDelivery(items,district),fee=delivery.fee??0;
- const discount=Number(appliedCoupon?.discount||0),total=Math.max(0,subtotal-discount)+fee;
- const payment=getPaymentBreakdown(items,discount,fee),advance=payment.required,due=payment.due,finalTotal=payment.payableTotal,roundingDiscount=payment.roundingDiscount;
+ const couponDiscount=Number(appliedCoupon?.discount||0),originalTotal=subtotal+fee;
+ const payment=getPaymentBreakdown(items,couponDiscount,fee,appliedCoupon?.discount_type||''),discount=payment.couponDiscount,jaDiscount=payment.jaDiscount,advance=payment.required,due=payment.due,finalTotal=payment.payableTotal;
  const rows=items.map(item=>`<div class="order-details-item"><span>${escapeHTML(item.name)}${item.variantLabel?` · ${escapeHTML(item.variantLabel)}`:''} × ${Number(item.quantity)||1}</span><strong>৳${((Number(item.price)||0)*(Number(item.quantity)||1)).toLocaleString('en-BD')}</strong></div>`).join('');
  const customer=showCustomer?`<div class="order-details-meta"><div><small>Customer</small><strong>${escapeHTML($('customerName')?.value||'—')}</strong></div><div><small>Phone</small><strong>${escapeHTML($('customerPhone')?.value||'—')}</strong></div><div><small>District / Thana</small><strong>${escapeHTML(district||'—')} / ${escapeHTML($('customerThana')?.value||'—')}</strong></div><div><small>Full Address</small><strong>${escapeHTML($('customerAddress')?.value||'—')}</strong></div>${hasLiveDeliveryItems()?`<div><small>Courier Preference</small><strong>${escapeHTML($('preferredCourier')?.selectedOptions?.[0]?.textContent||'—')}</strong></div><div><small>Courier Branch</small><strong>${escapeHTML($('preferredCourierBranch')?.value.trim()||'—')}</strong></div>`:''}</div>`:'';
  const feeText=!district?'জেলা নির্বাচন করুন':'৳'+fee.toLocaleString('en-BD');
@@ -1181,11 +1181,11 @@ function renderCheckoutSummary(showCustomer=false){
   const advanceLabel=advance>0?(due>0?'এখন অগ্রিম পরিশোধ করুন':'সম্পূর্ণ টাকা এখন অগ্রিম পরিশোধ করুন'):'এখন অগ্রিম পরিশোধ করতে হবে না';
   const dueLabel=due>0?'ডেলিভারির সময় Cash on Delivery':'ডেলিভারির সময় বাকি টাকা';
   const message=advance>0?(due>0?`এখন ৳${advance.toLocaleString('en-BD')} Send Money করুন। বাকি ৳${due.toLocaleString('en-BD')} পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।`:'এই অর্ডারের সম্পূর্ণ টাকা অগ্রিম পরিশোধ করতে হবে। ডেলিভারির সময় আর কোনো টাকা দিতে হবে না।'):'আপনার অর্ডারের সম্পূর্ণ টাকা পণ্য ডেলিভারির সময় Cash on Delivery-তে পরিশোধ করবেন।';
-  paymentHighlight.innerHTML=`<h4>আপনার পেমেন্টের হিসাব</h4><div class="payment-breakdown-grid"><div class="payment-breakdown-advance"><span>${advanceLabel}</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="payment-breakdown-due"><span>${dueLabel}</span><strong>৳${due.toLocaleString('en-BD')}</strong></div></div><div class="total-line" style="margin-top:13px;font-size:15px;font-weight:900"><span>সর্বমোট পরিশোধযোগ্য</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><p class="payment-breakdown-message">${message}</p>${roundingDiscount>0?`<p class="payment-rounding-discount"><strong>JIHAD AQUATICS-এর পক্ষ থেকে ছাড়: ৳${roundingDiscount.toLocaleString('en-BD')}</strong>হিসাবের সমন্বয়ে ৳${roundingDiscount.toLocaleString('en-BD')} টাকা JIHAD AQUATICS-এর পক্ষ থেকে ছাড় দেওয়া হয়েছে।</p>`:''}`;
+  paymentHighlight.innerHTML=`<h4>আপনার পেমেন্টের হিসাব</h4><div class="payment-breakdown-grid"><div class="payment-breakdown-advance"><span>${advanceLabel}</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="payment-breakdown-due"><span>${dueLabel}</span><strong>৳${due.toLocaleString('en-BD')}</strong></div></div><div class="total-line" style="margin-top:13px;font-size:15px;font-weight:900"><span>সর্বমোট পরিশোধযোগ্য</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><p class="payment-breakdown-message">${message}</p>${jaDiscount>0?`<p class="payment-rounding-discount"><strong>JIHAD AQUATICS Discount: ৳${jaDiscount.toLocaleString('en-BD')}</strong></p>`:''}`;
  }
  if($('transactionId'))$('transactionId').required=advance>0;
  if($('paymentNumber'))$('paymentNumber').required=advance>0;
- $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div>${(delivery.breakdown||[]).map(x=>`<div class="total-line" style="font-size:12px"><span>${escapeHTML(x.label)}</span><strong>৳${Number(x.amount||0).toLocaleString('en-BD')}</strong></div>`).join('')}<p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}</p><div class="total-line"><span>হিসাবের আগের Total</span><strong>৳${total.toLocaleString('en-BD')}</strong></div>${roundingDiscount>0?`<div class="total-line"><span>JIHAD AQUATICS Discount</span><strong>− ৳${roundingDiscount.toLocaleString('en-BD')}</strong></div>`:''}<div class="total-line grand-total"><span>Total Payable</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>Advance Required</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Due / Cash on Delivery</span><strong>৳${due.toLocaleString('en-BD')}</strong></div><p class="muted" style="font-size:12px;margin-top:8px">${escapeHTML(payment.rule)}</p></div></section>`;
+ $('checkoutSummary').innerHTML=`<section class="order-details-card"><h3>Order Details</h3>${customer}<div class="order-details-items">${rows||'<small>No products selected</small>'}</div><div class="order-details-totals"><div class="total-line"><span>Subtotal</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Delivery Charge</span><strong>${feeText}</strong></div>${(delivery.breakdown||[]).map(x=>`<div class="total-line" style="font-size:12px"><span>${escapeHTML(x.label)}</span><strong>৳${Number(x.amount||0).toLocaleString('en-BD')}</strong></div>`).join('')}<p class="muted" style="font-size:12px;line-height:1.6;margin:8px 0">${escapeHTML(deliveryExplanation(delivery))}</p><div class="total-line"><span>Product Total</span><strong>৳${subtotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Original Total</span><strong>৳${originalTotal.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>JIHAD AQUATICS Discount</span><strong>− ৳${jaDiscount.toLocaleString('en-BD')}</strong></div>${discount>0?`<div class="total-line"><span>Coupon Discount${appliedCoupon?` (${escapeHTML(appliedCoupon.code)})`:''}</span><strong>− ৳${discount.toLocaleString('en-BD')}</strong></div>`:''}<div class="total-line grand-total"><span>Total Payable</span><strong>৳${finalTotal.toLocaleString('en-BD')}</strong></div><div class="total-line advance-line"><span>Advance Required</span><strong>৳${advance.toLocaleString('en-BD')}</strong></div><div class="total-line"><span>Due / Cash on Delivery</span><strong>৳${due.toLocaleString('en-BD')}</strong></div><p class="muted" style="font-size:12px;margin-top:8px">${escapeHTML(payment.rule)}</p></div></section>`;
 }
 
 const $ = id => document.getElementById(id);
@@ -1281,7 +1281,7 @@ function showPage(page){
  } else {
    const info=menuContent[page]||menuContent.about;
    $('menuPageTitle').textContent=info[0]; $('menuPageIntro').textContent=info[1];
-   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"tracking-form\"><div class=\"field\"><label for=\"trackOrderNumber\">Order Number</label><input id=\"trackOrderNumber\" required autocomplete=\"off\" placeholder=\"JA-YYMMDD-XXXXXXXX\"></div><div class=\"field\"><label for=\"trackPhone\">Order Phone Number</label><input id=\"trackPhone\" required inputmode=\"tel\" autocomplete=\"tel\" placeholder=\"01XXXXXXXXX\"></div><p class=\"tracking-help\">নিরাপত্তার জন্য Order Number এবং অর্ডার করার ফোন নম্বর—দুটিই দিতে হবে।</p><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><div id=\"trackingMessage\" class=\"status-message\" aria-live=\"polite\"></div>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
+   $('menuPageContent').innerHTML=page==='tracking'?`<form id=\"trackingForm\" class=\"tracking-form\"><div class=\"field\"><label for=\"trackOrderNumber\">Order Number</label><input id=\"trackOrderNumber\" autocomplete=\"off\" placeholder=\"JA-YYMMDD-XXXXXXXX\"></div><div class=\"field\"><label for=\"trackPhone\">Order Phone Number</label><input id=\"trackPhone\" inputmode=\"tel\" autocomplete=\"tel\" placeholder=\"01XXXXXXXXX\"></div><p class=\"tracking-help\">Order ID অথবা অর্ডার করার Phone Number—যেকোনো একটি দিয়ে খুঁজুন।</p><button class=\"btn btn-primary\" type=\"submit\">Track Order</button></form><div id=\"trackingMessage\" class=\"status-message\" aria-live=\"polite\"></div>`:page==='contact'?`<p>যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।</p>`:`<p>${info[1]}</p>`;
  }
  closeDrawer(); window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1704,7 +1704,7 @@ $('checkoutForm').addEventListener('submit', async e=>{
   if(orderSubmitting) return;
   if(!checkoutItems().length){ alert('Your cart is empty.'); return; }
   const deliveryCheck=calculateOrderDelivery(checkoutItems(),$('customerDistrict').value);
-  const currentPayment=getPaymentBreakdown(checkoutItems(),Number(appliedCoupon?.discount||0),deliveryCheck.fee);
+  const currentPayment=getPaymentBreakdown(checkoutItems(),Number(appliedCoupon?.discount||0),deliveryCheck.fee,appliedCoupon?.discount_type||'');
   if(currentPayment.required>0&&!customerPaymentMethods.some(m=>m.is_enabled&&String(m.method_name).toLowerCase()===String(selectedPaymentMethod).toLowerCase())){alert('Admin এখনো কোনো Payment Method চালু করেননি।');return;}
   if(hasLiveDeliveryItems()&&!$('preferredCourier').value){alert('Live Fish/Plant order-এর জন্য একটি Courier নির্বাচন করুন।');return;}
   if(deliveryCheck.fish<1 && checkoutItems().some(x=>x.product_type==='fish'||x.is_live_fish)){alert('কমপক্ষে ১টি মাছ নির্বাচন করুন।');return;}
@@ -1891,13 +1891,14 @@ async function submitTrackingSearch(orderNumber,phoneValue){
  const msg=$('trackingMessage');
  const orderNo=String(orderNumber||'').trim().toUpperCase();
  const phone=String(phoneValue||'').replace(/[\s-]/g,'');
- if(!orderNo||!/^01[3-9]\d{8}$/.test(phone))throw new Error('সঠিক Order Number ও ১১ সংখ্যার ফোন নম্বর দিন।');
- lastTrackingSearch={p_order_number:orderNo,p_phone:phone};
+ if(!orderNo&&!phone)throw new Error('Order ID অথবা Phone Number দিন।');
+ if(phone&&!/^01[3-9]\d{8}$/.test(phone))throw new Error('সঠিক ১১ সংখ্যার বাংলাদেশি Phone Number দিন।');
+ lastTrackingSearch={p_order_number:orderNo||null,p_phone:phone||null};
  msg.className='status-message';msg.textContent='Loading order details...';
  const {data,error}=await db.rpc('get_customer_orders',lastTrackingSearch);
  if(error)throw error;
- if(!data?.success||!Array.isArray(data.orders)||!data.orders.length)throw new Error(data?.error||'Order Number ও ফোন নম্বর মিলছে না।');
- const enriched=await Promise.all(data.orders.map(async order=>{try{const r=await db.rpc('get_customer_delivery_tracking',{p_order_number:order.order_number,p_phone:phone});if(!r.error&&r.data?.success)order.delivery_details=r.data; }catch(e){console.warn('Delivery tracking detail unavailable:',e.message);}return order;}));
+ if(!data?.success||!Array.isArray(data.orders)||!data.orders.length)throw new Error(data?.error||'কোনো Order পাওয়া যায়নি।');
+ const enriched=await Promise.all(data.orders.map(async order=>{try{const r=await db.rpc('get_customer_delivery_tracking',{p_order_number:order.order_number,p_phone:phone||order.customer_phone});if(!r.error&&r.data?.success)order.delivery_details=r.data;}catch(e){console.warn('Delivery tracking detail unavailable:',e.message);}return order;}));
  showTrackingResults(enriched);
 }
 
@@ -1957,7 +1958,7 @@ function showOrderReceipt(order,items){
  const customerPhone=$('customerPhone').value.trim();
  const deliveryType=district==='Dhaka'?'Inside Dhaka':'Outside Dhaka';
  const receiptDelivery=calculateOrderDelivery(checkoutItems(),district);
- const receiptPayment=getPaymentBreakdown(checkoutItems(),Number(appliedCoupon?.discount||0),Number(order.delivery_charge||receiptDelivery.fee));
+ const receiptPayment=getPaymentBreakdown(checkoutItems(),Number(appliedCoupon?.discount||0),Number(order.delivery_charge||receiptDelivery.fee),appliedCoupon?.discount_type||'');
  const liveFishOrder=checkoutItems().some(x=>String(x.product_type||'').toLowerCase()==='fish'||x.is_live_fish===true);
  const livePlantOrder=checkoutItems().some(x=>String(x.product_type||'').toLowerCase()==='plant');
  const receiptDeliveryText=deliveryExplanation(receiptDelivery);
@@ -1993,10 +1994,12 @@ function showOrderReceipt(order,items){
          <p><span>Order Status</span><b>${escapeHTML(order.order_status||'Pending')}</b></p>
        </section>
        <section class="receipt-totals">
-         <p><span>Subtotal</span><b>${money(order.subtotal)}</b></p>
-         <p><span>Discount</span><b>− ${money(order.discount_amount)}</b></p>
+         <p><span>Product Total</span><b>${money(order.subtotal)}</b></p>
          <p><span>Delivery Charge</span><b>${money(order.delivery_charge)}</b></p>
-         <p class="grand-total"><span>Total Amount</span><b>${money(order.total_amount)}</b></p>
+         <p><span>Original Total</span><b>${money(((Number(order.original_total)||0)>0?Number(order.original_total):Number(order.subtotal||0)+Number(order.delivery_charge||0)))}</b></p>
+         <p><span>JIHAD AQUATICS Discount</span><b>− ${money(Number(order.ja_discount_amount||0))}</b></p>
+         ${Number(order.coupon_discount_amount||0)>0?`<p><span>Coupon Discount</span><b>− ${money(order.coupon_discount_amount)}</b></p>`:''}
+         <p class="grand-total"><span>Final Payable</span><b>${money(order.total_amount)}</b></p>
        </section>
      </div>
      <div class="receipt-payment-strip">
@@ -2016,7 +2019,7 @@ function showOrderReceipt(order,items){
      </section>
      <section class="receipt-policy"><h4>Order Tracking and Canceling Policy</h4><ul>
        <li>Track your order using your Order Number and order phone number.</li>
-       <li>Cancellation requests can be submitted within 4 hours of placing the order.</li>
+       <li>Cancellation requests can be submitted within 4 hours after the order is confirmed.</li>
        <li>All cancellation requests are subject to admin review.</li>
      </ul></section>
      <footer class="receipt-footer">
@@ -2038,8 +2041,8 @@ if($('contactForm'))$('contactForm').addEventListener('submit',e=>{
   );
 });
 
-async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:80,outsideBase:130,insideExtra:7.5,outsideExtra:10};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish,base_inside_nonfish,base_outside_nonfish,plant_piece_rate,food_200g_rate,accessory_piece_rate,substrate_kg_rate,tank_sqft_rate,tank_small_inside,tank_small_outside,tank_medium_inside,tank_medium_outside,tank_large_inside,tank_large_outside').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,80),outsideBase:safeRate(data.outside_first_fish_1_2,130),insideExtra:safeRate(data.inside_each_extra_fish,7.5),outsideExtra:safeRate(data.outside_each_extra_fish,10)};
- deliveryRates={baseInside:safeRate(data.base_inside_nonfish,80),baseOutside:safeRate(data.base_outside_nonfish,130),plant:safeRate(data.plant_piece_rate,5),food200g:safeRate(data.food_200g_rate,10),accessory:safeRate(data.accessory_piece_rate,15),substrateKg:safeRate(data.substrate_kg_rate,40),tankSqft:safeRate(data.tank_sqft_rate,20),tankSmallInside:safeRate(data.tank_small_inside,100),tankSmallOutside:safeRate(data.tank_small_outside,150),tankMediumInside:safeRate(data.tank_medium_inside,200),tankMediumOutside:safeRate(data.tank_medium_outside,300),tankLargeInside:safeRate(data.tank_large_inside,300),tankLargeOutside:safeRate(data.tank_large_outside,350)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
+async function loadFishDeliveryRates(){fishDeliveryRates={insideBase:80,outsideBase:130,insideExtra:7.5,outsideExtra:10,insidePairExtra:15,outsidePairExtra:20};try{const {data,error}=await db.from('delivery_settings').select('inside_first_fish_1_2,outside_first_fish_1_2,inside_each_extra_fish,outside_each_extra_fish,inside_additional_pair,outside_additional_pair,tank_per_foot_inside,tank_per_foot_outside,base_inside_nonfish,base_outside_nonfish,plant_piece_rate,food_200g_rate,accessory_piece_rate,substrate_kg_rate,tank_sqft_rate,tank_small_inside,tank_small_outside,tank_medium_inside,tank_medium_outside,tank_large_inside,tank_large_outside').eq('id',1).maybeSingle();if(error)throw error;if(data)fishDeliveryRates={insideBase:safeRate(data.inside_first_fish_1_2,80),outsideBase:safeRate(data.outside_first_fish_1_2,130),insideExtra:safeRate(data.inside_each_extra_fish,7.5),outsideExtra:safeRate(data.outside_each_extra_fish,10),insidePairExtra:safeRate(data.inside_additional_pair,15),outsidePairExtra:safeRate(data.outside_additional_pair,20)};
+ deliveryRates={baseInside:safeRate(data.base_inside_nonfish,80),baseOutside:safeRate(data.base_outside_nonfish,130),plant:safeRate(data.plant_piece_rate,5),food200g:safeRate(data.food_200g_rate,10),accessory:safeRate(data.accessory_piece_rate,15),substrateKg:safeRate(data.substrate_kg_rate,40),tankSqft:safeRate(data.tank_sqft_rate,20),tankPerFootInside:safeRate(data.tank_per_foot_inside,150),tankPerFootOutside:safeRate(data.tank_per_foot_outside,250)};}catch(e){console.warn('Using finalized delivery defaults until settings are available:',e.message);}renderCheckoutSummary(false);if($('customerDistrict')?.value)updateDeliveryDisplay();}
 
 async function loadStoreProducts(){
   const grid=$('productGrid');
