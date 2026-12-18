@@ -417,8 +417,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <section class="page" id="page-delivery">
  <h2>Delivery Charge Settings</h2>
- <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Confirmed Live Fish Delivery Formula</b><br>প্রথম ১টি Single Fish অথবা ১ Pair: Inside Dhaka ৳৮০, Outside Dhaka ৳১৩০।<br>প্রতি অতিরিক্ত Pair: Inside ৳১৫, Outside ৳২০। অতিরিক্ত Single Fish: Inside ৳৭.৫০, Outside ৳১০।<br>একটি Pair = ১ Male + ১ Female। Checkout, Order ও Cash Memo-তে একই হিসাব হবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First Fish / Pair (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="80"></div><div><label>Outside Dhaka — First Fish / Pair (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="130"></div><div><label>Inside Dhaka — Each Additional Pair (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="15"></div><div><label>Outside Dhaka — Each Additional Pair (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="20"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
- <div class="panel"><h3>Other Product Delivery Rates</h3><p class="muted">১ বা ২ ধরনের পণ্য হলে একই ধরনের সাধারণ পণ্যের অর্ডারে স্থায়ী Base Delivery ৳৮০/৳১৩০ (quantity যতই হোক)। Mixed category হলে category extra rate প্রযোজ্য। Tank-এর চার্জ size অনুযায়ী আলাদা; Tank + অন্য পণ্য হলে non-tank অংশের ৫০% যোগ হবে।</p><form id="otherDeliverySettingsForm"><div class="form-grid"><div><label>Base Inside Dhaka (৳)</label><input id="baseInsideOther" type="number" min="0" step=".01" value="80"></div><div><label>Base Outside Dhaka (৳)</label><input id="baseOutsideOther" type="number" min="0" step=".01" value="130"></div><div><label>Live Plants — Per Pot / Piece (৳)</label><input id="ratePlantPiece" type="number" min="0" step=".01" value="5"></div><div><label>Fish Food — Per 200g (৳)</label><input id="rateFood200g" type="number" min="0" step=".01" value="10"></div><div><label>Filter / Accessories — Per Piece (৳)</label><input id="rateAccessoryPiece" type="number" min="0" step=".01" value="15"></div><div><label>Soil / Sand / Gravel / Pebbles — Per KG (৳)</label><input id="rateSubstrateKg" type="number" min="0" step=".01" value="40"></div><div><label>Tank Small (1–1.5 ft) — Inside (৳)</label><input id="tankSmallInside" type="number" min="0" step=".01" value="100"></div><div><label>Tank Small (1–1.5 ft) — Outside (৳)</label><input id="tankSmallOutside" type="number" min="0" step=".01" value="150"></div><div><label>Tank Medium (2 ft) — Inside (৳)</label><input id="tankMediumInside" type="number" min="0" step=".01" value="200"></div><div><label>Tank Medium (2 ft) — Outside (৳)</label><input id="tankMediumOutside" type="number" min="0" step=".01" value="300"></div><div><label>Tank Large (2.5–3 ft) — Inside (৳)</label><input id="tankLargeInside" type="number" min="0" step=".01" value="300"></div><div><label>Tank Large (2.5–3 ft) — Outside (৳)</label><input id="tankLargeOutside" type="number" min="0" step=".01" value="350"></div><input id="rateTankSqft" type="hidden" value="20"></div><br><button type="submit">Save Other Delivery Rates</button></form></div>
+ <div class="notice" style="line-height:1.8;margin:12px 0"><b>JIHAD AQUATICS — Confirmed Live Fish Delivery Formula</b><br>প্রথম ১টি Single Fish অথবা ১ Pair: Inside Dhaka ৳৮০, Outside Dhaka ৳১৩০।<br>প্রতি অতিরিক্ত Pair: Inside ৳১৫, Outside ৳২০। অতিরিক্ত Single Fish: Inside ৳৭.৫০, Outside ৳১০।<br>একটি Pair = ১ Male + ১ Female। Checkout, Order ও Cash Memo-তে একই হিসাব হবে।</div><div id="fishDeliveryExamples" class="panel"></div><div class="panel"><h3>Live Fish Delivery Rates</h3><form id="fishDeliverySettingsForm"><div class="form-grid"><div><label>Inside Dhaka — First Fish / Pair (৳)</label><input id="insideFishBase" type="number" min="0" step=".5" value="80"></div><div><label>Outside Dhaka — First Fish / Pair (৳)</label><input id="outsideFishBase" type="number" min="0" step=".5" value="130"></div><div><label>Inside Dhaka — Additional Pair (৳)</label><input id="insideFishExtra" type="number" min="0" step=".5" value="15"></div><div><label>Outside Dhaka — Additional Pair (৳)</label><input id="outsideFishExtra" type="number" min="0" step=".5" value="20"></div><div><label>Inside Dhaka — Additional Single Fish (৳)</label><input id="insideFishSingleExtra" type="number" min="0" step=".5" value="7.5"></div><div><label>Outside Dhaka — Additional Single Fish (৳)</label><input id="outsideFishSingleExtra" type="number" min="0" step=".5" value="10"></div></div><br><button type="submit">Save Fish Delivery Rates</button></form></div>
+ <div class="panel"><h3>Other Product Delivery Rates</h3><p class="muted">General Base Delivery ৳৮০/৳১৩০ একবার যোগ হবে। Fish থাকলে Fish Base-ই প্রযোজ্য। Tank থাকলে General/Fish Base বাদ দিয়ে Tank-এর Feet × Per Foot Rate এবং অন্য Category-এর নির্ধারিত চার্জ যোগ হবে। কোনো ৫০% Mixed Delivery Rule নেই।</p><form id="otherDeliverySettingsForm"><div class="form-grid"><div><label>Base Inside Dhaka (৳)</label><input id="baseInsideOther" type="number" min="0" step=".01" value="80"></div><div><label>Base Outside Dhaka (৳)</label><input id="baseOutsideOther" type="number" min="0" step=".01" value="130"></div><div><label>Live Plants — Per Pot / Piece (৳)</label><input id="ratePlantPiece" type="number" min="0" step=".01" value="5"></div><div><label>Fish Food — Per 200g (৳)</label><input id="rateFood200g" type="number" min="0" step=".01" value="10"></div><div><label>Filter / Accessories — Per Piece (৳)</label><input id="rateAccessoryPiece" type="number" min="0" step=".01" value="15"></div><div><label>Soil / Sand / Gravel / Pebbles — Per KG (৳)</label><input id="rateSubstrateKg" type="number" min="0" step=".01" value="40"></div><div><label>Aquarium Tank — Per Foot Inside Dhaka (৳)</label><input id="tankPerFootInside" type="number" min="0" step=".01" value="150"></div><div><label>Aquarium Tank — Per Foot Outside Dhaka (৳)</label><input id="tankPerFootOutside" type="number" min="0" step=".01" value="250"></div><input id="rateTankSqft" type="hidden" value="0"></div><br><button type="submit">Save Other Delivery Rates</button></form></div>
  <div class="panel">
   <h3>Product-wise Delivery Rule</h3>
   <p class="muted">যে Product-এর আলাদা Delivery Charge হবে সেটি বেছে Unit এবং প্রতি Unit Charge সেট করুন। পরে এখানে পরিবর্তন করলে Checkout-এ নতুন Rate ব্যবহার হবে।</p>
@@ -945,7 +945,7 @@ function renderOrders(){
  <td>${dateText(o.created_at)}</td><td>
  <button class="small secondary" onclick="viewOrderDetails('${o.id}')">View</button><button class="small" onclick="editOrder('${o.id}')">Edit</button><button class="small danger" onclick="deleteOrder('${o.id}')">Delete</button>${o.cancellation_requested?`<button class="small" onclick="reviewCancellation('${o.id}',true)">Approve Cancel</button><button class="small danger" onclick="reviewCancellation('${o.id}',false)">Reject Cancel</button>`:""}
  <select id="order-status-${o.id}">
- ${["pending","confirmed","processing","shipped","out_for_delivery","delivered","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}" ${s==='cancelled'?'disabled':''}>${s}</option>`).join("")}
+ ${["pending","confirmed","processing","booked","shipped","in_transit","ready_for_collection","delivered","out_for_delivery","cancelled","returned","refunded"].map(s=>`<option ${s===o.order_status?"selected":""} value="${s}" ${s==='cancelled'?'disabled':''}>${s.replaceAll('_',' ')}</option>`).join("")}
  </select><button class="small" onclick="updateOrder('${o.id}','${esc(o.order_status)}')">Save</button>
  </td></tr>`).join("")||'<tr><td colspan="7">No orders yet</td></tr>';
 }
@@ -982,7 +982,7 @@ window.editOrder=async id=>{
  fillAdminLocation($('editThana'),selectedSubs,'Select Thana / Upazila',o.thana||o.area||'');
  $('editAddress').value=o.shipping_address||o.delivery_address||o.address||'';
  $('orderEditModal').classList.add('open');
- $('orderEditMemoPreview').innerHTML=`<div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(o.order_number||id)}</b></div><div><small>Date</small><b>${dateText(o.created_at)}</b></div><div><small>Customer</small><b>${esc(o.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(o.customer_phone||'—')}</b></div><div><small>District</small><b>${esc(o.district||'—')}</b></div><div><small>Thana / Upazila</small><b>${esc(o.thana||o.area||'—')}</b></div></div><div class="memo-total">Subtotal: ${money(o.subtotal)} · Delivery: ${money(o.delivery_charge)}<br><strong>Grand Total: ${money(o.total_amount)}</strong><br>Advance Required: ${money(o.advance_amount)} · Due / COD: ${money(o.due_amount)}</div><div class="memo-foot">Status: ${esc(o.order_status||'pending')} · Payment: ${esc(o.payment_status||'pending')}</div>`;
+ $('orderEditMemoPreview').innerHTML=`<div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(o.order_number||id)}</b></div><div><small>Date</small><b>${dateText(o.created_at)}</b></div><div><small>Customer</small><b>${esc(o.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(o.customer_phone||'—')}</b></div><div><small>District</small><b>${esc(o.district||'—')}</b></div><div><small>Thana / Upazila</small><b>${esc(o.thana||o.area||'—')}</b></div></div><div class="memo-total">Subtotal: ${money(o.subtotal)} · Delivery: ${money(o.delivery_charge)}<br><strong>Grand Total: ${money(o.total_amount)}</strong><br>Advance Required: ${money(o.advance_submitted_amount??o.advance_amount)} · Due / COD: ${money(o.due_amount)}</div><div class="memo-foot">Status: ${esc(o.order_status||'pending')} · Payment: ${esc(o.payment_status||'pending')}</div>`;
 };
 $('orderEditForm').onsubmit=async e=>{
  e.preventDefault();const id=$('editOrderId').value;
@@ -1012,30 +1012,18 @@ window.deleteOrder=async id=>{
 window.closeOrderDetails=()=>$("orderDetailModal").classList.remove("open");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target.id==="orderDetailModal")closeOrderDetails();});
 window.__jaCurrentOrder=null;
-window.openOrderWhatsApp=()=>{
- const o=window.__jaCurrentOrder;
- if(!o||!o.customer_phone){toast('Customer phone number not available');return;}
-
- let phone=String(o.customer_phone).replace(/\D/g,'');
- if(phone.startsWith('0'))phone='88'+phone;
- else if(!phone.startsWith('880'))phone='880'+phone;
-
+window.buildOrderConfirmationMessage=function(){
+ const o=window.__jaCurrentOrder;if(!o||!o.customer_phone)throw new Error('Customer phone number not available');
  const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
- const customerName=o.customer_name||'প্রিয় Customer';
- const orderNumber=o.order_number||o.id||'—';
-
- // Match the same address fields used in the Order Details screen.
- const address=[
-   o.division,
-   o.district,
-   o.thana||o.area,
-   o.shipping_address||o.delivery_address||o.address
- ].filter(Boolean).join(', ')||'—';
-
- const message=`🌊 *JIHAD AQUATICS*
+ const address=[o.division,o.district,o.thana||o.area,o.shipping_address||o.delivery_address||o.address].filter(Boolean).join(', ')||'—';
+ const original=Number(o.original_total??(Number(o.subtotal||0)+Number(o.delivery_charge||0)));
+ const jaDiscount=Number(o.ja_discount_amount??(Number(o.discount_amount||0)-Number(o.coupon_discount_amount||0)));
+ const trackingUrl='https://jihadaquatics.github.io/jihad-aquatics/#tracking';
+ const name=o.customer_name||'প্রিয় Customer',orderNumber=o.order_number||o.id||'—';
+ return `🌊 *JIHAD AQUATICS*
 *A WORLD UNDER WATER*
 
-আসসালামু আলাইকুম, ${customerName}! ❤️
+আসসালামু আলাইকুম, ${name}! ❤️
 
 আপনাকে আনন্দের সঙ্গে জানাচ্ছি যে, আপনার অর্ডারটি সফলভাবে Confirm করা হয়েছে!
 
@@ -1044,12 +1032,30 @@ window.openOrderWhatsApp=()=>{
 🆔 *Order ID:* ${orderNumber}
 🛍️ *Product Total:* ${money(o.subtotal)}
 🚚 *Delivery Charge:* ${money(o.delivery_charge)}
+🎁 *JIHAD AQUATICS Discount:* ${money(jaDiscount)}
 💳 *Grand Total:* ${money(o.total_amount)}
-✅ *Advance Paid / Submitted:* ${money(o.advance_amount)}
+✅ *Advance Paid / Submitted:* ${money(o.advance_submitted_amount??o.advance_amount)}
 💰 *Due Amount:* ${money(o.due_amount)}
 
 📍 *Delivery Address:*
 ${address}
+
+🔎 *ORDER TRACKING*
+
+আপনার অর্ডারের বর্তমান অবস্থা জানতে নিচের লিংকে চাপ দিন:
+
+🔗 *Track Your Order:*
+${trackingUrl}
+
+অথবা আমাদের Website-এর উপরে থাকা ☰ Three-Line Menu-তে চাপ দিয়ে *Order Tracking* অপশনে যান।
+
+সেখানে আপনার *Order ID অথবা Phone Number* দিয়ে সহজেই অর্ডার Track করতে পারবেন।
+
+❌ *ORDER CANCELLATION*
+
+অর্ডার Confirm হওয়ার পর প্রথম *৪ ঘণ্টার মধ্যে* আপনি চাইলে আপনার Order Cancel করার Request করতে পারবেন।
+
+এর জন্য Website-এর Three-Line Menu থেকে *Order Tracking* অপশনে গিয়ে আপনার Order ID অথবা Phone Number দিয়ে অর্ডার খুঁজে Cancellation Option ব্যবহার করুন।
 
 📢 *IMPORTANT DELIVERY NOTICE*
 
@@ -1059,39 +1065,50 @@ ${address}
 
 *Warm Regards,*
 *TEAM JIHAD AQUATICS* 🐠`;
-
- const whatsappUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
- // Open directly from the admin's button click; admin reviews and presses Send in WhatsApp.
- const opened=window.open(whatsappUrl,'_blank');
- if(!opened){
-   window.location.href=whatsappUrl;
- }
+};
+window.openOrderWhatsApp=()=>{
+ try{
+  const o=window.__jaCurrentOrder;if(!o||!o.customer_phone){toast('Customer phone number not available');return;}
+  let phone=String(o.customer_phone).replace(/\D/g,'');if(phone.startsWith('0'))phone='88'+phone;else if(!phone.startsWith('880'))phone='880'+phone;
+  const url='https://wa.me/'+phone+'?text='+encodeURIComponent(buildOrderConfirmationMessage());
+  const opened=window.open(url,'_blank');if(!opened)window.location.href=url;
+ }catch(e){toast(e.message||'Could not prepare WhatsApp message');}
+};
+window.openOrderSMS=()=>{
+ try{
+  const o=window.__jaCurrentOrder;if(!o||!o.customer_phone){toast('Customer phone number not available');return;}
+  const phone=String(o.customer_phone).replace(/[^\d+]/g,'');
+  const body=buildOrderConfirmationMessage().replace(/\*/g,'');
+  window.location.href='sms:'+phone+'?body='+encodeURIComponent(body);
+ }catch(e){toast(e.message||'Could not prepare SMS message');}
 };
 window.viewOrderDetails=async id=>{
  const modal=$("orderDetailModal"),body=$("orderDetailBody");
  modal.classList.add("open");$("orderDetailSubtitle").textContent="Order ID: "+id;body.innerHTML='<p class="muted">Loading order details...</p>';
  try{
-  const order=await run(db.from("orders").select("*").eq("id",id).single());window.__jaCurrentOrder=order;
+  const order=await run(db.from("orders").select("*").eq("id",id).single());
   const [items,payments,history]=await Promise.all([
    run(db.from("order_items").select("*").eq("order_id",id).order("created_at")),
    run(db.from("payment_submissions").select("*").eq("order_id",id).order("created_at",{ascending:false})),
    run(db.from("order_status_history").select("*").eq("order_id",id).order("created_at",{ascending:false}))
   ]);
+  order.advance_submitted_amount=payments.filter(p=>['pending','verified'].includes(String(p.verification_status||'').toLowerCase())).reduce((sum,p)=>sum+Number(p.submitted_amount||0),0);
+  window.__jaCurrentOrder=order;
   const itemRows=items.map(i=>`<tr><td>${esc(i.product_name||"Product")}</td><td>${esc(i.product_code||"—")}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(": ")||"—")}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join("")||'<tr><td colspan="6">No order items found</td></tr>';
   const paymentRows=payments.map(p=>`<tr><td>${esc(p.payment_method)}</td><td>${esc(p.transaction_id)}</td><td>${esc(p.sender_number||"—")}</td><td>${money(p.submitted_amount)}</td><td>${esc(p.verification_status)}</td><td>${dateText(p.created_at)}</td></tr>`).join("")||'<tr><td colspan="6">No payment submissions</td></tr>';
   const historyRows=history.map(h=>`<p><b>${esc(h.new_status)}</b> · ${esc(h.note||"")} <span class="muted">${dateText(h.created_at)}</span></p>`).join("")||'<p class="muted">No status history</p>';
   const fullAddress=[order.shipping_address,order.delivery_address,order.address].find(Boolean)||"—";
   body.innerHTML=`
-   <div class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||id)}</b></div><div><small>Date</small><b>${dateText(order.created_at)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Address</small><b>${esc([order.division,order.district,order.thana||order.area,fullAddress].filter(Boolean).join(', ')||'—')}</b></div><div><small>Payment / Order Status</small><b>${esc(order.payment_status||'pending')} / ${esc(order.order_status||'pending')}</b></div></div><table><thead><tr><th>Product</th><th>Option</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.product_name||'Product')}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(': ')||'—')}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody></table><div class="memo-total">Subtotal: ${money(order.subtotal)} · Discount: ${money(order.discount_amount)} · Delivery: ${money(order.delivery_charge)}<br><strong>Grand Total: ${money(order.total_amount)}</strong><br>Advance Required / Submitted: ${money(order.advance_amount)} · Due / COD: ${money(order.due_amount)}</div>${items.some(i=>i.product_type==='fish'||i.is_live_fish)?'<div class="memo-foot"><b>LIVE FISH POLICY:</b> 100% fish price and delivery charge must be prepaid. Customer must record a clear unboxing video. Proven dead fish: full price refund for dead fish OR replacement with only new delivery charge. If all fish are dead, full order payment including original delivery charge is refundable. Parcel must be received on the day it reaches the customer area; late receipt-related fish death is not JIHAD AQUATICS\' responsibility.</div>':items.some(i=>i.product_type==='plant')?'<div class="memo-foot"><b>LIVE PLANTS:</b> 40% advance and 60% due.</div>':'<div class="memo-foot"><b>CASH ON DELIVERY:</b> Pay when the parcel is received.</div>'}<div class="memo-foot">Thank you for shopping with JIHAD AQUATICS. Keep this cash memo for your records.</div></div>
+   <div class="admin-cash-memo"><div class="memo-top"><div><small>OFFICIAL CASH MEMO</small><h3>JIHAD AQUATICS</h3><span>A WORLD UNDER WATER</span></div><b>ORDER RECEIPT</b></div><div class="memo-grid"><div><small>Order ID</small><b>${esc(order.order_number||id)}</b></div><div><small>Date</small><b>${dateText(order.created_at)}</b></div><div><small>Customer</small><b>${esc(order.customer_name||'—')}</b></div><div><small>Phone</small><b>${esc(order.customer_phone||'—')}</b></div><div><small>Address</small><b>${esc([order.division,order.district,order.thana||order.area,fullAddress].filter(Boolean).join(', ')||'—')}</b></div><div><small>Payment / Order Status</small><b>${esc(order.payment_status||'pending')} / ${esc(order.order_status||'pending')}</b></div></div><table><thead><tr><th>Product</th><th>Option</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.product_name||'Product')}</td><td>${esc([i.option_name,i.option_value].filter(Boolean).join(': ')||'—')}</td><td>${Number(i.quantity||0)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join('')||'<tr><td colspan="5">No items</td></tr>'}</tbody></table><div class="memo-total">Product Total: ${money(order.subtotal)} · Delivery: ${money(order.delivery_charge)}<br>Original Total: ${money(order.original_total??(Number(order.subtotal||0)+Number(order.delivery_charge||0)))}<br>JIHAD AQUATICS Discount: ${money(order.ja_discount_amount??order.discount_amount)}${Number(order.coupon_discount_amount||0)>0?` · Coupon Discount: ${money(order.coupon_discount_amount)}`:''}<br><strong>Final Payable: ${money(order.total_amount)}</strong><br>Advance Required / Submitted: ${money(order.advance_amount)} · Due / COD: ${money(order.due_amount)}</div>${items.some(i=>i.product_type==='fish'||i.is_live_fish)?'<div class="memo-foot"><b>LIVE FISH POLICY:</b> Customer must record a clear unboxing video. Proven dead fish: full price refund for dead fish OR replacement with only new delivery charge. If all fish are dead, full order payment including original delivery charge is refundable. Parcel must be received on the day it reaches the customer area; late receipt-related fish death is not JIHAD AQUATICS\' responsibility.</div>':items.some(i=>i.product_type==='plant')?'<div class="memo-foot"><b>LIVE PLANTS:</b> 40% advance and 60% due.</div>':'<div class="memo-foot"><b>CASH ON DELIVERY:</b> Pay when the parcel is received.</div>'}<div class="memo-foot">Thank you for shopping with JIHAD AQUATICS. Keep this cash memo for your records.</div></div>
    <div class="order-detail-grid">
     <div class="order-detail-box"><h4>Customer Information</h4><p><b>Name:</b> ${esc(order.customer_name)}</p><p><b>Phone:</b> ${esc(order.customer_phone)}</p><p><b>Email:</b> ${esc(order.customer_email||"—")}</p><p><b>Division:</b> ${esc(order.division||"—")}</p><p><b>District:</b> ${esc(order.district||"—")}</p><p><b>Thana:</b> ${esc(order.thana||order.area||"—")}</p><p><b>Address:</b> ${esc(fullAddress)}</p></div>
     <div class="order-detail-box"><h4>Customer Courier Preference</h4><p>${courierLogoHTML(order.customer_courier_preference)} <b>${esc(courierLabel(order.customer_courier_preference||''))}</b></p><p><b>Customer Preferred Branch:</b> ${esc(order.customer_courier_branch||'Not provided')}</p><p class="muted">Customer-selected preference only. Final courier and booking are verified and controlled by Admin in Courier & Delivery.</p></div>
-    <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Subtotal:</b> ${money(order.subtotal)}</p><p><b>Discount:</b> ${money(order.discount_amount)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Total:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p><p><b>Cancellation Requested:</b> ${order.cancellation_requested?"Yes":"No"}</p><p><b>Cancellation Note:</b> ${esc(order.cancellation_note||"—")}</p></div>
+    <div class="order-detail-box"><h4>Order Summary</h4><p><b>Order ID:</b> ${esc(order.order_number)}</p><p><b>Date:</b> ${dateText(order.created_at)}</p><p><b>Status:</b> ${esc(order.order_status)}</p><p><b>Payment Status:</b> ${esc(order.payment_status)}</p><p><b>Product Total:</b> ${money(order.subtotal)}</p><p><b>Delivery:</b> ${money(order.delivery_charge)}</p><p><b>Original Total:</b> ${money(order.original_total??(Number(order.subtotal||0)+Number(order.delivery_charge||0)))}</p><p><b>JA Discount:</b> ${money(order.ja_discount_amount??order.discount_amount)}</p><p><b>Coupon Discount:</b> ${money(order.coupon_discount_amount||0)}</p><p><b>Final Payable:</b> <b>${money(order.total_amount)}</b></p><p><b>Advance:</b> ${money(order.advance_amount)}</p><p><b>Due:</b> ${money(order.due_amount)}</p><p><b>Cancellation Requested:</b> ${order.cancellation_requested?"Yes":"No"}</p><p><b>Cancellation Note:</b> ${esc(order.cancellation_note||"—")}</p></div>
    </div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Ordered Products</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Product</th><th>Code</th><th>Option</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>${itemRows}</tbody></table></div></div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Payment Submissions</h4><div class="table-wrap"><table class="order-items-table"><thead><tr><th>Method</th><th>Transaction ID</th><th>Sender</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${paymentRows}</tbody></table></div></div>
    <div class="order-detail-box" style="margin-top:12px"><h4>Status History</h4>${historyRows}</div>
-   <div class="actions" style="margin-top:14px"><button type="button" onclick="window.print()">Print Cash Memo</button>${Number(order.advance_amount||0)===0&&order.payment_status!=='paid'?`<button type="button" class="secondary" onclick="markCodPaymentReceived('${order.id}')">Mark COD Payment Received</button>`:''}${order.customer_phone?`<button type="button" class="secondary" onclick="openOrderWhatsApp()">WhatsApp Customer</button>`:""}</div>`;
+   <div class="actions" style="margin-top:14px"><button type="button" onclick="window.print()">Print Cash Memo</button>${Number(order.advance_amount||0)===0&&order.payment_status!=='paid'?`<button type="button" class="secondary" onclick="markCodPaymentReceived('${order.id}')">Mark COD Payment Received</button>`:''}${order.customer_phone&&(order.confirmed_at||['confirmed','processing','booked','shipped','in_transit','ready_for_collection','delivered'].includes(order.order_status))?`<button type="button" class="secondary" onclick="openOrderWhatsApp()">WhatsApp Message</button><button type="button" class="secondary" onclick="openOrderSMS()">SMS Message</button>`:""}</div>`;
  }catch(err){body.innerHTML=`<div class="notice">Could not load full order details: ${esc(err.message||err)}</div>`;}
 };
 
@@ -1198,9 +1215,9 @@ $("deleteAllCouponHistory").onclick=async()=>{
 
 
 
-async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=Number(row.inside_each_extra_fish)*2;$('outsideFishExtra').value=Number(row.outside_each_extra_fish)*2;$('baseInsideOther').value=row.base_inside_nonfish??80;$('baseOutsideOther').value=row.base_outside_nonfish??130;$('ratePlantPiece').value=row.plant_piece_rate??5;$('rateFood200g').value=row.food_200g_rate??10;$('rateAccessoryPiece').value=row.accessory_piece_rate??15;$('rateSubstrateKg').value=row.substrate_kg_rate??40;$('rateTankSqft').value=row.tank_sqft_rate??20;$('tankSmallInside').value=row.tank_small_inside??100;$('tankSmallOutside').value=row.tank_small_outside??150;$('tankMediumInside').value=row.tank_medium_inside??200;$('tankMediumOutside').value=row.tank_medium_outside??300;$('tankLargeInside').value=row.tank_large_inside??300;$('tankLargeOutside').value=row.tank_large_outside??350;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–5 Pair)</h3><div class="table-wrap"><table><thead><tr><th>Pair Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:5},(_,i)=>{const n=i+1;return `<tr><td>${n} Pair (${n*2} fish)</td><td>${fmt(Number(row.inside_first_fish_1_2)+(n-1)*Number(row.inside_each_extra_fish)*2)}</td><td>${fmt(Number(row.outside_first_fish_1_2)+(n-1)*Number(row.outside_each_extra_fish)*2)}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run JIHAD_AQUATICS_PAYMENT_DELIVERY_UPGRADE.sql to enable these settings.'}}
-$('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishExtra').value)/2,outside_each_extra_fish:Number($('outsideFishExtra').value)/2};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
-$('otherDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,base_inside_nonfish:Number($('baseInsideOther').value),base_outside_nonfish:Number($('baseOutsideOther').value),tank_small_inside:Number($('tankSmallInside').value),tank_small_outside:Number($('tankSmallOutside').value),tank_medium_inside:Number($('tankMediumInside').value),tank_medium_outside:Number($('tankMediumOutside').value),tank_large_inside:Number($('tankLargeInside').value),tank_large_outside:Number($('tankLargeOutside').value),plant_piece_rate:Number($('ratePlantPiece').value),food_200g_rate:Number($('rateFood200g').value),accessory_piece_rate:Number($('rateAccessoryPiece').value),substrate_kg_rate:Number($('rateSubstrateKg').value),tank_sqft_rate:Number($('rateTankSqft').value)};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_other_delivery_rates','settings','delivery',p);toast('Other product delivery rates saved');}catch(err){fail(err)}};
+async function loadFishDeliverySettings(){try{const row=await run(db.from('delivery_settings').select('*').eq('id',1).single());$('insideFishBase').value=row.inside_first_fish_1_2;$('outsideFishBase').value=row.outside_first_fish_1_2;$('insideFishExtra').value=row.inside_additional_pair??15;$('outsideFishExtra').value=row.outside_additional_pair??20;$('insideFishSingleExtra').value=row.inside_each_extra_fish??7.5;$('outsideFishSingleExtra').value=row.outside_each_extra_fish??10;$('baseInsideOther').value=row.base_inside_nonfish??80;$('baseOutsideOther').value=row.base_outside_nonfish??130;$('ratePlantPiece').value=row.plant_piece_rate??5;$('rateFood200g').value=row.food_200g_rate??10;$('rateAccessoryPiece').value=row.accessory_piece_rate??15;$('rateSubstrateKg').value=row.substrate_kg_rate??40;$('rateTankSqft').value=row.tank_sqft_rate??20;$('tankPerFootInside').value=row.tank_per_foot_inside??150;$('tankPerFootOutside').value=row.tank_per_foot_outside??250;const fmt=n=>'৳'+Number(n).toLocaleString('en-BD');$('fishDeliveryExamples').innerHTML='<h3>Delivery Charge Examples (1–5 Pair)</h3><div class="table-wrap"><table><thead><tr><th>Pair Count</th><th>Inside Dhaka</th><th>Outside Dhaka</th></tr></thead><tbody>'+Array.from({length:5},(_,i)=>{const n=i+1;return `<tr><td>${n} Pair (${n*2} fish)</td><td>${fmt(Number(row.inside_first_fish_1_2)+(n-1)*Number(row.inside_additional_pair??15))}</td><td>${fmt(Number(row.outside_first_fish_1_2)+(n-1)*Number(row.outside_additional_pair??20))}</td></tr>`}).join('')+'</tbody></table></div>';}catch(e){console.warn('Delivery settings table not migrated yet:',e.message);$('fishDeliveryExamples').textContent='Run JIHAD_AQUATICS_PAYMENT_DELIVERY_UPGRADE.sql to enable these settings.'}}
+$('fishDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,inside_first_fish_1_2:Number($('insideFishBase').value),outside_first_fish_1_2:Number($('outsideFishBase').value),inside_each_extra_fish:Number($('insideFishSingleExtra').value),outside_each_extra_fish:Number($('outsideFishSingleExtra').value),inside_additional_pair:Number($('insideFishExtra').value),outside_additional_pair:Number($('outsideFishExtra').value)};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_fish_delivery_rates','settings','delivery',p);toast('Fish delivery rates saved');}catch(err){fail(err)}};
+$('otherDeliverySettingsForm').onsubmit=async e=>{e.preventDefault();try{const p={id:1,base_inside_nonfish:Number($('baseInsideOther').value),base_outside_nonfish:Number($('baseOutsideOther').value),tank_per_foot_inside:Number($('tankPerFootInside').value),tank_per_foot_outside:Number($('tankPerFootOutside').value),tank_small_inside:Number($('tankPerFootInside').value),tank_small_outside:Number($('tankPerFootOutside').value),tank_medium_inside:Number($('tankPerFootInside').value),tank_medium_outside:Number($('tankPerFootOutside').value),tank_large_inside:Number($('tankPerFootInside').value),tank_large_outside:Number($('tankPerFootOutside').value),plant_piece_rate:Number($('ratePlantPiece').value),food_200g_rate:Number($('rateFood200g').value),accessory_piece_rate:Number($('rateAccessoryPiece').value),substrate_kg_rate:Number($('rateSubstrateKg').value),tank_sqft_rate:0};await run(db.from('delivery_settings').update(p).eq('id',1));await logAction('update_other_delivery_rates','settings','delivery',p);toast('Other product delivery rates saved');}catch(err){fail(err)}};
 
 
 async function loadProductDeliveryRules(){
