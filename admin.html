@@ -1018,8 +1018,8 @@ window.buildOrderConfirmationMessage=function(){
  const address=[o.division,o.district,o.thana||o.area,o.shipping_address||o.delivery_address||o.address].filter(Boolean).join(', ')||'—';
  const original=Number(o.original_total??(Number(o.subtotal||0)+Number(o.delivery_charge||0)));
  const jaDiscount=Number(o.ja_discount_amount??(Number(o.discount_amount||0)-Number(o.coupon_discount_amount||0)));
- const trackingUrl='https://jihadaquatics.github.io/jihad-aquatics/#tracking';
  const name=o.customer_name||'প্রিয় Customer',orderNumber=o.order_number||o.id||'—';
+ const trackingUrl='https://jihadaquatics.github.io/jihad-aquatics/?order='+encodeURIComponent(orderNumber)+'&phone='+encodeURIComponent(o.customer_phone)+'#tracking';
  return `🌊 *JIHAD AQUATICS*
 *A WORLD UNDER WATER*
 
