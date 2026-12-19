@@ -1268,8 +1268,13 @@ const menuContent={
  tracking:['Order Tracking','Order ID ও অর্ডারের ফোন নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।'],
  contact:['Contact','যোগাযোগের তথ্য Admin Settings থেকে যুক্ত করা হবে।']
 };
-function showPage(page){
- try{history.pushState({jaPage:page},'',`#${page}`);localStorage.setItem('jaCurrentPage',page);}catch(_){}
+function showPage(page, options={}){
+ // Normal navigation creates a history entry. Browser back/forward restores
+ // the URL state without creating another entry.
+ try{
+   if(!options.fromHistory) history.pushState({jaPage:page},'',`#${page}`);
+   localStorage.setItem('jaCurrentPage',page);
+ }catch(_){}
  const productPages=['home','shop','fish','accessories','food','plants'];
  const showProducts=productPages.includes(page);
  $('products').hidden=!showProducts; $('menuPage').hidden=showProducts; $('productDetailPage').hidden=true;
@@ -1289,6 +1294,21 @@ document.querySelectorAll('.drawer-links a[data-page]').forEach(a=>a.addEventLis
 $('backHome').addEventListener('click',()=>showPage('home'));
 $('backToProducts').addEventListener('click',closeProductDetailsPage);
 $('products').hidden=false; $('menuPage').hidden=true; $('productDetailPage').hidden=true;
+
+// Direct links such as /#tracking must render the requested customer page.
+// This also keeps browser Back/Forward navigation in sync with the URL.
+function syncCustomerPageFromLocation(){
+ const page=(window.location.hash||'').replace(/^#/,'').toLowerCase();
+ const validPages=['home','shop','fish','accessories','food','plants','about','tracking','contact'];
+ if(validPages.includes(page)){
+   showPage(page,{fromHistory:true});
+ }else if(!page){
+   showPage('home',{fromHistory:true});
+ }
+}
+window.addEventListener('popstate',syncCustomerPageFromLocation);
+window.addEventListener('hashchange',syncCustomerPageFromLocation);
+syncCustomerPageFromLocation();
 
 /* SAFE HTML TEXT */
 function escapeHTML(value){
